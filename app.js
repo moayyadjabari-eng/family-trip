@@ -285,8 +285,7 @@ const personOf = k => k.startsWith('h:') ? (D().members.find(m => 'h:' + m.house
 
 /* ---------------- theme ---------------- */
 function applyTheme() {
-  const c = theme().color; document.documentElement.style.setProperty('--brand', c);
-  $('meta[name=theme-color]').setAttribute('content', c);
+  $('meta[name=theme-color]').setAttribute('content', '#1e3a5f');
   document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   const ap = LS.get('appearance', 'auto'); if (ap === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = ap;
   document.title = D() ? trip().name : 'Family Trip';
@@ -1383,9 +1382,8 @@ function tripSettingsSheet() {
     ${field(t('Trip name'), inp('name', F.name))}
     <div class="two">${field(t('Start date'), inp('start', F.start, 'type="date"'))}${field(t('End date'), inp('end', F.end, 'type="date"'))}</div>
     ${field(t('Welcome message'), txt('welcome', F.welcome))}
-    <label class="f"><span>${t('App color')}</span></label>
-    <div class="row wrap-r">${sw.map(c => `<span class="swatch ${F.color === c ? 'on' : ''}" style="background:${c}" data-a="swatch" data-k="${c}"></span>`).join('')}
-      <input type="color" data-bind="color" value="${esc(F.color)}" style="width:44px;height:40px;border:0;background:none"></div>
+    <div hidden>${sw.map(c => `<span class="swatch ${F.color === c ? 'on' : ''}" style="background:${c}" data-a="swatch" data-k="${c}"></span>`).join('')}
+      <input type="color" data-bind="color" value="${esc(F.color)}"></div>
     ${coverPicker(D().photos, {})}
     <div class="actions"><button class="btn" data-a="savetrip">${t('Save')}</button></div>`);
 }
