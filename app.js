@@ -116,6 +116,10 @@ const ICON = {
   plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7.5 1L16 6c1-1 2.6-1.3 3.2-.7.6.6.3 2.2-.7 3.2l-4.5 4 1 7.5L13.5 21l-2.5-7.5z"/>',
   people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.6-.2 4.4 1.4 5 4.3"/>',
   megaphone: '<path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>', chev: '<path d="M9 6l6 6-6 6"/>',
+  dash: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+  todo: '<path d="M4 6h2l1 1 2-2M11 6h9M4 12h2l1 1 2-2M11 12h9M4 18h2M11 18h9"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  vote: '<path d="M4 20h16M7 16V9M12 16V5M17 16v-4"/>', rate: '<path d="M4 7h13l-3-3M20 17H7l3 3"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'
@@ -307,26 +311,29 @@ function render() {
   const app = $('#app');
   if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) { app.innerHTML = notConfigured(); return; }
   if (!S.token || !D()) { app.innerHTML = loginView(); if (!S.status) checkStatus(); return; }
-  const tl = tabs(); if (!tl.find(x => x[0] === S.tab)) S.tab = 'home';
-  const views = { home: homeView, plan: planView, photos: photosView, ideas: ideasView, money: moneyView, more: moreView };
+  navFix();
+  const route = curRoute(), R = routeInfo(route), org = isAdmin();
+  S.tab = (route === 'home' || route === 'dash') ? 'home' : route.split(/[.:]/)[0];
   const enter = S.anim ? ' enter' : ''; S.anim = false;
   const unseen = unseenAnnouncements().length;
+  const tl = navTabs(), deep = S.nav.length > 1;
   app.innerHTML = `
-  <header class="top"><div class="in">
-    <div class="logo">${esc(trip().name.trim().charAt(0) || '✈')}</div>
-    <h1>${esc(trip().name)}</h1>
+  <header class="top ${org ? 'org' : ''}"><div class="in">
+    ${deep ? `<button class="icon-btn back" data-a="back" aria-label="${t('Back')}"><span class="flip">${ico('back', 20)}</span></button>` : `<div class="logo">${esc(trip().name.trim().charAt(0) || '✈')}</div>`}
+    <div class="ttl"><div class="crumb">${esc(deep ? S.nav.slice(0, -1).map(r => routeInfo(r).title).join(' › ') : org ? t('Organizer') + ' · ' + trip().name : new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
+      <h1>${esc(R.title)}</h1></div>
     ${realAdmin() ? `<button class="icon-btn eye ${S.preview ? 'on' : ''}" data-a="preview" title="${t('See the app like a family member')}">👁️</button>` : ''}
     <button class="icon-btn" data-a="lang" title="${t('Language')}" style="font-weight:800">${S.lang === 'ar' ? 'EN' : 'ع'}</button>
     <button class="icon-btn" data-a="refresh" title="${t('Refresh')}">${ico('refresh')}</button>
   </div></header>
   ${S.preview ? `<div class="preview-bar"><span>👁️ ${t('You are seeing the app like a family member')}</span><button class="btn sm" data-a="preview">${t('Back to organizer')}</button></div>` : ''}
-  <main class="wrap${enter}">${tabHint()}${views[S.tab]()}</main>
-  <nav class="tabs"><div class="in" style="--n:${tl.length}">
-    ${tl.map(([k, l]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}"><span class="ti">${ico(k === 'more' && isAdmin() ? 'organize' : k, 24)}</span><span>${t(l)}</span>${k === 'home' && unseen && S.tab !== 'home' ? '<i class="dot"></i>' : ''}</button>`).join('')}
+  <main class="wrap${enter} ${org ? 'org' : ''}" data-route="${esc(route)}">${R.render()}</main>
+  <nav class="tabs ${org ? 'org' : ''}"><div class="in" style="--n:${tl.length}">
+    ${tl.map(([k, ic, l]) => `<button class="${S.nav[0] === k ? 'on' : ''}" data-a="tab" data-k="${k}"><span class="ti">${ico(ic, 24)}</span><span>${t(l)}</span>${(k === 'news' || k === 'dash') && unseen && route !== 'news' ? '<i class="dot"></i>' : ''}</button>`).join('')}
   </div></nav>`;
   hydratePhotos(app);
   celebrate();
-  if (S.tab === 'home' && unseen) setTimeout(() => LS.set('seenAnn', D().announcements.reduce((m, a) => a.created_at > m ? a.created_at : m, LS.get('seenAnn', ''))), 4000);
+  if ((route === 'news' || route === 'msgs.ann') && unseen) setTimeout(() => LS.set('seenAnn', D().announcements.reduce((m, a) => a.created_at > m ? a.created_at : m, LS.get('seenAnn', ''))), 4000);
 }
 
 function notConfigured() {
@@ -1017,6 +1024,181 @@ function moreView() {
   <p class="small muted" style="text-align:center;margin-top:24px">${esc(trip().name)} · v1</p>`;
 }
 
+
+/* ================= navigation: sections › sub-sections › pages ================= */
+Object.assign(AR, {"Trip": "الرحلة", "News": "الأخبار", "Mine": "لي", "Dashboard": "لوحة التحكم", "Plan builder": "بناء البرنامج", "Messages": "الرسائل", "Ideas inbox": "صندوق الاقتراحات", "People": "الأشخاص", "Settings": "الإعدادات", "Days": "الأيام", "Trip info": "معلومات الرحلة", "My groups": "مجموعاتي", "My to-dos": "مهامي", "My profile": "ملفي", "Announcements": "الإعلانات", "Votes": "التصويتات", "Trip info cards": "بطاقات معلومات الرحلة", "Overview": "نظرة عامة", "All bills": "كل الفواتير", "Balances": "الأرصدة", "Settle up": "التسوية", "Tools": "أدوات", "Back": "رجوع", "Next up": "التالي", "Today": "اليوم", "Family trip": "رحلة العائلة", "From the organizer": "من المنظم", "Groups, to-dos, profile": "المجموعات، المهام، الملف", "Days, places, trip info": "الأيام، الأماكن، معلومات الرحلة", "Suggest and vote": "اقترح وصوّت", "Needs your attention": "يحتاج انتباهك", "Nothing waiting for you right now.": "لا شيء بانتظارك الآن.", "{a} new ideas": "{a} اقتراحات جديدة", "{a} of {b} voted": "صوّت {a} من {b}", "{a} payments to settle": "{a} دفعات للتسوية", "Send reminders from Settle up": "أرسل تذكيرات من التسوية", "{a} days need a brief": "{a} أيام تحتاج ملخصاً", "days left": "يوم متبقٍ", "trip day": "يوم الرحلة", "spent": "مصروف", "Ready": "جاهز", "No brief": "بلا ملخص", "Previous day": "اليوم السابق", "Next day": "اليوم التالي", "Add a card": "أضف بطاقة", "Totals and budget": "المجاميع والميزانية", "Who owes what": "من عليه ماذا", "payments": "دفعات", "new": "جديد", "left": "متبقية", "groups": "مجموعات", "Photo, password, language": "الصورة، كلمة المرور، اللغة", "Days, places, groups, to-dos": "الأيام، الأماكن، المجموعات، المهام", "News, votes, trip info": "الأخبار، التصويت، معلومات الرحلة", "New, planned, declined": "جديد، مخطط، مرفوض", "Bills, balances, settle up": "الفواتير، الأرصدة، التسوية", "Trip, account, preview": "الرحلة، الحساب، المعاينة", "Trip total": "إجمالي الرحلة", "A red tag means the day has no brief yet. Tap a day to edit it.": "العلامة الحمراء تعني أن اليوم بلا ملخص بعد. اضغط على اليوم لتعديله.", "Name, dates, welcome message": "الاسم، التواريخ، رسالة الترحيب", "You can find the steps in Settings": "ستجد الخطوات في الإعدادات", "votes": "تصويتات", "No votes yet.": "لا توجد تصويتات بعد.", "Make a new announcement and add choices to start a vote.": "أنشئ إعلاناً جديداً وأضف خيارات لبدء التصويت.", "The organizer will add travel tips here.": "سيضيف المنظم نصائح السفر هنا.", "The organizer will put you in cars, rooms and activity groups here.": "سيضعك المنظم هنا في السيارات والغرف ومجموعات الأنشطة.", "This page is not available.": "هذه الصفحة غير متاحة.", "Organizer": "المنظم", "Done": "انتهت", "done": "انتهت", "Trip settings": "إعدادات الرحلة", "Final statements": "الكشوفات النهائية", "Exchange rates": "أسعار الصرف", "Export CSV": "تصدير CSV", "activities": "أنشطة", "cards": "بطاقات", "Meet at": "نلتقي في"});
+// S.nav is a stack of route ids. The first entry is the tab root.
+// Family roots: home, trip, news, mine (+ ideas, money from Home).
+// Organizer roots: dash, build, inbox, omoney (+ msgs, people, settings from the Dashboard).
+const FAM_TABS = () => [['home', 'home', 'Home'], (can('view_plan') || can('view_places')) && ['trip', 'plan', 'Trip'], ['news', 'megaphone', 'News'], ['mine', 'more', 'Mine']].filter(Boolean);
+const ORG_TABS = () => [['dash', 'dash', 'Dashboard'], ['build', 'plan', 'Plan'], ['inbox', 'ideas', 'Ideas'], ['omoney', 'money', 'Money']];
+const navTabs = () => isAdmin() ? ORG_TABS() : FAM_TABS();
+S.nav = LS.get('nav', null) || [];
+function navFix() {
+  const roots = navTabs().map(x => x[0]).concat(isAdmin() ? ['msgs', 'people', 'settings'] : ['ideas', 'money']);
+  if (!S.nav.length || !roots.includes(S.nav[0])) S.nav = [isAdmin() ? 'dash' : 'home'];
+  // drop pages this person can no longer open
+  while (S.nav.length > 1 && !routeInfo(S.nav[S.nav.length - 1]).ok) S.nav.pop();
+}
+const curRoute = () => S.nav[S.nav.length - 1];
+function navGo(route, reset) {
+  closeSheet();
+  if (navTabs().some(x => x[0] === route)) reset = true;
+  if (reset) S.nav = [route]; else if (curRoute() !== route) S.nav.push(route);
+  LS.set('nav', S.nav); S.anim = true;
+  try { navigator.vibrate && navigator.vibrate(6); } catch {}
+  const go = () => { render(); scrollTo(0, 0); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { S.anim = false; document.startViewTransition(go); } else go();
+}
+function navBack() { if (S.nav.length > 1) { S.nav.pop(); LS.set('nav', S.nav); S.anim = true; closeSheet(); render(); scrollTo(0, 0); } }
+// old tab names and plan segments -> new routes (keeps every existing button working)
+function mapOld(kind, k) {
+  const org = isAdmin();
+  if (kind === 'tab') return ({ home: org ? 'dash' : 'home', plan: org ? 'build' : 'trip', ideas: org ? 'inbox' : 'ideas', money: org ? 'omoney' : 'money', more: org ? 'settings' : 'mine.profile', photos: org ? 'build' : 'trip' })[k] || k;
+  if (kind === 'seg') return org ? ({ days: 'build.days', places: 'build.places', groups: 'build.groups', todo: 'build.todos' })[k] : ({ days: 'trip.days', places: 'trip.places', groups: 'mine.groups', todo: 'mine.todos' })[k];
+}
+const ROOTS = new Set(['home', 'trip', 'news', 'mine', 'ideas', 'money', 'dash', 'build', 'inbox', 'omoney', 'msgs', 'people', 'settings']);
+const navTile = (route, icon, label, sub, badge) => `<button class="navtile" data-a="go" data-k="${route}"><span class="ic">${ico(icon, 22)}</span><b>${t(label)}</b>${sub ? `<small>${sub}</small>` : ''}${badge ? `<span class="count">${badge}</span>` : ''}</button>`;
+const navRow = (route, lead, title, sub, end) => `<button class="navrow" data-a="go" data-k="${route}"><span class="lead">${lead}</span><span class="tx"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${end ? `<span class="end">${end}</span>` : ''}<span class="chev flip">${ico('chev', 18)}</span></button>`;
+const tiles = arr => { const a = arr.filter(Boolean); return `<div class="navgrid ${a.length % 2 ? 'odd' : ''}">${a.join('')}</div>`; };
+const nDay = d => tripDays().indexOf(d) + 1;
+
+function routeInfo(r) {
+  const d = D(), org = isAdmin();
+  const R = (title, render, ok = true) => ({ title, render, ok });
+  if (r.startsWith('day:')) { const day = r.slice(4); return R(t('Day') + ' ' + (nDay(day) || '') + (d.days.find(x => x.day === day)?.title ? ' · ' + trT(d.days.find(x => x.day === day).title) : ''), () => dayBlock(day) + dayNav(day), can('view_plan')); }
+  switch (r) {
+    /* ---------- family ---------- */
+    case 'home': return R(trip().name, famHome);
+    case 'trip': return R(t('Trip'), () => tiles([
+      can('view_plan') && navTile('trip.days', 'plan', 'Days', tripDays().length + ' ' + t('days')),
+      can('view_places') && navTile('trip.places', 'places', 'Places', d.places.length + ' ' + t('places')),
+      navTile('trip.info', 'info', 'Trip info', d.info.length + ' ' + t('cards'))]) + (can('view_plan') ? `<h2>${t('Days')}</h2>${daysList()}` : ''), can('view_plan') || can('view_places'));
+    case 'trip.days': return R(t('Days'), daysList, can('view_plan'));
+    case 'trip.places': return R(t('Places'), placesPart, can('view_places'));
+    case 'trip.info': return R(t('Trip info'), infoPart);
+    case 'news': return R(t('News'), annSection);
+    case 'mine': return R(t('Mine'), () => {
+      const myG = d.arrangements.filter(a => myGroup(a)).length, open = myTasks().filter(tk => !tk.done[me()]).length;
+      return `<div class="card me-card"><div class="row">${avatar(me(), 'lg')}<div class="grow"><h3>${esc(d.me.name)}</h3><div class="small muted">@${esc(d.me.username)}${d.me.household ? ' · ' + esc(d.me.household) : ''}</div></div></div></div>` +
+        tiles([can('view_plan') && navTile('mine.groups', 'people', 'My groups', myG + ' ' + t('groups')), can('view_plan') && navTile('mine.todos', 'todo', 'My to-dos', open + ' ' + t('left'), open || ''), navTile('mine.profile', 'more', 'My profile', t('Photo, password, language'))]);
+    });
+    case 'mine.groups': return R(t('My groups'), () => { const l = d.arrangements; return l.length ? l.map(ar => arrangementCard(ar)).join('') : emptyState('🚐', t('No groups yet.'), t('The organizer will put you in cars, rooms and activity groups here.')); }, can('view_plan'));
+    case 'mine.todos': return R(t('My to-dos'), () => { const l = myTasks(); return l.length ? `<div class="card list">${l.map(taskRow).join('')}</div>` : emptyState('✅', t('Nothing to do yet.')); }, can('view_plan'));
+    case 'mine.profile': return R(t('My profile'), moreView);
+    case 'ideas': return R(t('Ideas'), ideasView, can('view_ideas'));
+    case 'money': return R(t('Money'), moneyView, can('view_money'));
+    /* ---------- organizer ---------- */
+    case 'dash': return R(t('Dashboard'), orgDash, org);
+    case 'build': return R(t('Plan builder'), () => tiles([
+      navTile('build.days', 'plan', 'Days', d.itinerary.length + ' ' + t('activities'), tripDays().filter(x => !d.days.find(y => y.day === x)?.brief).length || ''),
+      navTile('build.places', 'places', 'Places', d.places.length + ' ' + t('places')),
+      navTile('build.groups', 'people', 'Groups', d.arrangements.length + ' ' + t('groupings')),
+      navTile('build.todos', 'todo', 'To-dos', d.tasks.length + ' ' + t('to-dos'))]), org);
+    case 'build.days': return R(t('Days'), () => `<p class="small muted">${t('A red tag means the day has no brief yet. Tap a day to edit it.')}</p>` + daysList(true), org);
+    case 'build.places': return R(t('Places'), placesPart, org);
+    case 'build.groups': return R(t('Groups'), () => { S.planSeg = 'groups'; return planView().replace(/^<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
+    case 'build.todos': return R(t('To-dos'), () => { S.planSeg = 'todo'; return planView().replace(/^<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
+    case 'msgs': return R(t('Messages'), () => tiles([navTile('msgs.ann', 'megaphone', 'Announcements', d.announcements.length + ' ' + t('sent')), navTile('msgs.votes', 'vote', 'Votes', d.announcements.filter(a => a.poll).length + ' ' + t('votes')), navTile('msgs.info', 'info', 'Trip info cards', d.info.length + ' ' + t('cards'))]) + `<button class="btn block" data-a="announce" style="margin-top:12px">${ico('plus', 18)} ${t('New announcement')}</button>`, org);
+    case 'msgs.ann': return R(t('Announcements'), annSection, org);
+    case 'msgs.votes': return R(t('Votes'), votesPart, org);
+    case 'msgs.info': return R(t('Trip info cards'), infoPart, org);
+    case 'inbox': return R(t('Ideas inbox'), ideasView, org);
+    case 'omoney': return R(t('Money'), () => { const b = balances(); const owe = transfers(grouped(b)).length;
+      return moneyHead() + tiles([navTile('omoney.overview', 'vote', 'Overview', t('Totals and budget')), navTile('omoney.bills', 'money', 'All bills', d.expenses.length + ' ' + t('bills')),
+        navTile('omoney.balances', 'people', 'Balances', t('Who owes what')), navTile('omoney.settle', 'rate', 'Settle up', owe + ' ' + t('payments'), owe || '')]) +
+        `<h2>${t('Tools')}</h2><div class="card list">${[['finalbills', '📧', 'Final statements'], ['rates', '💱', 'Exchange rates'], ['csv', '📄', 'Export CSV']].map(([a, e, l]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b></span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>` +
+        `<button class="btn fab" data-a="expenseform">${ico('plus', 18)} ${t('Add expense')}</button>`; }, org);
+    case 'omoney.overview': case 'omoney.bills': case 'omoney.balances': case 'omoney.settle':
+      return R(t(({ overview: 'Overview', bills: 'All bills', balances: 'Balances', settle: 'Settle up' })[r.split('.')[1]]), () => { S.moneyTab = ({ overview: 'overview', bills: 'expenses', balances: 'balances', settle: 'settle' })[r.split('.')[1]]; return moneyView().replace(/<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
+    case 'people': return R(t('People'), peoplePart, org);
+    case 'settings': return R(t('Settings'), () => `<div class="card list">${[['tripsettings', '🎨', 'Trip settings', t('Name, dates, welcome message')], ['preview', '👁️', 'See it as family', t('Check exactly what your family sees')], ['resethints', '💡', 'Show tips again', '']].map(([a, e, l, sub]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>${startHere(true)}<h2>${t('My account')}</h2>` + moreView(), org);
+  }
+  return R(trip().name, () => emptyState('🧭', t('This page is not available.')), false);
+}
+
+function famHome() {
+  const p = tripPhase(), d = D();
+  const next = can('view_plan') ? (p.phase === 'during' ? today() : p.phase === 'before' ? trip().start : null) : null;
+  const nd = next && d.days.find(x => x.day === next);
+  const newsN = unseenAnnouncements().length, open = myTasks().filter(tk => !tk.done[me()]).length;
+  const b = can('view_money') ? (balances()[me()] || { net: 0 }) : null; const n = b ? fromBase(b.net) : 0;
+  return `<div class="greet2"><div class="grow"><div class="gn">${greet()}, ${esc(d.me.name.split(' ')[0])}</div></div><button class="gav" data-a="go" data-k="mine.profile" aria-label="${t('My profile')}">${avatar(me(), 'lg')}</button></div>
+  ${!d.me.avatar ? `<div class="card tap" data-a="myavatar"><div class="row">${avatar(me(), 'lg')}<div class="grow"><b>📸 ${t('Add your photo')}</b><div class="small muted">${t('So the family can see who is who.')}</div></div><span class="btn sm">${t('Add')}</span></div></div>` : ''}
+  <div class="ticket tap" ${next ? `data-a="go" data-k="day:${next}"` : 'data-a="party"'}>
+    <div class="tk-top"><div><div class="tk-label">${next ? (p.phase === 'during' ? t('Today') : t('Next up')) + ' · ' + t('Day') + ' ' + nDay(next) : t('Family trip')}</div><div class="tk-name">${esc(nd?.title ? trT(nd.title) : trip().name)}</div></div>
+      <div class="tk-status">${next ? fmtDay(next, { weekday: 'short', day: 'numeric', month: 'short' }) : p.phase === 'after' ? t('Done') : ''}</div></div>
+    <div class="tk-mid">${p.phase === 'before' && p.days <= 60 ? `<div class="cdwrap" data-cd="${esc(trip().start)}">${countdownHtml(trip().start)}</div>` : ''}
+      ${nd && (nd.meet_time || nd.meet_place) ? `<div class="tk-sub" style="margin-top:10px">${t('Meet at')}: ${esc(nd.meet_time)} ${esc(nd.meet_place)}</div>` : ''}</div>
+  </div>
+  ${theme().welcome ? `<div class="card note"><div class="row" style="align-items:flex-start"><span class="nicon">${ico('megaphone', 20)}</span><div class="grow"><div class="pre">${linkify(trT(theme().welcome))}</div>${trBtn(theme().welcome)}</div></div></div>` : ''}
+  ${tiles([
+    (can('view_plan') || can('view_places')) && navTile('trip', 'plan', 'Trip', t('Days, places, trip info')),
+    navTile('news', 'megaphone', 'News', t('From the organizer'), newsN ? newsN + ' ' + t('new') : ''),
+    navTile('mine', 'more', 'Mine', t('Groups, to-dos, profile'), open || ''),
+    can('view_ideas') && navTile('ideas', 'ideas', 'Ideas', t('Suggest and vote')),
+    can('view_money') && navTile('money', 'money', 'Money', b ? (n > 0.01 ? t('You are owed') + ' ' + money(n) : n < -0.01 ? t('You owe') + ' ' + money(-n) : t('All settled')) : '')])}`;
+}
+
+function orgDash() {
+  const d = D(), p = tripPhase();
+  const newIdeas = d.suggestions.filter(x => x.status === 'open');
+  const polls = d.announcements.filter(a => Array.isArray(a.poll));
+  const owe = transfers(grouped(balances()));
+  const noBrief = tripDays().filter(x => !d.days.find(y => y.day === x)?.brief);
+  const spent = d.expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
+  const alerts = [
+    newIdeas.length && ['inbox', 't', t('{a} new ideas', { a: newIdeas.length }), newIdeas.slice(0, 2).map(x => x.title).join(', ')],
+    ...polls.slice(0, 2).map(a => ['msgs.votes', 'n', trT(a.title), t('{a} of {b} voted', { a: Object.keys(a.votes || {}).length, b: d.members.length })]),
+    owe.length && ['omoney.settle', 'g', t('{a} payments to settle', { a: owe.length }), t('Send reminders from Settle up')],
+    noBrief.length && ['build.days', 't', t('{a} days need a brief', { a: noBrief.length }), noBrief.slice(0, 3).map(x => fmtDay(x, { weekday: 'short', day: 'numeric' })).join(', ')]
+  ].filter(Boolean);
+  return `<div class="stats3"><div><b>${p.phase === 'before' ? p.days : p.phase === 'during' ? p.n + '/' + p.of : '✓'}</b><small>${p.phase === 'before' ? t('days left') : p.phase === 'during' ? t('trip day') : t('done')}</small></div>
+    <div><b>${d.members.length}</b><small>${t('people')}</small></div><div><b>${Math.round(fromBase(spent))}</b><small>${S.cur} ${t('spent')}</small></div></div>
+  ${startHere(false)}
+  <div class="sec-h">${t('Needs your attention')}</div>
+  ${alerts.length ? alerts.map(([r, c, ttl, sub]) => `<button class="alert ${c}" data-a="go" data-k="${r}"><span class="dot"></span><span class="grow"><b>${esc(ttl)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('') : `<div class="card small muted">✅ ${t('Nothing waiting for you right now.')}</div>`}
+  ${tiles([navTile('build', 'plan', 'Plan builder', t('Days, places, groups, to-dos')), navTile('msgs', 'megaphone', 'Messages', t('News, votes, trip info')),
+    navTile('inbox', 'ideas', 'Ideas inbox', t('New, planned, declined'), newIdeas.length || ''), navTile('omoney', 'money', 'Money', t('Bills, balances, settle up')),
+    navTile('people', 'people', 'People', d.members.length + ' ' + t('people')), navTile('settings', 'organize', 'Settings', t('Trip, account, preview'))])}`;
+}
+
+function daysList(editor) {
+  const d = D();
+  return `<div class="card list">${tripDays().map(x => { const dd = d.days.find(y => y.day === x); const items = d.itinerary.filter(i => i.day === x).length;
+    return navRow('day:' + x, `<span class="dnum">${pd(x).getDate()}</span>`, esc(dd?.title ? trT(dd.title) : t('Day') + ' ' + nDay(x)), fmtDay(x, { weekday: 'long', day: 'numeric', month: 'short' }) + (items ? ' · ' + items + ' ' + t('activities') : ''),
+      editor ? (dd?.brief ? `<span class="badge good">${t('Ready')}</span>` : `<span class="badge bad">${t('No brief')}</span>`) : (x === today() ? `<span class="badge good">${t('Today')}</span>` : '')); }).join('')}</div>`;
+}
+function dayNav(day) {
+  const all = tripDays(), i = all.indexOf(day), prev = all[i - 1], next = all[i + 1];
+  const go = (x, l) => x ? `<button class="btn sec sm" data-a="swapday" data-k="${x}">${l}</button>` : '<span></span>';
+  return `<div class="row between" style="margin-top:12px">${go(prev, '‹ ' + t('Previous day'))}${go(next, t('Next day') + ' ›')}</div>`;
+}
+function infoPart() {
+  const d = D();
+  return (can('announce') ? `<button class="btn block" data-a="editinfo" style="margin-top:8px">${ico('plus', 16)} ${t('Add a card')}</button>` : '') +
+    (d.info.map(ic => `<details class="card" ${S.trOn.has(hashS([ic.title, ic.body].filter(x => x && String(x).trim()).join('\u0001'))) ? 'open' : ''}><summary class="row" style="cursor:pointer;list-style:none"><span style="font-size:22px">${esc(ic.icon)}</span><b class="grow">${esc(trT(ic.title))}</b>${can('announce') ? `<button class="btn ghost sm" data-a="editinfo" data-k="${ic.id}">${t('Edit')}</button>` : '›'}</summary><div class="pre" style="margin-top:8px">${linkify(trT(ic.body))}</div>${trBtn(ic.title, ic.body)}</details>`).join('')
+    || emptyState('🧳', t('Nothing here yet'), can('announce') ? t('Add what the family needs to know before coming: internet and SIM cards, money and cash, visa and passports, weather and clothes, power plugs, emergency numbers.') : t('The organizer will add travel tips here.')));
+}
+function votesPart() {
+  const l = D().announcements.filter(a => Array.isArray(a.poll));
+  return l.length ? l.map(a => `<div class="card"><h3>${esc(trT(a.title))}</h3><div class="small muted">${t('{a} of {b} voted', { a: Object.keys(a.votes || {}).length, b: D().members.length })}</div>${pollBlock(a)}
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" data-a="announce" data-k="${a.id}">${t('Edit')}</button></div></div>`).join('')
+    : emptyState('🗳️', t('No votes yet.'), t('Make a new announcement and add choices to start a vote.'), `<button class="btn" data-a="announce">${ico('plus', 16)} ${t('New announcement')}</button>`);
+}
+function peoplePart() {
+  const d = D();
+  return tiles([navTile('', 'plus', 'Add a family member', d.members.length + ' ' + t('people')).replace('data-a="go" data-k=""', 'data-a="member"'),
+    isMain() && navTile('', 'people', 'Co-organizers', d.members.filter(x => x.role === 'admin').length + ' ' + t('organizers')).replace('data-a="go" data-k=""', 'data-a="organizers"')]) +
+    `<h2>${t('Family')}</h2><div class="card list">${d.members.map(x => `<button class="navrow" data-a="member" data-k="${x.id}"><span class="lead">${avatar(x.id)}</span><span class="tx"><b>${esc(x.name)}${x.role === 'admin' ? ' <span class="badge brand">★</span>' : ''}</b><small>@${esc(x.username)}${x.household ? ' · ' + esc(x.household) : ''}</small></span><span class="end">${t('Edit')}</span></button>`).join('')}</div>`;
+}
+function moneyHead() {
+  const mine = balances()[me()] || { paid: 0, share: 0, net: 0 };
+  const spent = D().expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
+  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div>
+  <div class="card"><div class="eyebrow">${t('Trip total')}</div><div class="money-big">${money(fromBase(spent))}</div><div class="small muted">${t('Your balance')}: <b class="${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</b></div></div>`;
+}
+
 /* ---------------- sheets ---------------- */
 function openSheet(fn) { sheetRender = fn; rerenderSheet(); document.body.style.overflow = 'hidden'; }
 function rerenderSheet() {
@@ -1414,13 +1596,10 @@ function exportCsv() {
 /* ---------------- events ---------------- */
 async function busy(btn, fn) { if (btn) { btn.disabled = true; } try { await fn(); } catch (e) { /* toast already shown */ } finally { if (btn) btn.disabled = false; } }
 const H = {
-  tab: el => {
-    if (el.dataset.k === S.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
-    closeSheet(); S.tab = el.dataset.k; S.anim = true; LS.set('tab', S.tab);
-    try { navigator.vibrate && navigator.vibrate(8); } catch {}
-    const go = () => { render(); scrollTo(0, 0); };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { S.anim = false; document.startViewTransition(go); } else go();
-  },
+  tab: el => { const r = mapOld('tab', el.dataset.k); if (S.nav.length === 1 && S.nav[0] === r) { scrollTo({ top: 0, behavior: 'smooth' }); return; } navGo(r, ROOTS.has(r) && !r.includes('.')); },
+  go: el => { if (el.dataset.k) navGo(el.dataset.k); },
+  back: () => navBack(),
+  swapday: el => { S.nav[S.nav.length - 1] = 'day:' + el.dataset.k; LS.set('nav', S.nav); S.anim = true; render(); scrollTo(0, 0); },
   translate: async el => {
     const g = el.dataset.k, list = TRQ[g] || [];
     if (S.trOn.has(g)) { S.trOn.delete(g); list.forEach(x => S.trOn.delete(hashS(x))); render(); rerenderSheet(); return; }
@@ -1431,7 +1610,7 @@ const H = {
     } catch { toast(t('Translation is not available right now')); }
     render(); rerenderSheet();
   },
-  preview: () => { S.preview = !S.preview; S.tab = 'home'; S.anim = true; closeSheet(); render(); scrollTo(0, 0); if (S.preview) toast('👁️ ' + t('This is what your family sees')); },
+  preview: () => { S.preview = !S.preview; S.nav = []; LS.set('nav', S.nav); S.anim = true; closeSheet(); render(); scrollTo(0, 0); if (S.preview) toast('👁️ ' + t('This is what your family sees')); },
   annreact: el => { const a = D().announcements.find(x => x.id === el.dataset.k); const cur = (a.reactions || {})[me()]; const v = cur === el.dataset.v ? '' : el.dataset.v;
     a.reactions = Object.assign({}, a.reactions); if (v) a.reactions[me()] = v; else delete a.reactions[me()]; render();
     act('react_announcement', { id: a.id, emoji: v }).catch(() => {}); },
@@ -1439,7 +1618,7 @@ const H = {
   delanncomment: el => { act('delete_ann_comment', { id: el.dataset.k }).catch(() => {}); },
   hint: el => { const h = LS.get('hints', {}); h[el.dataset.k] = 1; LS.set('hints', h); render(); },
   resethints: () => { LS.set('hints', {}); LS.del('hideStart'); toast('💡 ' + t('Tips are back on every screen')); render(); },
-  hidestart: () => { LS.set('hideStart', true); toast(t('You can find the steps in the Organize tab')); render(); },
+  hidestart: () => { LS.set('hideStart', true); toast(t('You can find the steps in Settings')); render(); },
   party: () => confetti(),
   organizers: () => organizersSheet(),
   setrole: el => { F.role = el.dataset.k; rerenderSheet(); },
@@ -1448,9 +1627,9 @@ const H = {
   appearance: el => { LS.set('appearance', el.dataset.k); render(); },
   refresh: async el => { el && el.classList.add('spin'); try { await refresh(); toast('✓'); } catch (e) { toast(errText(e)); } finally { el && el.classList.remove('spin'); } },
   logout: async () => { try { await api('logout'); } catch {} logoutLocal(); },
-  goday: el => { S.tab = 'plan'; S.planDay = el.dataset.k; render(); scrollTo(0, 0); },
+  goday: el => navGo('day:' + el.dataset.k),
   planday: el => { S.planDay = el.dataset.k; render(); },
-  planseg: el => { closeSheet(); S.tab = 'plan'; S.planSeg = el.dataset.k; S.anim = true; render(); scrollTo(0, 0); },
+  planseg: el => { S.planSeg = el.dataset.k; navGo(mapOld('seg', el.dataset.k)); },
   pseg: el => { S.placesSeg = el.dataset.k; render(); },
   city: el => { S.city = el.dataset.k; render(); },
   isort: el => { S.ideasSort = el.dataset.k; render(); },
