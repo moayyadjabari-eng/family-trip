@@ -364,10 +364,46 @@ Object.assign(AR, {"Photos": "الصور", "Organize": "التنظيم", "Me": "
 /* ----- translation (organizer writes in English, anyone can read it in Arabic) ----- */
 const TR = LS.get('tr', {}); const TRQ = {};
 function hashS(x) { let h = 0; for (const c of x) h = (h * 31 + c.codePointAt(0)) | 0; return 'h' + (h >>> 0).toString(36) + x.length; }
-function trT(x) { if (!x) return x; const k = hashS(x); return S.trOn.has(k) && TR[k] ? TR[k] : x; }
+// Auto translation: anything people write is shown in the reader's language (Arabic or English).
+// Uses the free Google endpoint (MyMemory as backup); results are cached on the phone.
+// "Show original" on a card switches that card back. Can be turned off in My profile.
+S.autoTr = LS.get('autoTr', true); S.trOff = new Set();
+const TRP = {}; let trTimer = null, trBusy = false;
+function needsTr(x) { const s = String(x); if ((s.match(/[A-Za-z؀-ۿ]/g) || []).length < 2) return false; if (/^\s*https?:\/\/\S+\s*$/.test(s)) return false; return isArabic(s) !== (S.lang === 'ar'); }
+function trT(x) {
+  if (!x) return x; const k = hashS(x);
+  if (S.trOn.has(k) && TR[k]) return TR[k];
+  if (!S.autoTr || S.trOff.has(k) || !needsTr(x)) return x;
+  if (TR[k]) return TR[k];
+  if (!TRP[k]) { TRP[k] = String(x); clearTimeout(trTimer); trTimer = setTimeout(trRun, 60); }
+  return x;
+}
+async function trRun() {
+  if (trBusy) return; trBusy = true; let got = 0;
+  try {
+    while (Object.keys(TRP).length) {
+      const batch = Object.entries(TRP).slice(0, 6);
+      await Promise.all(batch.map(async ([k, x]) => { try { const r = await translateText(x, isArabic(x) ? 'en' : 'ar'); if (r) { TR[k] = r; got++; } } catch {} delete TRP[k]; }));
+    }
+    if (got) LS.set('tr', TR);
+  } finally { trBusy = false; }
+  if (got) trPaint();
+}
+function trPaint() {
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { clearTimeout(trTimer); trTimer = setTimeout(trPaint, 1500); return; }
+  const y = window.scrollY; render(); rerenderSheet(); window.scrollTo(0, y);
+}
 function trBtn(...texts) {
   const list = texts.filter(x => x && String(x).trim()); if (!list.length) return '';
-  const g = hashS(list.join('\u0001')); TRQ[g] = list; const on = S.trOn.has(g);
+  const g = hashS(list.join('\u0001')); TRQ[g] = list;
+  if (S.autoTr) {
+    const ks = list.filter(needsTr).map(hashS).filter(k => TR[k]);
+    if (!ks.length) return '';
+    const off = ks.every(k => S.trOff.has(k));
+    return `<button class="trbtn" data-a="troff" data-k="${g}">🌐 ${off ? t('Show translation') : t('Show original')}</button>`;
+  }
+  const on = S.trOn.has(g);
   return `<button class="trbtn" data-a="translate" data-k="${g}">🌐 ${on ? t('Show original') : t('Translate')}</button>`;
 }
 const isArabic = x => (x.match(/[\u0600-\u06FF]/g) || []).length > (x.match(/[A-Za-z]/g) || []).length;
@@ -381,7 +417,7 @@ async function translateText(x, to) {
   }
 }
 
-Object.assign(AR, {"Show original": "عرض النص الأصلي", "Translate": "ترجمة", "Translating…": "جارٍ الترجمة…", "Translation is not available right now": "الترجمة غير متاحة الآن", "Nothing here yet": "لا يوجد شيء بعد", "Add what the family needs to know before coming: internet and SIM cards, money and cash, visa and passports, weather and clothes, power plugs, emergency numbers.": "أضف ما تحتاج العائلة معرفته قبل السفر: الإنترنت وشرائح الاتصال، المال والكاش، التأشيرة والجوازات، الطقس والملابس، القوابس الكهربائية، أرقام الطوارئ.", "Add the first card": "أضف أول بطاقة", "Before you travel & trip info": "قبل السفر ومعلومات الرحلة", "Before you travel": "قبل السفر", "Write \"Before you travel\" (internet, money, visa…)": "اكتب \"قبل السفر\" (الإنترنت، المال، التأشيرة…)"});
+Object.assign(AR, {"Show original": "عرض النص الأصلي", "Translate": "ترجمة", "Show translation": "عرض الترجمة", "Auto translate": "الترجمة التلقائية", "Show what others write in your language": "اعرض ما يكتبه الآخرون بلغتك", "On": "تشغيل", "Off": "إيقاف", "Translating…": "جارٍ الترجمة…", "Translation is not available right now": "الترجمة غير متاحة الآن", "Nothing here yet": "لا يوجد شيء بعد", "Add what the family needs to know before coming: internet and SIM cards, money and cash, visa and passports, weather and clothes, power plugs, emergency numbers.": "أضف ما تحتاج العائلة معرفته قبل السفر: الإنترنت وشرائح الاتصال، المال والكاش، التأشيرة والجوازات، الطقس والملابس، القوابس الكهربائية، أرقام الطوارئ.", "Add the first card": "أضف أول بطاقة", "Before you travel & trip info": "قبل السفر ومعلومات الرحلة", "Before you travel": "قبل السفر", "Write \"Before you travel\" (internet, money, visa…)": "اكتب \"قبل السفر\" (الإنترنت، المال، التأشيرة…)"});
 Object.assign(AR, {"📊 Overview": "📊 نظرة عامة", "🧾 Bills": "🧾 الفواتير", "⚖️ Balances": "⚖️ الأرصدة", "🤝 Settle up": "🤝 التسوية", "Search bills…": "ابحث في الفواتير…", "Add every bill: who paid, how they paid, and who it was for. The app works out who owes whom.": "أضف كل فاتورة: من دفع، وكيف دفع، ولمن كانت. التطبيق يحسب من يدين لمن.", "Green = gets money back. Red = still has to pay. Tap a person to see their full statement.": "الأخضر = له مال. الأحمر = عليه أن يدفع. اضغط على الشخص لرؤية كشف حسابه.", "Send a reminder": "أرسل تذكيراً", "Copy all": "نسخ الكل", "The fewest payments that settle everyone. Tap ✓ when a payment is made, or 🔔 to send a reminder.": "أقل عدد من الدفعات لتسوية الجميع. اضغط ✓ عند الدفع، أو 🔔 لإرسال تذكير.", "Trip total": "مجموع الرحلة", "Per person": "للشخص", "Bills": "فواتير", "Spent today": "مصروف اليوم", "Budget": "الميزانية", "Set a budget": "حدد ميزانية", "of": "من", "Over budget by {a}": "تجاوزنا الميزانية بـ {a}", "{a} left": "متبقٍ {a}", "Set a total budget (and per category if you like) to see how much is left at a glance.": "حدد ميزانية إجمالية (ولكل فئة إن أردت) لترى المتبقي بلمحة.", "No budget set yet.": "لم تُحدد ميزانية بعد.", "Where the money goes": "أين تذهب الأموال", "Spending by day": "المصروف حسب اليوم", "Before": "قبل", "After": "بعد", "Who paid so far": "من دفع حتى الآن", "Trip budget": "ميزانية الرحلة", "Total budget": "الميزانية الإجمالية", "Per category (optional)": "لكل فئة (اختياري)", "Hi {a}, a friendly reminder from the {trip} app: please pay {b} {c}. Thank you!": "مرحباً {a}، تذكير لطيف من تطبيق {trip}: الرجاء دفع {c} لـ {b}. شكراً!", "Copied. Paste it in WhatsApp.": "تم النسخ. الصقه في واتساب.", "Food": "طعام", "Transport": "مواصلات", "Tickets": "تذاكر", "Hotel": "فندق", "Flights": "طيران", "Shopping": "تسوق", "Other": "أخرى"});
 Object.assign(AR, {"You are seeing the app like a family member": "أنت ترى التطبيق كفرد من العائلة", "Back to organizer": "العودة للمنظم", "This is what your family sees": "هذا ما تراه عائلتك", "See the app like a family member": "شاهد التطبيق كفرد من العائلة", "Check exactly what your family sees, then come back.": "تحقق مما تراه عائلتك بالضبط ثم ارجع.", "See it as family": "شاهده كالعائلة", "Preview the member view": "معاينة واجهة الأعضاء", "You will get money back": "سيُعاد لك مال", "You need to pay": "عليك أن تدفع", "You are all settled 🎉": "حسابك مسوّى 🎉", "Your share": "حصتك", "You paid": "دفعت", "My full statement": "كشف حسابي الكامل", "What to do": "ماذا تفعل", "Pay": "ادفع لـ", "pays you": "يدفع لك", "Your bills": "فواتيرك", "No bills yet.": "لا توجد فواتير بعد.", "When the organizer adds a bill you are part of, it shows up here with your share.": "عندما يضيف المنظم فاتورة تخصك ستظهر هنا مع حصتك.", "Your share of every bill and who you need to pay. Tap a bill to see the details.": "حصتك من كل فاتورة ولمن تدفع. اضغط على الفاتورة لرؤية التفاصيل."});
 Object.assign(AR, {"Four quick questions. It takes less than a minute.": "أربعة أسئلة سريعة. أقل من دقيقة.", "Where do you want to go?": "إلى أين تريد الذهاب؟", "e.g. The kids would love to see the dolphins": "مثلاً: الأطفال سيحبون رؤية الدلافين", "Alone or with a group?": "وحدك أم مع مجموعة؟", "Send my idea": "أرسل اقتراحي", "Sent to the organizer": "تم الإرسال للمنظم", "Idea shared! The family can now like it": "تمت مشاركة الاقتراح! يمكن للعائلة الإعجاب به", "Have an idea? Suggest a place": "عندك فكرة؟ اقترح مكاناً", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب. العائلة تستطيع الإعجاب به.", "Suggest": "اقترح"});
@@ -497,11 +533,11 @@ function briefCard(day, label) {
     <h3 style="margin-top:8px;font-size:18px">${esc(trT(d.title || items[0]?.title || ''))}</h3>
     ${d.brief ? `<div class="pre">${linkify(trT(d.brief))}</div>` : ''}
     <div class="grid">
-      ${d.meet_time || d.meet_place ? `<div><div class="k">${t('Meet at')}</div><b>${esc(d.meet_time)}</b> ${esc(d.meet_place)}</div>` : ''}
+      ${d.meet_time || d.meet_place ? `<div><div class="k">${t('Meet at')}</div><b>${esc(d.meet_time)}</b> ${esc(trT(d.meet_place))}</div>` : ''}
       ${d.wear ? `<div><div class="k">${t('Wear')}</div>${esc(trT(d.wear))}</div>` : ''}
       ${d.bring ? `<div style="grid-column:1/-1"><div class="k">${t('Bring')}</div>${esc(trT(d.bring))}</div>` : ''}
     </div>
-    ${items.length ? `<div class="timeline">${items.map(i => `<div class="tl" style="padding-bottom:4px"><span class="time">${esc(i.time)}</span> ${esc(i.title)}</div>`).join('')}</div>` : ''}
+    ${items.length ? `<div class="timeline">${items.map(i => `<div class="tl" style="padding-bottom:4px"><span class="time">${esc(i.time)}</span> ${esc(trT(i.title))}</div>`).join('')}</div>` : ''}
   </div>`;
 }
 function homeView() {
@@ -637,7 +673,7 @@ function taskRow(tk) {
   return `<div class="li">
     ${assigned ? `<input type="checkbox" class="switch" data-a2="tasktoggle" data-k="${tk.id}" ${mineDone ? 'checked' : ''}>` : '<span style="width:44px"></span>'}
     <div class="grow ${can('edit_plan') ? 'tap' : ''}" ${can('edit_plan') ? `data-a="edittask" data-k="${tk.id}" style="cursor:pointer"` : ''}>
-      <b style="${mineDone ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(tk.title)}</b>
+      <b style="${mineDone ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(trT(tk.title))}</b>
       ${tk.notes ? `<div class="small muted pre">${linkify(trT(tk.notes))}</div>${trBtn(tk.notes)}` : ''}
       <div class="small ${overdue ? 'bad' : 'muted'}">${tk.due ? '⏰ ' + fmtDay(tk.due) + ' · ' : ''}${doneN}/${ppl.length} ${t('done')}</div>
       ${can('edit_plan') ? `<div class="bar" style="margin-top:4px"><i style="width:${ppl.length ? doneN / ppl.length * 100 : 0}%"></i></div>` : ''}
@@ -703,11 +739,11 @@ function audiencePicker(key) {
 function arrangementCard(ar, compact = false) {
   const mine = myGroup(ar); const [icon, kindName] = KINDS[ar.kind] || KINDS.other;
   return `<div class="card">
-    <div class="row between"><div class="grow"><span class="badge brand">${icon} ${t(kindName)}</span>${ar.day ? ` <span class="small muted">${fmtDay(ar.day)}</span>` : ''}<h3 style="margin-top:6px">${esc(ar.title)}</h3></div>
+    <div class="row between"><div class="grow"><span class="badge brand">${icon} ${t(kindName)}</span>${ar.day ? ` <span class="small muted">${fmtDay(ar.day)}</span>` : ''}<h3 style="margin-top:6px">${esc(trT(ar.title))}</h3></div>
       ${can('edit_plan') ? `<button class="icon-btn" data-a="editarr" data-k="${ar.id}">${ico('edit', 18)}</button>` : ''}</div>
     ${ar.notes ? `<div class="small pre muted">${linkify(trT(ar.notes))}</div>${trBtn(ar.notes)}` : ''}
     ${mine ? `<div class="comment" style="border-inline-start:4px solid var(--brand);margin-top:8px"><b>⭐ ${t('You are in')}: ${esc(mine.name)}</b>${mine.note ? `<div class="small pre">${linkify(mine.note)}</div>` : ''}</div>` : ''}
-    ${compact ? '' : (ar.groups || []).map(g => `<div style="margin-top:10px"><div class="row between"><b>${esc(g.name)}</b><span class="small muted">${(g.members || []).length} ${t('people')}</span></div>
+    ${compact ? '' : (ar.groups || []).map(g => `<div style="margin-top:10px"><div class="row between"><b>${esc(trT(g.name))}</b><span class="small muted">${(g.members || []).length} ${t('people')}</span></div>
       ${g.note ? `<div class="small muted pre">${linkify(g.note)}</div>` : ''}
       <div class="row wrap-r" style="gap:8px;margin-top:6px">${(g.members || []).map(id => `<div style="text-align:center;width:52px">${avatar(id)}<div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${id === me() ? 'font-weight:800' : ''}">${esc(nameOf(id).split(' ')[0])}</div></div>`).join('')}</div></div>`).join('')}
   </div>`;
@@ -726,17 +762,17 @@ function dayBlock(day) {
     ${d.title ? `<h3 style="margin-top:8px;font-size:18px">${esc(trT(d.title))}</h3>` : ''}
     ${d.brief ? `<div class="pre">${linkify(trT(d.brief))}</div>` : ''}${trBtn(d.title, d.brief, d.wear, d.bring, ...items.map(i => i.title), ...items.map(i => i.details))}
     ${d.meet_time || d.meet_place || d.wear || d.bring ? `<div class="grid">
-      ${d.meet_time || d.meet_place ? `<div><div class="k">${t('Meet at')}</div><b>${esc(d.meet_time)}</b> ${esc(d.meet_place)}</div>` : ''}
+      ${d.meet_time || d.meet_place ? `<div><div class="k">${t('Meet at')}</div><b>${esc(d.meet_time)}</b> ${esc(trT(d.meet_place))}</div>` : ''}
       ${d.wear ? `<div><div class="k">${t('Wear')}</div>${esc(trT(d.wear))}</div>` : ''}
       ${d.bring ? `<div style="grid-column:1/-1"><div class="k">${t('Bring')}</div>${esc(trT(d.bring))}</div>` : ''}</div>` : ''}
     ${D().arrangements.filter(a => a.day === day).map(ar => { const g = myGroup(ar); const [ic] = KINDS[ar.kind] || KINDS.other;
-      return `<div class="comment tap" data-a="planseg" data-k="groups" style="margin-top:8px">${ic} <b>${esc(ar.title)}</b>${g ? ` · ${t('You are in')} <b>${esc(g.name)}</b>` : ''}</div>`; }).join('')}
+      return `<div class="comment tap" data-a="planseg" data-k="groups" style="margin-top:8px">${ic} <b>${esc(trT(ar.title))}</b>${g ? ` · ${t('You are in')} <b>${esc(g.name)}</b>` : ''}</div>`; }).join('')}
     <div class="timeline">${items.map(i => {
       const pl = i.place_id && D().places.find(p => p.id === i.place_id);
       return `<div class="tl"><div class="row between"><div class="grow"><span class="time">${esc(i.time)}</span> <b>${esc(trT(i.title))}</b></div>
         ${can('edit_plan') ? `<button class="btn ghost sm" data-a="edititem" data-k="${i.id}">${t('Edit')}</button>` : ''}</div>
         ${i.details ? `<div class="small pre">${linkify(trT(i.details))}</div>` : ''}
-        ${pl ? `<button class="chip" style="margin-top:6px" data-a="place" data-k="${pl.id}">📍 ${esc(pl.name)}</button>` : i.place ? `<div class="small muted">📍 ${esc(i.place)}</div>` : ''}</div>`;
+        ${pl ? `<button class="chip" style="margin-top:6px" data-a="place" data-k="${pl.id}">📍 ${esc(trT(pl.name))}</button>` : i.place ? `<div class="small muted">📍 ${esc(trT(i.place))}</div>` : ''}</div>`;
     }).join('') || `<div class="muted small">${t('Nothing planned yet.')}</div>`}</div>
     ${photos.length ? `<div class="gallery" style="margin-top:10px">${photos.slice(0, 6).map((p, ix) => `<div class="g" data-a="lightbox" data-list="day:${day}" data-i="${ix}">${pimg(p.id)}</div>`).join('')}</div>` : ''}
     <div class="row" style="margin-top:8px;gap:6px">
@@ -790,7 +826,7 @@ function placesPart() {
     <div class="grid2" style="margin-top:6px">${list.map(p => {
       const cover = p.cover || D().photos.find(x => x.place_id === p.id)?.id;
       return `<div class="place" data-a="place" data-k="${p.id}"><div class="ph">${cover ? pimg(cover, p.name) : '🏝️'}</div>
-        <div class="b"><h3>${esc(p.name)}</h3><div class="small muted">${esc(p.city)}</div></div></div>`;
+        <div class="b"><h3>${esc(trT(p.name))}</h3><div class="small muted">${esc(trT(p.city))}</div></div></div>`;
     }).join('')}</div>`;
 }
 
@@ -811,7 +847,7 @@ function ideasView() {
     const liked = (s.votes || {})[me()] === 1; const open = S.openIdeas.has(s.id); const priv = s.visibility === 'private';
     const likers = Object.entries(s.votes || {}).filter(([, v]) => v === 1).map(([k]) => k);
     return `<div class="card">
-      <div class="row between" style="align-items:flex-start"><div class="grow"><div class="small muted">📍 ${t('Place')}</div><h3 style="font-size:18px">${esc(s.title)}</h3></div>
+      <div class="row between" style="align-items:flex-start"><div class="grow"><div class="small muted">📍 ${t('Place')}</div><h3 style="font-size:18px">${esc(trT(s.title))}</h3></div>
         ${s.status !== 'open' ? `<span class="badge ${st[s.status][0]}">${t(st[s.status][1])}</span>` : ''}</div>
       <div class="row wrap-r" style="gap:6px;margin:6px 0">
         <span class="badge">${s.mode === 'alone' ? '🧍 ' + t('Alone') : '👨‍👩‍👧 ' + t('With a group')}</span>
@@ -828,7 +864,7 @@ function ideasView() {
       </div>
       ${likers.length && !priv ? `<div class="row" style="gap:2px;margin-top:6px">${likers.slice(0, 12).map(id => avatar(id, 'sm')).join('')}</div>` : ''}
       ${open ? `<div>${s.comments.map(c => `<div class="comment"><b>${esc(nameOf(c.author))}</b> <span class="muted small">${ago(c.created_at)}</span>
-          ${c.author === me() || isAdmin() ? `<button class="btn danger sm" style="float:inline-end;min-height:0;padding:0 4px" data-a="delcomment" data-k="${c.id}">×</button>` : ''}<div class="pre">${linkify(c.body)}</div></div>`).join('')}
+          ${c.author === me() || isAdmin() ? `<button class="btn danger sm" style="float:inline-end;min-height:0;padding:0 4px" data-a="delcomment" data-k="${c.id}">×</button>` : ''}<div class="pre">${linkify(trT(c.body))}</div></div>`).join('')}
         ${can('comment') ? `<form class="row" style="margin-top:8px" data-form="comment" data-k="${s.id}"><input class="i grow" name="body" placeholder="${t('Write a comment…')}" required><button class="btn sm">${t('Send')}</button></form>` : ''}</div>` : ''}
     </div>`;
   }).join('') : emptyState('💡', t('No ideas yet. Be the first!'), t('Tell us a place you would love to visit and why.'))}`;
@@ -850,7 +886,7 @@ function memberMoney() {
   ${pay.length || get.length ? `<h2>🤝 ${t('What to do')}</h2><div class="card list">${pay.map(x => `<div class="li">${avatar(x.to)}<div class="grow">${t('Pay')} <b>${esc(nameOf(x.to))}</b></div><span class="amount bad">${money(fromBase(x.amount))}</span></div>`).join('')}${get.map(x => `<div class="li">${avatar(x.from)}<div class="grow"><b>${esc(nameOf(x.from))}</b> ${t('pays you')}</div><span class="amount good">${money(fromBase(x.amount))}</span></div>`).join('')}</div>` : ''}
   <h2>🧾 ${t('Your bills')} <span class="muted small">${ex.length}</span></h2>
   ${ex.length ? ex.map(e => { const head = e.spent_on !== lastDay ? `<h3 class="muted small" style="margin:12px 0 0">${fmtDay(e.spent_on, { weekday: 'long', day: 'numeric', month: 'short' })}</h3>` : ''; lastDay = e.spent_on; const my = e.shares[me()];
-    return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row"><span style="font-size:24px">${CATS[e.category] || '💸'}</span><div class="grow"><b>${esc(e.title)}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}</div></div>
+    return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row"><span style="font-size:24px">${CATS[e.category] || '💸'}</span><div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}</div></div>
       <div style="text-align:end"><div class="small muted">${t('your share')}</div><div class="amount">${my ? money(my, e.currency) : '—'}</div></div></div></div>`; }).join('')
     : emptyState('🧾', t('No bills yet.'), t('When the organizer adds a bill you are part of, it shows up here with your share.'))}`;
 }
@@ -883,7 +919,7 @@ function moneyView() {
       const my = e.shares[me()];
       return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row">
         <span style="font-size:24px">${CATS[e.category] || '💸'}</span>
-        <div class="grow"><b>${esc(e.title)}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}${e.method && METHODS[e.method] ? ' ' + METHODS[e.method][0] : ''}${e.receipt ? ' 🧾' : ''} · ${Object.keys(e.shares).length} ${t('people')}</div></div>
+        <div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}${e.method && METHODS[e.method] ? ' ' + METHODS[e.method][0] : ''}${e.receipt ? ' 🧾' : ''} · ${Object.keys(e.shares).length} ${t('people')}</div></div>
         <div style="text-align:end"><div class="amount">${money(e.amount, e.currency)}</div>${my ? `<div class="small muted">${t('your share')}: ${money(my, e.currency)}</div>` : ''}</div>
       </div></div>`;
     }).join('') : emptyState('🧾', t('No expenses yet.'), t('Add every bill: who paid, how they paid, and who it was for. The app works out who owes whom.'), can('add_expense') ? `<button class="btn" data-a="expenseform">${ico('plus', 16)} ${t('Add expense')}</button>` : '');
@@ -909,7 +945,7 @@ function moneyView() {
       ${isAdmin() || [personOf(x.from), personOf(x.to)].includes(me()) || (S.byHouse && [x.from, x.to].includes(houseKey(me()))) ? `<button class="btn sm" data-a="settle" data-from="${personOf(x.from)}" data-to="${personOf(x.to)}" data-amt="${fromBase(x.amount).toFixed(2)}">✓</button>` : ''}
     </div>`).join('')}</div>` : `<div class="empty card"><div class="e">🎉</div>${t('Everyone is settled up.')}</div>`}
     <div class="row between"><h2>${t('Payment history')}</h2><button class="btn ghost sm" data-a="settle">${ico('plus', 16)} ${t('Record payment')}</button></div>
-    <div class="card list">${D().settlements.map(s => `<div class="li"><div class="grow"><b>${esc(nameOf(s.from_member))}</b> → <b>${esc(nameOf(s.to_member))}</b><div class="small muted">${ago(s.created_at)}${s.note ? ' · ' + esc(s.note) : ''}</div></div>
+    <div class="card list">${D().settlements.map(s => `<div class="li"><div class="grow"><b>${esc(nameOf(s.from_member))}</b> → <b>${esc(nameOf(s.to_member))}</b><div class="small muted">${ago(s.created_at)}${s.note ? ' · ' + esc(trT(s.note)) : ''}</div></div>
       <span class="amount">${money(s.amount, s.currency)}</span>${isAdmin() || [s.from_member, s.to_member, s.created_by].includes(me()) ? `<button class="btn danger sm" data-a="delsettle" data-k="${s.id}">×</button>` : ''}</div>`).join('') || `<div class="muted small">—</div>`}</div>`;
   }
   return curChips + summary + (segs.length > 1 ? `<div class="seg seg4">${segs.map(([k, l]) => { const [e, ...w] = t(l).split(' '); return `<button class="${S.moneyTab === k ? 'on' : ''}" data-a="mtab" data-k="${k}"><span>${e}</span>${w.join(' ')}</button>`; }).join('')}</div>` : '') + body +
@@ -1014,6 +1050,7 @@ function moreView() {
       <button class="btn sec sm" data-a="password">${t('Change password')}</button>
       <button class="btn danger sm" data-a="logout">${t('Log out')}</button></div></div>
   <div class="card"><div class="row between"><b>${t('Language')}</b><div class="chips" style="padding:0"><span class="chip ${S.lang === 'en' ? 'on' : ''}" data-a="setlang" data-k="en">English</span><span class="chip ${S.lang === 'ar' ? 'on' : ''}" data-a="setlang" data-k="ar">العربية</span></div></div>
+    <div class="row between" style="margin-top:10px"><div><b>🌐 ${t('Auto translate')}</b><div class="small muted">${t('Show what others write in your language')}</div></div><div class="chips" style="padding:0">${['on', 'off'].map(k => `<span class="chip ${(S.autoTr ? 'on' : 'off') === k ? 'on' : ''}" data-a="autotr" data-k="${k}">${t(k === 'on' ? 'On' : 'Off')}</span>`).join('')}</div></div>
     <div class="row between" style="margin-top:10px"><b>${t('Appearance')}</b><div class="chips" style="padding:0">${['auto', 'light', 'dark'].map(k => `<span class="chip ${ap === k ? 'on' : ''}" data-a="appearance" data-k="${k}">${t(k[0].toUpperCase() + k.slice(1))}</span>`).join('')}</div></div></div>
   ${realAdmin() ? `<div class="card tap" data-a="preview"><div class="row"><span style="font-size:26px">👁️</span><div class="grow"><b>${S.preview ? t('Back to organizer') : t('See the app like a family member')}</b><div class="small muted">${t('Check exactly what your family sees, then come back.')}</div></div><span class="muted">›</span></div></div>` : ''}
   ${isAdmin() ? '' : '<!--'}<div class="card"><div class="row between"><b>💡 ${t('Tips on each screen')}</b><button class="btn sec sm" data-a="resethints">${t('Show tips again')}</button></div></div>${isAdmin() ? '' : '-->'}
@@ -1129,7 +1166,7 @@ function famHome() {
     <div class="tk-top"><div><div class="tk-label">${next ? (p.phase === 'during' ? t('Today') : t('Next up')) + ' · ' + t('Day') + ' ' + nDay(next) : t('Family trip')}</div><div class="tk-name">${esc(nd?.title ? trT(nd.title) : trip().name)}</div></div>
       <div class="tk-status">${next ? fmtDay(next, { weekday: 'short', day: 'numeric', month: 'short' }) : p.phase === 'after' ? t('Done') : ''}</div></div>
     <div class="tk-mid">${p.phase === 'before' && p.days <= 60 ? `<div class="cdwrap" data-cd="${esc(trip().start)}">${countdownHtml(trip().start)}</div>` : ''}
-      ${nd && (nd.meet_time || nd.meet_place) ? `<div class="tk-sub" style="margin-top:10px">${t('Meet at')}: ${esc(nd.meet_time)} ${esc(nd.meet_place)}</div>` : ''}</div>
+      ${nd && (nd.meet_time || nd.meet_place) ? `<div class="tk-sub" style="margin-top:10px">${t('Meet at')}: ${esc(nd.meet_time)} ${esc(trT(nd.meet_place))}</div>` : ''}</div>
   </div>
   ${theme().welcome ? `<div class="card note"><div class="row" style="align-items:flex-start"><span class="nicon">${ico('megaphone', 20)}</span><div class="grow"><div class="pre">${linkify(trT(theme().welcome))}</div>${trBtn(theme().welcome)}</div></div></div>` : ''}
   ${tiles([
@@ -1287,16 +1324,16 @@ function placeSheet(id) {
     const p = D().places.find(x => x.id === id); if (!p) return sheetHead('—');
     const photos = D().photos.filter(x => x.place_id === id); const cover = p.cover || photos[0]?.id;
     const when = D().itinerary.filter(i => i.place_id === id);
-    return `${sheetHead(esc(p.name))}
+    return `${sheetHead(esc(trT(p.name)))}
       ${cover ? `<div class="day-cover" style="height:220px;margin:0" data-a="lightbox" data-list="place:${id}" data-i="${Math.max(0, photos.findIndex(x => x.id === cover))}">${pimg(cover)}</div>` : ''}
-      <p class="muted small" style="margin:10px 0 0">📍 ${esc(p.city)}</p>
+      <p class="muted small" style="margin:10px 0 0">📍 ${esc(trT(p.city))}</p>
       ${p.summary ? `<p style="font-size:17px">${linkify(trT(p.summary))}</p>` : ''}${trBtn(p.summary, p.info)}
       ${(() => { const dt = p.details || {}; const rows = PLACE_FIELDS.filter(([k]) => (dt[k] || '').trim()).map(([k, ic, l]) => `<div class="li" style="align-items:flex-start"><span style="font-size:20px">${ic}</span><div class="grow"><div class="small muted" style="font-weight:700">${t(l)}</div><div class="pre">${detailValue(k, dt[k])}</div></div></div>`);
         (dt.fields || []).filter(f => (f.label || f.value)).forEach(f => rows.push(`<div class="li" style="align-items:flex-start"><span style="font-size:20px">▪️</span><div class="grow"><div class="small muted" style="font-weight:700">${esc(f.label)}</div><div class="pre">${linkify(f.value)}</div></div></div>`));
         return rows.length ? `<div class="card list">${rows.join('')}</div>` : ''; })()}
       ${p.info ? `<div class="card"><b>💡 ${t('Good to know')}</b><div class="pre" style="margin-top:4px">${linkify(trT(p.info))}</div></div>` : ''}
       ${(p.details?.links || []).filter(l => l.url).length ? `<div class="card"><b>🔗 ${t('Links')}</b>${p.details.links.filter(l => l.url).map(l => `<div style="margin-top:6px"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a></div>`).join('')}</div>` : ''}
-      ${when.length ? `<div class="card"><b>🗓️ ${t('When we go')}</b>${when.map(i => `<div class="small" style="margin-top:4px">${fmtDay(i.day)} ${esc(i.time)} · ${esc(i.title)}</div>`).join('')}</div>` : ''}
+      ${when.length ? `<div class="card"><b>🗓️ ${t('When we go')}</b>${when.map(i => `<div class="small" style="margin-top:4px">${fmtDay(i.day)} ${esc(i.time)} · ${esc(trT(i.title))}</div>`).join('')}</div>` : ''}
       <div class="row wrap-r" style="gap:6px;margin:10px 0">
         ${p.map_url ? `<a class="btn sec sm" href="${esc(p.map_url)}" target="_blank" rel="noopener">${ico('map', 16)} ${t('Open in Maps')}</a>` : ''}
         ${can('add_photos') ? `<button class="btn sec sm" data-a="addphotos" data-place="${id}">${ico('cam', 16)} ${t('Add photos')}</button>` : ''}
@@ -1452,7 +1489,7 @@ function expenseSheet(id) {
     const e = D().expenses.find(x => x.id === id); if (!e) return sheetHead('—');
     const canEdit = isAdmin() || [e.created_by, e.paid_by].includes(me());
     const sp = e.split || {};
-    return `${sheetHead(`${CATS[e.category] || ''} ${esc(e.title)}`)}
+    return `${sheetHead(`${CATS[e.category] || ''} ${esc(trT(e.title))}`)}
       <div class="card"><div class="money-big">${money(e.amount, e.currency)}</div>
       <div class="small muted">${e.currency !== S.cur ? '≈ ' + money(fromBase(toBase(e.amount, e.currency))) + ' · ' : ''}${fmtDay(e.spent_on, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <div class="row" style="margin-top:8px">${avatar(e.paid_by)}<div class="grow">${t('Paid by')}: <b>${esc(nameOf(e.paid_by))}</b>${e.method && METHODS[e.method] ? `<div class="small muted">${METHODS[e.method][0]} ${t(METHODS[e.method][1])}</div>` : ''}</div></div>
@@ -1600,6 +1637,8 @@ const H = {
   go: el => { if (el.dataset.k) navGo(el.dataset.k); },
   back: () => navBack(),
   swapday: el => { S.nav[S.nav.length - 1] = 'day:' + el.dataset.k; LS.set('nav', S.nav); S.anim = true; render(); scrollTo(0, 0); },
+  troff: el => { const ks = (TRQ[el.dataset.k] || []).filter(needsTr).map(hashS); const off = ks.every(k => S.trOff.has(k)); ks.forEach(k => off ? S.trOff.delete(k) : S.trOff.add(k)); render(); rerenderSheet(); },
+  autotr: el => { S.autoTr = el.dataset.k === 'on'; LS.set('autoTr', S.autoTr); render(); },
   translate: async el => {
     const g = el.dataset.k, list = TRQ[g] || [];
     if (S.trOn.has(g)) { S.trOn.delete(g); list.forEach(x => S.trOn.delete(hashS(x))); render(); rerenderSheet(); return; }
