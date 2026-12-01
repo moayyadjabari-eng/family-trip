@@ -21,6 +21,7 @@ let sheetRender = null;  // function that renders the open sheet
 
 /* ---------------- i18n ---------------- */
 const AR = {
+  days: "يوم", hours: "ساعة", min: "دقيقة", sec: "ثانية", "Until the trip": "باقي على الرحلة",
   'Home':'الرئيسية','Plan':'البرنامج','Places':'الأماكن','Ideas':'اقتراحات','Money':'المصاريف','More':'المزيد',
   'Username':'اسم المستخدم','Password':'كلمة المرور','Log in':'تسجيل الدخول','Log out':'تسجيل الخروج',
   'Your name':'اسمك','Create organizer account':'إنشاء حساب المنظم','Welcome! Create the organizer account first. Only you will be able to add family members.':'أهلاً! أنشئ حساب المنظم أولاً. أنت فقط من يستطيع إضافة أفراد العائلة.',
@@ -515,16 +516,20 @@ function homeView() {
   let bal = '';
   if (can('view_money')) {
     const b = balances()[me()]; const n = b ? fromBase(b.net) : 0;
-    bal = `<div class="card tap" data-a="tab" data-k="money"><div class="muted small">${t('Your balance')}</div>
+    bal = `<div class="card tap balcard ${n > 0.01 ? 'pos' : n < -0.01 ? 'neg' : ''}" data-a="tab" data-k="money"><div class="muted small">💳 ${t('Your balance')}</div>
       <div class="money-big ${n > 0.01 ? 'good' : n < -0.01 ? 'bad' : ''}">${money(Math.abs(n))}</div>
       <div class="small muted">${n > 0.01 ? t('You are owed') : n < -0.01 ? t('You owe') : t('All settled')}</div></div>`;
   }
   return `
-  <div class="greet"><b>${greet()}, ${esc(D().me.name.split(' ')[0])} 👋</b></div>
+  <div class="greet2"><div class="grow"><div class="gd">${esc(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
+    <div class="gn">${greet()}, ${esc(D().me.name.split(' ')[0])} 👋</div></div><button class="gav" data-a="tab" data-k="more" aria-label="${t('Me')}">${avatar(me(), 'lg')}</button></div>
   ${startHere(false)}
   <div class="hero tap" data-a="party">${th.cover ? pimg(th.cover) : EGYPT}<div class="shade"></div>
-    <div class="txt"><div class="big ${p.phase === 'before' ? 'count' : ''}">${esc(big)}</div><div style="font-weight:700;font-size:18px">${esc(sub)}</div>
-    <p class="small">${fmtDay(trip().start, { day: 'numeric', month: 'long' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div></div>
+    <div class="txt">${p.phase === 'before' && p.days <= 60
+      ? `<div style="font-weight:800;font-size:17px">✈️ ${t('Until the trip')}</div><div class="cdwrap" data-cd="${esc(trip().start)}">${countdownHtml(trip().start)}</div>`
+      : `<div class="big ${p.phase === 'before' ? 'count' : ''}">${esc(big)}</div><div style="font-weight:700;font-size:18px">${esc(sub)}</div>`}
+    <p class="small hchip">📅 ${fmtDay(trip().start, { day: 'numeric', month: 'long' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div></div>
+  ${quickActions()}
   ${th.welcome ? `<div class="card"><div class="row"><span style="font-size:24px">👋</span><div class="grow"><div class="pre">${linkify(trT(th.welcome))}</div>${trBtn(th.welcome)}</div></div></div>` : ''}
   ${!D().me.avatar ? `<div class="card tap" data-a="myavatar"><div class="row">${avatar(me(), 'lg')}<div class="grow"><b>📸 ${t('Add your photo')}</b><div class="small muted">${t('So the family can see who is who.')}</div></div><span class="btn sm">${t('Add')}</span></div></div>` : ''}
   ${briefs}
@@ -536,9 +541,26 @@ function homeView() {
   ${bal}
   ${isAdmin() ? annSection() : ''}
   <h2>${t('Who is coming')} <span class="muted small">${D().members.length} ${t('people')}</span></h2>
-  <div class="card"><div class="row wrap-r" style="gap:12px">${D().members.map(m => `<div style="text-align:center;width:62px">${avatar(m.id, 'lg')}<div class="small" style="margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name.split(' ')[0])}</div></div>`).join('')}</div></div>`;
+  <div class="card who"><div class="row wrap-r" style="gap:12px">${D().members.map(m => `<div class="whoi" style="text-align:center;width:62px">${avatar(m.id, 'lg')}<div class="small" style="margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.name.split(' ')[0])}</div></div>`).join('')}</div></div>`;
 }
 
+
+/* ---- home: live countdown + quick actions ---- */
+function countdownHtml(start) {
+  const ms = Math.max(0, pd(start).getTime() - Date.now());
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+  const u = (v, l) => `<div class="cdu"><b>${String(v).padStart(2, '0')}</b><small>${t(l)}</small></div>`;
+  return u(d, 'days') + u(h, 'hours') + u(m, 'min') + u(sec, 'sec');
+}
+setInterval(() => { document.querySelectorAll('[data-cd]').forEach(el => { el.innerHTML = countdownHtml(el.dataset.cd); }); }, 1000);
+function quickActions() {
+  const tl = tabs().map(x => x[0]), q = [];
+  if (tl.includes('plan')) q.push(['planseg', 'days', '🗓️', 'Plan', 'var(--c-plan)']);
+  if (tl.includes('plan')) q.push(['planseg', 'groups', '👥', 'Groups', 'var(--c-people)']);
+  if (tl.includes('ideas')) q.push(['tab', 'ideas', '💡', 'Ideas', 'var(--c-talk)']);
+  if (tl.includes('money')) q.push(['tab', 'money', '💳', 'Money', 'var(--c-money)']);
+  return q.length ? `<div class="qa">${q.map(([a, k, e, l, c]) => `<button class="qai" data-a="${a}" data-k="${k}" style="--c:${c}"><span>${e}</span><b>${t(l)}</b></button>`).join('')}</div>` : '';
+}
 const ideaCTA = () => can('suggest') ? `<div class="card cta tap" data-a="newidea"><span class="cta-e">💡</span><div class="grow"><b>${t('Have an idea? Suggest a place')}</b><div class="small muted">${t('Tell us where you want to go. The family can like it.')}</div></div><span class="btn sm">${t('Suggest')}</span></div>` : '';
 const po = o => (o && typeof o === 'object') ? { text: o.text || '', price: o.price || '', photos: Array.isArray(o.photos) ? o.photos : [] } : { text: String(o || ''), price: '', photos: [] };
 const isUrl = x => /^https:\/\//.test(x || '');
@@ -1381,7 +1403,13 @@ function exportCsv() {
 /* ---------------- events ---------------- */
 async function busy(btn, fn) { if (btn) { btn.disabled = true; } try { await fn(); } catch (e) { /* toast already shown */ } finally { if (btn) btn.disabled = false; } }
 const H = {
-  tab: el => { closeSheet(); S.tab = el.dataset.k; S.anim = true; LS.set('tab', S.tab); render(); scrollTo(0, 0); },
+  tab: el => {
+    if (el.dataset.k === S.tab) { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    closeSheet(); S.tab = el.dataset.k; S.anim = true; LS.set('tab', S.tab);
+    try { navigator.vibrate && navigator.vibrate(8); } catch {}
+    const go = () => { render(); scrollTo(0, 0); };
+    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) { S.anim = false; document.startViewTransition(go); } else go();
+  },
   translate: async el => {
     const g = el.dataset.k, list = TRQ[g] || [];
     if (S.trOn.has(g)) { S.trOn.delete(g); list.forEach(x => S.trOn.delete(hashS(x))); render(); rerenderSheet(); return; }
@@ -1407,7 +1435,7 @@ const H = {
   lang: () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; LS.set('lang', S.lang); render(); rerenderSheet(); },
   setlang: el => { S.lang = el.dataset.k; LS.set('lang', S.lang); render(); },
   appearance: el => { LS.set('appearance', el.dataset.k); render(); },
-  refresh: async () => { try { await refresh(); toast('✓'); } catch (e) { toast(errText(e)); } },
+  refresh: async el => { el && el.classList.add('spin'); try { await refresh(); toast('✓'); } catch (e) { toast(errText(e)); } finally { el && el.classList.remove('spin'); } },
   logout: async () => { try { await api('logout'); } catch {} logoutLocal(); },
   goday: el => { S.tab = 'plan'; S.planDay = el.dataset.k; render(); scrollTo(0, 0); },
   planday: el => { S.planDay = el.dataset.k; render(); },
@@ -1595,6 +1623,10 @@ document.addEventListener('submit', async ev => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetRender) closeSheet(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token) refresh().catch(() => {}); });
 setInterval(() => { if (document.visibilityState === 'visible' && S.token && !F) refresh().catch(() => {}); }, 30000);
+
+/* header compacts once the page scrolls */
+let scrolledOn = false;
+addEventListener('scroll', () => { const on = scrollY > 8; if (on !== scrolledOn) { scrolledOn = on; document.documentElement.classList.toggle('scrolled', on); } }, { passive: true });
 
 /* ---------------- start ---------------- */
 applyTheme(); render();
