@@ -1,0 +1,26 @@
+# Free Supabase projects pause after 7 days without use.
+# This pings the app's database every 2 days so it never pauses.
+name: Keep app awake
+on:
+  schedule:
+    - cron: "17 6 */2 * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping database
+        run: |
+          URL=$(grep -o 'https://[a-z0-9]*\.supabase\.co' config.js)
+          KEY=$(grep -o 'sb_publishable_[A-Za-z0-9_-]*' config.js)
+          for i in 1 2 3; do
+            code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST "$URL/rest/v1/rpc/api" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" \
+              -d '{"p_token":null,"p_action":"status","p_data":{}}')
+            echo "HTTP $code: $(head -c 200 /tmp/out)"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          echo "::error::Database did not answer. It may be paused: open supabase.com, sign in, and press Restore."
+          exit 1
