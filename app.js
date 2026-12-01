@@ -21,7 +21,7 @@ let sheetRender = null;  // function that renders the open sheet
 
 /* ---------------- i18n ---------------- */
 const AR = {
-  days: "يوم", hours: "ساعة", min: "دقيقة", sec: "ثانية", "Until the trip": "باقي على الرحلة",
+  days: "يوم", hours: "ساعة", min: "دقيقة", sec: "ثانية", "Family trip": "رحلة العائلة", Upcoming: "قادمة", Now: "الآن", Done: "انتهت", "Until the trip": "باقي على الرحلة",
   'Home':'الرئيسية','Plan':'البرنامج','Places':'الأماكن','Ideas':'اقتراحات','Money':'المصاريف','More':'المزيد',
   'Username':'اسم المستخدم','Password':'كلمة المرور','Log in':'تسجيل الدخول','Log out':'تسجيل الخروج',
   'Your name':'اسمك','Create organizer account':'إنشاء حساب المنظم','Welcome! Create the organizer account first. Only you will be able to add family members.':'أهلاً! أنشئ حساب المنظم أولاً. أنت فقط من يستطيع إضافة أفراد العائلة.',
@@ -75,7 +75,7 @@ const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000; const rtf = ne
 const D = () => S.data;
 const trip = () => Object.assign({ name: 'Family Trip', start: '2026-12-18', end: '2026-12-25' }, D()?.settings?.trip);
 const OLD_SW = ['#0f766e', '#0e7490', '#1d4ed8', '#6d28d9', '#be185d', '#b45309', '#15803d', '#334155', '#0f5e6e', '#1b6f8a', '#2e4a8c', '#6b4c9a', '#b4536a', '#b7791f', '#2f7d4f', '#3b4252'];
-const SWATCHES = [['#0e6ba8', 'Nile'], ['#0d9488', 'Water'], ['#2f9e58', 'Palm'], ['#0a74da', 'Sea'], ['#e8705a', 'Sunset'], ['#4f46e5', 'Indigo'], ['#7c3aed', 'Violet'], ['#1e293b', 'Night']];
+const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal'], ['#047857', 'Palm'], ['#4338ca', 'Indigo'], ['#9f1239', 'Burgundy'], ['#a16207', 'Gold'], ['#1e293b', 'Night']];
 const theme = () => { const th = Object.assign({ color: '#0e6ba8', welcome: '', cover: '' }, D()?.settings?.theme); if (!th.color || OLD_SW.includes(th.color.toLowerCase()) || th.color.toLowerCase() === '#0a74da') th.color = '#0e6ba8'; return th; };
 const rates = () => Object.assign({ JOD: 1, EGP: 68, USD: 1.41 }, D()?.settings?.rates);
 const CURS = ['JOD', 'EGP', 'USD'];
@@ -87,7 +87,7 @@ const member = id => D().members.find(m => m.id === id);
 const nameOf = id => member(id)?.name || '—';
 const hue = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const avatar = (id, cls = '') => { const n = nameOf(id); const ph = member(id)?.avatar;
-  return `<span class="avatar ${cls}" style="background:hsl(${hue(id)} 55% 45%)" title="${esc(n)}">${ph ? `<img data-photo="${esc(ph)}" alt="${esc(n)}">` : esc(n.trim().charAt(0).toUpperCase())}</span>`; };
+  return `<span class="avatar ${cls}" style="background:hsl(${hue(id)} 32% 42%)" title="${esc(n)}">${ph ? `<img data-photo="${esc(ph)}" alt="${esc(n)}">` : esc(n.trim().charAt(0).toUpperCase())}</span>`; };
 const DEF_ON = ['view_plan', 'view_places', 'view_ideas', 'view_money', 'view_photos', 'money_all', 'suggest', 'comment', 'add_photos'];
 const canM = (m, k) => { if (!m) return false; if (m.role === 'admin') return true; const v = (m.perms || {})[k]; return v == null ? DEF_ON.includes(k) : !!v; };
 const realAdmin = () => D()?.me?.role === 'admin';
@@ -113,6 +113,9 @@ const ICON = {
   more: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 4-5 7-5s5.8 1.4 7 5"/>',
   photos: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   organize: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  plane: '<path d="M10.5 13.5 3 11l1.5-1.5 7.5 1L16 6c1-1 2.6-1.3 3.2-.7.6.6.3 2.2-.7 3.2l-4.5 4 1 7.5L13.5 21l-2.5-7.5z"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.6-.2 4.4 1.4 5 4.3"/>',
+  megaphone: '<path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>'
@@ -524,13 +527,23 @@ function homeView() {
   <div class="greet2"><div class="grow"><div class="gd">${esc(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
     <div class="gn">${greet()}, ${esc(D().me.name.split(' ')[0])} 👋</div></div><button class="gav" data-a="tab" data-k="more" aria-label="${t('Me')}">${avatar(me(), 'lg')}</button></div>
   ${startHere(false)}
-  <div class="hero tap" data-a="party">${th.cover ? pimg(th.cover) : EGYPT}<div class="shade"></div>
-    <div class="txt">${p.phase === 'before' && p.days <= 60
-      ? `<div style="font-weight:800;font-size:17px">✈️ ${t('Until the trip')}</div><div class="cdwrap" data-cd="${esc(trip().start)}">${countdownHtml(trip().start)}</div>`
-      : `<div class="big ${p.phase === 'before' ? 'count' : ''}">${esc(big)}</div><div style="font-weight:700;font-size:18px">${esc(sub)}</div>`}
-    <p class="small hchip">📅 ${fmtDay(trip().start, { day: 'numeric', month: 'long' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div></div>
+  <div class="ticket tap ${th.cover ? 'has-cover' : ''}" data-a="party">${th.cover ? pimg(th.cover) + '<div class="tshade"></div>' : ''}
+    <div class="tk-top">
+      <div><div class="tk-label">${t('Family trip')}</div><div class="tk-name">${esc(trip().name)}</div></div>
+      <div class="tk-status">${p.phase === 'before' ? t('Upcoming') : p.phase === 'during' ? t('Now') : t('Done')}</div>
+    </div>
+    <div class="tk-mid">${p.phase === 'before' && p.days <= 60
+      ? `<div class="tk-label">${t('Until the trip')}</div><div class="cdwrap" data-cd="${esc(trip().start)}">${countdownHtml(trip().start)}</div>`
+      : `<div class="tk-big">${esc(big)}</div><div class="tk-sub">${esc(sub)}</div>`}</div>
+    <div class="tk-perf" aria-hidden="true"></div>
+    <div class="tk-bot">
+      <div><div class="tk-label">${t('Start date')}</div><b>${fmtDay(trip().start, { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>
+      <div class="tk-line" aria-hidden="true">${ico('plane', 18)}</div>
+      <div style="text-align:end"><div class="tk-label">${t('End date')}</div><b>${fmtDay(trip().end, { weekday: 'short', day: 'numeric', month: 'short' })}</b></div>
+    </div>
+  </div>
   ${quickActions()}
-  ${th.welcome ? `<div class="card"><div class="row"><span style="font-size:24px">👋</span><div class="grow"><div class="pre">${linkify(trT(th.welcome))}</div>${trBtn(th.welcome)}</div></div></div>` : ''}
+  ${th.welcome ? `<div class="card note"><div class="row" style="align-items:flex-start"><span class="nicon">${ico('megaphone', 20)}</span><div class="grow"><div class="pre">${linkify(trT(th.welcome))}</div>${trBtn(th.welcome)}</div></div></div>` : ''}
   ${!D().me.avatar ? `<div class="card tap" data-a="myavatar"><div class="row">${avatar(me(), 'lg')}<div class="grow"><b>📸 ${t('Add your photo')}</b><div class="small muted">${t('So the family can see who is who.')}</div></div><span class="btn sm">${t('Add')}</span></div></div>` : ''}
   ${briefs}
   ${!isAdmin() ? annSection() + ideaCTA() : ''}
@@ -555,11 +568,11 @@ function countdownHtml(start) {
 setInterval(() => { document.querySelectorAll('[data-cd]').forEach(el => { el.innerHTML = countdownHtml(el.dataset.cd); }); }, 1000);
 function quickActions() {
   const tl = tabs().map(x => x[0]), q = [];
-  if (tl.includes('plan')) q.push(['planseg', 'days', '🗓️', 'Plan', 'var(--c-plan)']);
-  if (tl.includes('plan')) q.push(['planseg', 'groups', '👥', 'Groups', 'var(--c-people)']);
-  if (tl.includes('ideas')) q.push(['tab', 'ideas', '💡', 'Ideas', 'var(--c-talk)']);
-  if (tl.includes('money')) q.push(['tab', 'money', '💳', 'Money', 'var(--c-money)']);
-  return q.length ? `<div class="qa">${q.map(([a, k, e, l, c]) => `<button class="qai" data-a="${a}" data-k="${k}" style="--c:${c}"><span>${e}</span><b>${t(l)}</b></button>`).join('')}</div>` : '';
+  if (tl.includes('plan')) q.push(['planseg', 'days', 'plan', 'Plan']);
+  if (tl.includes('plan')) q.push(['planseg', 'groups', 'people', 'Groups']);
+  if (tl.includes('ideas')) q.push(['tab', 'ideas', 'ideas', 'Ideas']);
+  if (tl.includes('money')) q.push(['tab', 'money', 'money', 'Money']);
+  return q.length ? `<div class="qa">${q.map(([a, k, i, l]) => `<button class="qai" data-a="${a}" data-k="${k}"><span>${ico(i, 22)}</span><b>${t(l)}</b></button>`).join('')}</div>` : '';
 }
 const ideaCTA = () => can('suggest') ? `<div class="card cta tap" data-a="newidea"><span class="cta-e">💡</span><div class="grow"><b>${t('Have an idea? Suggest a place')}</b><div class="small muted">${t('Tell us where you want to go. The family can like it.')}</div></div><span class="btn sm">${t('Suggest')}</span></div>` : '';
 const po = o => (o && typeof o === 'object') ? { text: o.text || '', price: o.price || '', photos: Array.isArray(o.photos) ? o.photos : [] } : { text: String(o || ''), price: '', photos: [] };
@@ -873,7 +886,7 @@ function moneyView() {
     const g = grouped(b); const max = Math.max(0.01, ...Object.values(g).map(Math.abs));
     body = `<label class="row" style="margin:8px 0"><input type="checkbox" class="switch" data-a2="byhouse" ${S.byHouse ? 'checked' : ''}> ${t('Group by family')}</label>
     <div class="card list">${Object.entries(g).sort((a, c) => c[1] - a[1]).map(([k, v]) => `<div class="li ${S.byHouse ? '' : 'tap'}" ${S.byHouse ? '' : `data-a="statement" data-k="${k}"`} style="cursor:pointer">
-      ${S.byHouse ? `<span class="avatar" style="background:hsl(${hue(k)} 45% 45%)">${esc(labelOf(k).charAt(0))}</span>` : avatar(k)}
+      ${S.byHouse ? `<span class="avatar" style="background:hsl(${hue(k)} 32% 42%)">${esc(labelOf(k).charAt(0))}</span>` : avatar(k)}
       <div class="grow"><b>${esc(labelOf(k))}</b><div class="bar" style="margin-top:4px"><i style="width:${Math.abs(v) / max * 100}%;background:${v >= 0 ? 'var(--good)' : 'var(--bad)'}"></i></div></div>
       <span class="amount ${v > 0.005 ? 'good' : v < -0.005 ? 'bad' : 'muted'}">${Math.abs(v) <= 0.005 ? '✅ ' : v > 0.005 ? '+' : '−'}${money(Math.abs(fromBase(v)))}</span></div>`).join('')}</div>
     <p class="small muted">${t('Green = gets money back. Red = still has to pay. Tap a person to see their full statement.')}</p>`;
