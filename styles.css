@@ -926,3 +926,12 @@ h2,h2.gh{font-family:inherit!important;font-size:20px;font-weight:700;letter-spa
 .balcard{border:0!important}
 .tk-pyr{width:180px;height:80px;bottom:auto;top:64px;inset-inline-end:10px;opacity:.12}
 .tk-trip{position:relative;padding-inline-end:4px}
+
+/* v11: lock the page so it never slides sideways */
+body{max-width:100%;overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+html,body{overscroll-behavior-x:none}
+body{touch-action:pan-y pinch-zoom;position:relative}
+main,.sheet,.card,.li,.navrow{min-width:0;overflow-wrap:anywhere}
+img,video,iframe,table{max-width:100%}
+.chips,.pgal{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
