@@ -209,7 +209,7 @@ create table if not exists public.settings (
 
 insert into public.settings(key, value) values
   ('trip', '{"name":"Egypt 2026","start":"2026-12-18","end":"2026-12-25"}'),
-  ('rates', '{"JOD":1,"EGP":68,"USD":1.41}'),
+  ('rates', '{"JOD":1,"EGP":73,"USD":1.41}'),
   ('theme', '{"color":"#0f766e","welcome":"Welcome to our family trip to Egypt! Check the plan, share ideas, and log expenses here."}')
 on conflict (key) do nothing;
 

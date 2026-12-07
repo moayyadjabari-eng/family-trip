@@ -1,5 +1,5 @@
 // Offline shell: app files are network-first (so updates show up), with the cached copy as a fallback.
-const CACHE = 'trip-shell-v9';
+const CACHE = 'trip-shell-v10';
 const SHELL = ['./', 'index.html', 'app.js', 'styles.css', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('trip-shell') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

@@ -13,7 +13,7 @@ const LS = {
 
 const S = {
   token: LS.get('token', null), lang: LS.get('lang', 'en'), tab: LS.get('tab', 'home'), data: null,
-  cur: LS.get('cur', 'JOD'), moneyTab: 'overview', q: '', ideasSort: 'top', city: 'all', placesSeg: 'places',
+  cur: LS.get('cur2', 'USD'), moneyTab: 'overview', q: '', ideasSort: 'top', city: 'all', placesSeg: 'places',
   byHouse: LS.get('byHouse', false), trOn: new Set(), openAnn: new Set(), preview: false, planDay: 'all', openIdeas: new Set(), mode: 'login', status: null
 };
 let F = null;            // the form currently open in a sheet
@@ -54,6 +54,8 @@ const AR = {
   'Need at least 6 characters':'6 أحرف على الأقل','Choose from photos':'اختر من الصور','Saving…':'جارٍ الحفظ…','you':'أنت','Weight':'الحصة','Payment method':'طريقة الدفع','Cash':'نقداً','Card':'بطاقة','Bank transfer':'تحويل بنكي','Receipt photo':'صورة الإيصال','Add receipt':'إضافة إيصال','Flights':'طيران','bills':'فواتير','Days':'الأيام','Groups':'المجموعات','To-dos':'المهام','New grouping (cars, rooms, activity)':'تقسيم جديد (سيارات، غرف، نشاط)','No groups yet.':'لا توجد مجموعات بعد.','New to-do for the family':'مهمة جديدة للعائلة','Nothing to do yet.':'لا توجد مهام بعد.','Cars':'السيارات','Hotel rooms':'غرف الفندق','Activity':'نشاط','You are in':'أنت في','done':'تم','Due date':'آخر موعد','Who must do it':'من عليه القيام بها','Who has done it':'من أنجزها','Split by family':'قسّم حسب العائلة','Notes':'ملاحظات','tap a group, then tap people to put them in it':'اختر مجموعة ثم اضغط على الأشخاص لإضافتهم','Add group':'إضافة مجموعة','Note (driver, phone, room number…)':'ملاحظة (السائق، الهاتف، رقم الغرفة…)','Not placed yet':'لم يُوزّع بعد','Everyone is placed':'تم توزيع الجميع','Car':'سيارة','Room':'غرفة','Group':'مجموعة','copy':'نسخة','Copied. Change the day and save.':'تم النسخ. غيّر اليوم واحفظ.','Add trip info':'إضافة معلومة','Your to-dos':'مهامك','See all':'عرض الكل','Your groups':'مجموعاتك','Trip info':'معلومات الرحلة','Add flights, hotel addresses, emergency numbers and anything the family should be able to find quickly.':'أضف الرحلات وعناوين الفنادق وأرقام الطوارئ وكل ما تحتاجه العائلة بسرعة.','Who can see this announcement':'من يرى هذا الإعلان','Most liked':'الأكثر دعماً','Shared with everyone':'للجميع','Private to me':'خاصة بي','Mine':'اقتراحاتي','Alone':'وحدي','With a group':'مع مجموعة','Only the organizer sees this':'يراها المنظم فقط','Why':'لماذا','Organizer reply':'رد المنظم','Support':'أدعم','Reply / status':'رد / حالة','Suggest a place':'اقترح مكاناً','Name of the place':'اسم المكان','Why do you want to go?':'لماذا تريد الذهاب؟','Do you want to do it alone or with a group?':'تريد الذهاب وحدك أم مع مجموعة؟','Who should see it?':'من يرى الاقتراح؟','Only the organizer':'المنظم فقط','A private request just for the organizer':'طلب خاص للمنظم فقط','The family can see it, support it and comment':'العائلة تراه وتدعمه وتعلّق عليه','Your reply (everyone who can see the idea will read it)':'ردك (يراه كل من يرى الاقتراح)','Write the name of the place':'اكتب اسم المكان','Address':'العنوان','Opening hours':'ساعات العمل','Tickets & prices':'التذاكر والأسعار','Phone':'الهاتف','Website':'الموقع','Booking / reservation':'الحجز','How long we stay':'مدة البقاء','Best time to go':'أفضل وقت','How we get there':'كيف نصل','Dress code':'اللباس','For the kids':'للأطفال','Food & drinks':'الأكل والشرب','Walking / accessibility':'المشي وسهولة الوصول','Rules & warnings':'قواعد وتحذيرات','Our contact person':'الشخص المسؤول','Map':'الخريطة','Links':'روابط','(leave empty what you do not need)':'(اترك الفارغ إن لم تحتجه)','Your own fields':'حقول إضافية','Label':'العنوان','Value':'القيمة','Add field':'إضافة حقل','Add link':'إضافة رابط','Add your photo':'أضف صورتك','So the family can see who is who.':'حتى تعرف العائلة من هو من.','Add':'إضافة','Change photo':'تغيير الصورة','Add photo':'إضافة صورة','Remove':'إزالة','Bill for':'فاتورة','Shares':'الحصص','Visible to':'من يرى','Everything':'كل شيء'
 };
 const t = (s, v) => { let r = S.lang === 'ar' ? (AR[s] || s) : s; if (v) for (const k in v) r = r.replace('{' + k + '}', v[k]); return r; };
+/* reviewed Arabic wording (natural, not word-for-word) */
+const AR_FIX = {"Dinner at the marina": "عشاء في المارينا", "Upcoming": "قريباً", "days to go": "يوم على الرحلة", "days left": "يوم على الرحلة", "All settled": "لا لك ولا عليك", "Top": "الأكثر إعجاباً", "Most liked": "الأكثر إعجاباً", "Support": "أعجبني", "The family can see it, support it and comment": "تراه العائلة وتُعجب به وتعلّق عليه", "Open": "قيد النظر", "No ideas yet. Be the first!": "لا توجد اقتراحات بعد. كن أول من يقترح!", "Category": "النوع", "Who ate what": "حسب ما أكله كل شخص", "Items add up to {a}. The extra {b} is shared in proportion.": "مجموع الأصناف {a}، والفرق {b} يُوزَّع بنسبة ما أكله كل شخص.", "Left to assign": "المتبقي بلا توزيع", "Group by family": "التجميع حسب العائلة", "Everyone is settled up.": "الحسابات كلها مسوّاة، لا أحد مدين لأحد.", "Total share": "إجمالي الحصة", "Total paid": "إجمالي المدفوع", "Payments sent": "دفعات سدّدها", "Payments received": "دفعات استلمها", "No email saved": "لا يوجد إيميل محفوظ", "Set a new password (leave empty to keep)": "كلمة مرور جديدة (اتركها فارغة لتبقى كما هي)", "That username is taken": "اسم المستخدم هذا محجوز لشخص آخر", "See the plan": "يرى البرنامج", "See places": "يرى الأماكن", "See photos": "يرى الصور", "See ideas": "يرى الاقتراحات", "See money": "يرى المصاريف", "See everyone's money (off = only their own)": "يرى مصاريف الجميع (عند الإيقاف يرى مصاريفه فقط)", "Add expenses": "يضيف مصاريف", "Suggest ideas": "يقدّم اقتراحات", "Comment": "تعليق", "Upload photos": "يرفع صوراً", "Edit plan and briefs": "يعدّل البرنامج والملخصات", "Edit places": "يعدّل الأماكن", "Post announcements": "ينشر إعلانات", "Food": "أكل", "Need at least 6 characters": "يجب أن تكون 6 أحرف على الأقل", "Weight": "عدد الحصص", "New grouping (cars, rooms, activity)": "توزيع جديد (سيارات، غرف، نشاط)", "Who must do it": "مطلوبة من", "Not placed yet": "لم يُوزَّعوا بعد", "Mine": "قسمي", "Why": "السبب", "(leave empty what you do not need)": "(اترك فارغاً ما لا تحتاجه)", "Label": "اسم الحقل", "Make groups for each car ride, hotel rooms or an activity. Everyone will see which group they are in.": "أنشئ مجموعات لكل مشوار بالسيارة أو لغرف الفندق أو لنشاط. سيرى كل شخص مجموعته.", "Make the first groups": "أنشئ أول مجموعة", "Per person": "متوسط الفرد", "{a} left": "المتبقي {a}", "Where the money goes": "على ماذا صرفنا", "Spending by day": "المصروف يومياً", "See it as family": "شاهده كما تراه العائلة", "You will get money back": "لك مبلغ تستردّه", "What to do": "المطلوب منك", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب، ويمكن للعائلة الإعجاب باقتراحك.", "Changing the options keeps the votes by number.": "عند تغيير الخيارات تبقى الأصوات مرتبطة برقم الخيار.", "Plan builder": "إعداد البرنامج", "Next up": "القادم", "Groups, to-dos, profile": "المجموعات والمهام والملف الشخصي", "Days, places, trip info": "الأيام والأماكن ومعلومات الرحلة", "Photo, password, language": "الصورة وكلمة المرور واللغة", "Days, places, groups, to-dos": "الأيام والأماكن والمجموعات والمهام", "News, votes, trip info": "الأخبار والتصويت ومعلومات الرحلة", "New, planned, declined": "جديدة ومخططة ومرفوضة", "Bills, balances, settle up": "الفواتير والأرصدة والتسوية", "Trip, account, preview": "الرحلة والحساب والمعاينة", "Name, dates, welcome message": "الاسم والتواريخ ورسالة الترحيب", "Who owes what": "من عليه ومن له", "Check exactly what your family sees": "شاهد بالضبط ما تراه عائلتك", "e.g. Dolphin House, Hurghada Marina, Al-Azhar Park": "مثلاً: بيت الدلافين، مارينا الغردقة، حديقة الأزهر", "JOD": "دينار", "EGP": "جنيه", "USD": "دولار"};
 const ERR = {
   bad_login: 'Wrong username or password', password_too_short: 'Need at least 6 characters', username_taken: 'That username is taken',
   not_allowed: 'You do not have permission for this', admin_only: 'Only the organizer can do this', shares_do_not_add_up: 'The split does not add up to the total',
@@ -77,8 +79,8 @@ const trip = () => Object.assign({ name: 'Family Trip', start: '2026-12-18', end
 const OLD_SW = ['#0f766e', '#0e7490', '#1d4ed8', '#6d28d9', '#be185d', '#b45309', '#15803d', '#334155', '#0f5e6e', '#1b6f8a', '#2e4a8c', '#6b4c9a', '#b4536a', '#b7791f', '#2f7d4f', '#3b4252'];
 const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal'], ['#047857', 'Palm'], ['#4338ca', 'Indigo'], ['#9f1239', 'Burgundy'], ['#a16207', 'Gold'], ['#1e293b', 'Night']];
 const theme = () => { const th = Object.assign({ color: '#0e6ba8', welcome: '', cover: '' }, D()?.settings?.theme); if (!th.color || OLD_SW.includes(th.color.toLowerCase()) || th.color.toLowerCase() === '#0a74da') th.color = '#0e6ba8'; return th; };
-const rates = () => Object.assign({ JOD: 1, EGP: 68, USD: 1.41 }, D()?.settings?.rates);
-const CURS = ['JOD', 'EGP', 'USD'];
+const rates = () => Object.assign({ JOD: 1, EGP: 73, USD: 1.41 }, D()?.settings?.rates);
+const CURS = ['USD', 'JOD', 'EGP'];
 const CATS = { food: '🍽️', transport: '🚐', tickets: '🎟️', hotel: '🏨', flights: '✈️', shopping: '🛍️', other: '💸' };
 const METHODS = { cash: ['💵', 'Cash'], card: ['💳', 'Card'], cliq: ['📲', 'CliQ'], transfer: ['🏦', 'Bank transfer'], instapay: ['📱', 'InstaPay'], other: ['🔹', 'Other'] };
 const CAT_NAME = { flights: 'Flights', food: 'Food', transport: 'Transport', tickets: 'Tickets', hotel: 'Hotel', shopping: 'Shopping', other: 'Other' };
@@ -99,11 +101,11 @@ const round2 = x => Math.round((Number(x) + Number.EPSILON * Math.sign(x || 0)) 
 const money = (x, cur = S.cur) => {
   const v = round2(x);
   const n = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(v) < 0.005 ? 0 : v);
-  return `${n} ${cur}`;
+  return `${n} ${t(cur)}`;
 };
 const otherCurs = (base, skip = S.cur) => CURS.filter(c => c !== skip).map(c => money(fromBase(base, c), c)).join(' · ');
 const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))}`;
-const rateLine = () => { const r = rates(); return `1 JOD = ${money(r.USD, 'USD')} = ${money(r.EGP, 'EGP')}`; };
+const rateLine = () => { const r = rates(); return `1 ${t('JOD')} = ${money(r.USD, 'USD')} = ${money(r.EGP, 'EGP')}`; };
 const toBase = (a, c) => Number(a) / (rates()[c] || 1);
 const fromBase = (a, c = S.cur) => a * (rates()[c] || 1);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -325,7 +327,7 @@ function render() {
   app.innerHTML = `
   <header class="top ${org ? 'org' : ''}"><div class="in">
     ${deep ? `<button class="icon-btn back" data-a="back" aria-label="${t('Back')}"><span class="flip">${ico('back', 20)}</span></button>` : `<div class="logo">${esc(trip().name.trim().charAt(0) || '✈')}</div>`}
-    <div class="ttl"><div class="crumb">${esc(deep ? S.nav.slice(0, -1).map(r => routeInfo(r).title).join(' › ') : org ? t('Organizer') + ' · ' + trip().name : new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
+    <div class="ttl"><div class="crumb">${esc(deep ? S.nav.slice(0, -1).map(r => routeInfo(r).title).join(' › ') : org ? t('Organizer') + ' · ' + trT(trip().name) : new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
       <h1>${esc(R.title)}</h1></div>
     ${realAdmin() ? `<button class="icon-btn eye ${S.preview ? 'on' : ''}" data-a="preview" title="${t('See the app like a family member')}">👁️</button>` : ''}
     <button class="icon-btn" data-a="lang" title="${t('Language')}" style="font-weight:800">${S.lang === 'ar' ? 'EN' : 'ع'}</button>
@@ -572,11 +574,11 @@ function homeView() {
   }
   return `
   <div class="greet2"><div class="grow"><div class="gd">${esc(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()))}</div>
-    <div class="gn">${greet()}, ${esc(D().me.name.split(' ')[0])} 👋</div></div><button class="gav" data-a="tab" data-k="more" aria-label="${t('Me')}">${avatar(me(), 'lg')}</button></div>
+    <div class="gn">${greet()}${S.lang === 'ar' ? '،' : ','} ${esc(D().me.name.split(' ')[0])} 👋</div></div><button class="gav" data-a="tab" data-k="more" aria-label="${t('Me')}">${avatar(me(), 'lg')}</button></div>
   ${startHere(false)}
   <div class="ticket tap ${th.cover ? 'has-cover' : ''}" data-a="party">${th.cover ? pimg(th.cover) + '<div class="tshade"></div>' : ''}
     <div class="tk-top">
-      <div><div class="tk-label">${t('Family trip')}</div><div class="tk-name">${esc(trip().name)}</div></div>
+      <div><div class="tk-label">${t('Family trip')}</div><div class="tk-name">${esc(trT(trip().name))}</div></div>
       <div class="tk-status">${p.phase === 'before' ? t('Upcoming') : p.phase === 'during' ? t('Now') : t('Done')}</div>
     </div>
     <div class="tk-mid">${p.phase === 'before' && p.days <= 60
@@ -771,7 +773,7 @@ function dayBlock(day) {
       ${d.wear ? `<div><div class="k">${t('Wear')}</div>${esc(trT(d.wear))}</div>` : ''}
       ${d.bring ? `<div style="grid-column:1/-1"><div class="k">${t('Bring')}</div>${esc(trT(d.bring))}</div>` : ''}</div>` : ''}
     ${D().arrangements.filter(a => a.day === day).map(ar => { const g = myGroup(ar); const [ic] = KINDS[ar.kind] || KINDS.other;
-      return `<div class="comment tap" data-a="planseg" data-k="groups" style="margin-top:8px">${ic} <b>${esc(trT(ar.title))}</b>${g ? ` · ${t('You are in')} <b>${esc(g.name)}</b>` : ''}</div>`; }).join('')}
+      return `<div class="comment tap" data-a="planseg" data-k="groups" style="margin-top:8px">${ic} <b>${esc(trT(ar.title))}</b>${g ? ` · ${t('You are in')} <b>${esc(trT(g.name))}</b>` : ''}</div>`; }).join('')}
     <div class="timeline">${items.map(i => {
       const pl = i.place_id && D().places.find(p => p.id === i.place_id);
       return `<div class="tl"><div class="row between"><div class="grow"><span class="time">${esc(i.time)}</span> <b>${esc(trT(i.title))}</b></div>
@@ -882,7 +884,7 @@ function memberMoney() {
   const pay = tr.filter(x => x.from === me()), get = tr.filter(x => x.to === me());
   const ex = D().expenses.filter(e => e.shares[me()] != null || e.paid_by === me());
   let lastDay = '';
-  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
+  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
   <div class="card mybal ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : 'ok'}"><div class="muted small">${t('Your balance')}</div>
     <div class="money-big">${mine.net < -0.005 || mine.net > 0.005 ? money(Math.abs(fromBase(mine.net))) : '✅'}</div>
     <b>${mine.net > 0.005 ? t('You will get money back') : mine.net < -0.005 ? t('You need to pay') : t('You are all settled 🎉')}</b>
@@ -899,7 +901,7 @@ function moneyView() {
   if (!isAdmin() && !can('add_expense') && !can('edit_plan')) return memberMoney();
   const all = can('money_all');
   const b = balances(); const mine = b[me()] || { paid: 0, share: 0, net: 0 };
-  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>`;
+  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>`;
   const summary = `<div class="card"><div class="row between"><div><div class="muted small">${t('Your balance')}</div>
     <div class="money-big ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</div>
     <div class="small muted">${mine.net > 0.005 ? t('You are owed') : mine.net < -0.005 ? t('You owe') : t('All settled')}</div></div>
@@ -957,7 +959,7 @@ function moneyView() {
     (can('add_expense') ? `<button class="btn fab" data-a="expenseform">${ico('plus', 18)} ${t('Add expense')}</button>` : '');
 }
 
-const budget = () => Object.assign({ total: 0, currency: 'JOD', cats: {} }, D()?.settings?.budget);
+const budget = () => Object.assign({ total: 0, currency: 'USD', cats: {} }, D()?.settings?.budget);
 function moneyOverview() {
   const ex = D().expenses; const b = budget();
   const total = ex.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
@@ -987,7 +989,7 @@ function moneyOverview() {
     <div class="card"><b>🙌 ${t('Who paid so far')}</b><div class="list" style="margin-top:6px">${Object.entries(payers).sort((a, c) => c[1] - a[1]).map(([id, v]) => `<div class="li tap" data-a="statement" data-k="${id}" style="cursor:pointer">${avatar(id)}<b class="grow">${esc(nameOf(id))}</b><span class="amount">${money(fromBase(v))}</span></div>`).join('') || `<p class="small muted">—</p>`}</div></div>`;
 }
 function budgetSheet() {
-  const b = budget(); F = { total: b.total || '', currency: b.currency || 'JOD', cats: Object.assign({}, b.cats) };
+  const b = budget(); F = { total: b.total || '', currency: b.currency || 'USD', cats: Object.assign({}, b.cats) };
   openSheet(() => `${sheetHead('🎯 ' + t('Trip budget'))}
     <div class="two">${field(t('Total budget'), inp('total', F.total, 'type="number" inputmode="decimal" placeholder="0"'))}
     ${field(t('Currency'), `<select class="i" data-bind="currency">${CURS.map(c => `<option ${F.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`)}</div>
@@ -1063,12 +1065,13 @@ function moreView() {
   ${isAdmin() ? `<h2>${t('Family')}</h2>
   <div class="card list">${D().members.map(x => `<div class="li">${avatar(x.id)}<div class="grow"><b>${esc(x.name)}</b>${x.role === 'admin' ? ' <span class="badge brand">★</span>' : ''}<div class="small muted">${esc(x.household || '')}</div></div>
     <button class="btn ghost sm" data-a="member" data-k="${x.id}">${t('Edit')}</button></div>`).join('')}</div>` : ''}
-  <p class="small muted" style="text-align:center;margin-top:24px">${esc(trip().name)} · v1</p>`;
+  <p class="small muted" style="text-align:center;margin-top:24px">${esc(trT(trip().name))} · v1</p>`;
 }
 
 
 /* ================= navigation: sections › sub-sections › pages ================= */
 Object.assign(AR, {"Trip": "الرحلة", "News": "الأخبار", "Mine": "لي", "Dashboard": "لوحة التحكم", "Plan builder": "بناء البرنامج", "Messages": "الرسائل", "Ideas inbox": "صندوق الاقتراحات", "People": "الأشخاص", "Settings": "الإعدادات", "Days": "الأيام", "Trip info": "معلومات الرحلة", "My groups": "مجموعاتي", "My to-dos": "مهامي", "My profile": "ملفي", "Announcements": "الإعلانات", "Votes": "التصويتات", "Trip info cards": "بطاقات معلومات الرحلة", "Overview": "نظرة عامة", "All bills": "كل الفواتير", "Balances": "الأرصدة", "Settle up": "التسوية", "Tools": "أدوات", "Back": "رجوع", "Next up": "التالي", "Today": "اليوم", "Family trip": "رحلة العائلة", "From the organizer": "من المنظم", "Groups, to-dos, profile": "المجموعات، المهام، الملف", "Days, places, trip info": "الأيام، الأماكن، معلومات الرحلة", "Suggest and vote": "اقترح وصوّت", "Needs your attention": "يحتاج انتباهك", "Nothing waiting for you right now.": "لا شيء بانتظارك الآن.", "{a} new ideas": "{a} اقتراحات جديدة", "{a} of {b} voted": "صوّت {a} من {b}", "{a} payments to settle": "{a} دفعات للتسوية", "Send reminders from Settle up": "أرسل تذكيرات من التسوية", "{a} days need a brief": "{a} أيام تحتاج ملخصاً", "days left": "يوم متبقٍ", "trip day": "يوم الرحلة", "spent": "مصروف", "Ready": "جاهز", "No brief": "بلا ملخص", "Previous day": "اليوم السابق", "Next day": "اليوم التالي", "Add a card": "أضف بطاقة", "Totals and budget": "المجاميع والميزانية", "Who owes what": "من عليه ماذا", "payments": "دفعات", "new": "جديد", "left": "متبقية", "groups": "مجموعات", "Photo, password, language": "الصورة، كلمة المرور، اللغة", "Days, places, groups, to-dos": "الأيام، الأماكن، المجموعات، المهام", "News, votes, trip info": "الأخبار، التصويت، معلومات الرحلة", "New, planned, declined": "جديد، مخطط، مرفوض", "Bills, balances, settle up": "الفواتير، الأرصدة، التسوية", "Trip, account, preview": "الرحلة، الحساب، المعاينة", "Trip total": "إجمالي الرحلة", "A red tag means the day has no brief yet. Tap a day to edit it.": "العلامة الحمراء تعني أن اليوم بلا ملخص بعد. اضغط على اليوم لتعديله.", "Name, dates, welcome message": "الاسم، التواريخ، رسالة الترحيب", "You can find the steps in Settings": "ستجد الخطوات في الإعدادات", "votes": "تصويتات", "No votes yet.": "لا توجد تصويتات بعد.", "Make a new announcement and add choices to start a vote.": "أنشئ إعلاناً جديداً وأضف خيارات لبدء التصويت.", "The organizer will add travel tips here.": "سيضيف المنظم نصائح السفر هنا.", "The organizer will put you in cars, rooms and activity groups here.": "سيضعك المنظم هنا في السيارات والغرف ومجموعات الأنشطة.", "This page is not available.": "هذه الصفحة غير متاحة.", "Organizer": "المنظم", "Done": "انتهت", "done": "انتهت", "Trip settings": "إعدادات الرحلة", "Final statements": "الكشوفات النهائية", "Exchange rates": "أسعار الصرف", "Export CSV": "تصدير CSV", "activities": "أنشطة", "cards": "بطاقات", "Meet at": "نلتقي في"});
+Object.assign(AR, AR_FIX);
 // S.nav is a stack of route ids. The first entry is the tab root.
 // Family roots: home, trip, news, mine (+ ideas, money from Home).
 // Organizer roots: dash, build, inbox, omoney (+ msgs, people, settings from the Dashboard).
@@ -1165,7 +1168,7 @@ function famHome() {
   const nd = next && d.days.find(x => x.day === next);
   const newsN = unseenAnnouncements().length, open = myTasks().filter(tk => !tk.done[me()]).length;
   const b = can('view_money') ? (balances()[me()] || { net: 0 }) : null; const n = b ? fromBase(b.net) : 0;
-  return `<div class="greet2"><div class="grow"><div class="gn">${greet()}, ${esc(d.me.name.split(' ')[0])}</div></div><button class="gav" data-a="go" data-k="mine.profile" aria-label="${t('My profile')}">${avatar(me(), 'lg')}</button></div>
+  return `<div class="greet2"><div class="grow"><div class="gn">${greet()}${S.lang === 'ar' ? '،' : ','} ${esc(d.me.name.split(' ')[0])}</div></div><button class="gav" data-a="go" data-k="mine.profile" aria-label="${t('My profile')}">${avatar(me(), 'lg')}</button></div>
   ${!d.me.avatar ? `<div class="card tap" data-a="myavatar"><div class="row">${avatar(me(), 'lg')}<div class="grow"><b>📸 ${t('Add your photo')}</b><div class="small muted">${t('So the family can see who is who.')}</div></div><span class="btn sm">${t('Add')}</span></div></div>` : ''}
   <div class="ticket tap" ${next ? `data-a="go" data-k="day:${next}"` : 'data-a="party"'}><svg class="tk-pyr" aria-hidden="true" viewBox="0 0 250 110" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 108 75 30l65 78M75 30l16 78M120 108l55-66 55 66M175 42l11 66M0 108h250"/></svg>
     <div class="tk-trip">${t('Family trip to Cairo and Hurghada')}</div>
@@ -1238,7 +1241,7 @@ function peoplePart() {
 function moneyHead() {
   const mine = balances()[me()] || { paid: 0, share: 0, net: 0 };
   const spent = D().expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
-  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
+  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
   <div class="card"><div class="eyebrow">${t('Trip total')}</div><div class="money-big">${money(fromBase(spent))}</div><div class="small muted">${t('Your balance')}: <b class="${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${mine.net > 0.005 ? t('You are owed') + ' ' + money(fromBase(mine.net)) : mine.net < -0.005 ? t('You owe') + ' ' + money(Math.abs(fromBase(mine.net))) : t('All settled')}</b></div></div>`;
 }
 
@@ -1335,7 +1338,7 @@ function placeSheet(id) {
       <p class="muted small" style="margin:10px 0 0">📍 ${esc(trT(p.city))}</p>
       ${p.summary ? `<p style="font-size:17px">${linkify(trT(p.summary))}</p>` : ''}${trBtn(p.summary, p.info)}
       ${(() => { const dt = p.details || {}; const rows = PLACE_FIELDS.filter(([k]) => (dt[k] || '').trim()).map(([k, ic, l]) => `<div class="li" style="align-items:flex-start"><span style="font-size:20px">${ic}</span><div class="grow"><div class="small muted" style="font-weight:700">${t(l)}</div><div class="pre">${detailValue(k, dt[k])}</div></div></div>`);
-        (dt.fields || []).filter(f => (f.label || f.value)).forEach(f => rows.push(`<div class="li" style="align-items:flex-start"><span style="font-size:20px">▪️</span><div class="grow"><div class="small muted" style="font-weight:700">${esc(f.label)}</div><div class="pre">${linkify(f.value)}</div></div></div>`));
+        (dt.fields || []).filter(f => (f.label || f.value)).forEach(f => rows.push(`<div class="li" style="align-items:flex-start"><span style="font-size:20px">▪️</span><div class="grow"><div class="small muted" style="font-weight:700">${esc(trT(f.label))}</div><div class="pre">${linkify(f.value)}</div></div></div>`));
         return rows.length ? `<div class="card list">${rows.join('')}</div>` : ''; })()}
       ${p.info ? `<div class="card"><b>💡 ${t('Good to know')}</b><div class="pre" style="margin-top:4px">${linkify(trT(p.info))}</div></div>` : ''}
       ${(p.details?.links || []).filter(l => l.url).length ? `<div class="card"><b>🔗 ${t('Links')}</b>${p.details.links.filter(l => l.url).map(l => `<div style="margin-top:6px"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a></div>`).join('')}</div>` : ''}
@@ -1383,7 +1386,7 @@ function lightbox(key, i) {
   root.innerHTML = `<div class="row between" style="padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;color:#fff">
       <span class="small">${i + 1} / ${list.length}</span><button class="icon-btn" data-lb="x" style="background:#333;color:#fff">${ico('x', 18)}</button></div>
     <img data-photo="${p.id}" alt="">
-    <div class="cap"><div class="grow small">${p.caption ? esc(p.caption) + '<br>' : ''}${esc(nameOf(p.author))} · ${ago(p.created_at)}${pl ? ' · 📍 ' + esc(pl.name) : ''}${p.day ? ' · ' + fmtDay(p.day) : ''}</div>
+    <div class="cap"><div class="grow small">${p.caption ? esc(trT(p.caption)) + '<br>' : ''}${esc(nameOf(p.author))} · ${ago(p.created_at)}${pl ? ' · 📍 ' + esc(pl.name) : ''}${p.day ? ' · ' + fmtDay(p.day) : ''}</div>
       ${i > 0 ? `<button class="icon-btn" data-lb="prev" style="background:#333;color:#fff"><span class="flip">‹</span></button>` : ''}
       ${i < list.length - 1 ? `<button class="icon-btn" data-lb="next" style="background:#333;color:#fff"><span class="flip">›</span></button>` : ''}
       ${p.author === me() || isAdmin() ? `<button class="btn danger sm" data-lb="del">${t('Delete')}</button>` : ''}</div>`;
@@ -1405,7 +1408,7 @@ function ideaSheet() {
   const n = x => `<span class="stepn">${x}</span>`;
   openSheet(() => `${sheetHead('💡 ' + t('Suggest a place'))}
     <p class="small muted" style="margin:0 0 4px">${t('Four quick questions. It takes less than a minute.')}</p>
-    ${field(n(1) + t('Where do you want to go?'), inp('title', F.title, 'placeholder="e.g. Dolphin House, El Gouna, Al-Azhar Park"'))}
+    ${field(n(1) + t('Where do you want to go?'), inp('title', F.title, 'placeholder="' + t('e.g. Dolphin House, Hurghada Marina, Al-Azhar Park') + '"'))}
     ${field(n(2) + t('Why do you want to go?'), txt('body', F.body, `rows="3" placeholder="${t('e.g. The kids would love to see the dolphins')}"`))}
     <label class="f"><span>${n(3)}${t('Alone or with a group?')}</span></label>
     <div class="two">${opt('mode', 'alone', '🧍', 'Alone')}${opt('mode', 'group', '👨‍👩‍👧', 'With a group')}</div>
@@ -1435,7 +1438,7 @@ function expenseForm(id) {
     if (F.mode === 'items' && !sp.total) F.amount = '';
   } else {
     const td = today();
-    F = { id: '', title: '', amount: '', currency: LS.get('lastCur', 'EGP'), category: 'food', paid_by: me(), spent_on: td, note: '', method: LS.get('lastMethod', 'cash'), receipt: '',
+    F = { id: '', title: '', amount: '', currency: LS.get('lastCur2', 'USD'), category: 'food', paid_by: me(), spent_on: td, note: '', method: LS.get('lastMethod', 'cash'), receipt: '',
       mode: 'equal', people: everyone, weights: Object.fromEntries(everyone.map(i => [i, 1])), items: [{ name: '', price: '', people: [] }], exact: {} };
   }
   openSheet(expenseFormView);
@@ -1464,7 +1467,7 @@ function expenseFormView() {
     modeBody = D().members.map(m => `<div class="split-person"><span class="grow">${esc(m.name)}</span><input class="i" style="width:120px" inputmode="decimal" placeholder="0" data-bind="exact.${m.id}" value="${esc(F.exact[m.id] ?? '')}"></div>`).join('');
   }
   return `${sheetHead(F.id ? t('Edit') : t('Add expense'))}
-    ${field(t('Title'), inp('title', F.title, 'placeholder="Dinner at the marina"'))}
+    ${field(t('Title'), inp('title', F.title, 'placeholder="' + t('Dinner at the marina') + '"'))}
     <div class="two">${field(F.mode === 'items' ? t('Bill total incl. tax, service and tip (optional)') : t('Amount'), inp('amount', F.amount, 'inputmode="decimal" placeholder="0"'))}
     ${field(t('Currency'), `<select class="i" data-bind="currency">${CURS.map(c => `<option ${F.currency === c ? 'selected' : ''}>${c}</option>`).join('')}</select>`)}</div>
     <div class="two">${field(t('Paid by'), `<select class="i" data-bind="paid_by">${D().members.map(m => `<option value="${m.id}" ${F.paid_by === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select>`)}
@@ -1500,7 +1503,7 @@ function expenseSheet(id) {
       <div class="small muted">${e.currency !== S.cur ? '≈ ' + money(fromBase(toBase(e.amount, e.currency))) + ' · ' : ''}${fmtDay(e.spent_on, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <div class="row" style="margin-top:8px">${avatar(e.paid_by)}<div class="grow">${t('Paid by')}: <b>${esc(nameOf(e.paid_by))}</b>${e.method && METHODS[e.method] ? `<div class="small muted">${METHODS[e.method][0]} ${t(METHODS[e.method][1])}</div>` : ''}</div></div>
       ${e.receipt ? `<div class="day-cover" style="margin-top:10px;height:180px;cursor:pointer" data-a="receiptview" data-k="${e.receipt}">${pimg(e.receipt)}</div>` : ''}${e.note ? `<div class="small pre" style="margin-top:4px">${linkify(e.note)}</div>` : ''}</div>
-      ${sp.mode === 'items' && sp.items ? `<div class="card"><b>🧾 ${t('Who ate what')}</b>${sp.items.filter(i => num(i.price)).map(i => `<div class="row small" style="margin-top:6px"><span class="grow">${esc(i.name || t('Item'))} <span class="muted">· ${i.people.map(p => esc(nameOf(p).split(' ')[0])).join(', ')}</span></span><b>${money(num(i.price), e.currency)}</b></div>`).join('')}</div>` : ''}
+      ${sp.mode === 'items' && sp.items ? `<div class="card"><b>🧾 ${t('Who ate what')}</b>${sp.items.filter(i => num(i.price)).map(i => `<div class="row small" style="margin-top:6px"><span class="grow">${esc(i.name ? trT(i.name) : t('Item'))} <span class="muted">· ${i.people.map(p => esc(nameOf(p).split(' ')[0])).join(', ')}</span></span><b>${money(num(i.price), e.currency)}</b></div>`).join('')}</div>` : ''}
       <div class="card list">${Object.entries(e.shares).sort((a, b) => b[1] - a[1]).map(([pid, v]) => `<div class="li">${avatar(pid)}<span class="grow">${esc(nameOf(pid))}</span><span class="amount">${money(v, e.currency)}</span>
         ${isAdmin() || e.paid_by === me() ? billLinks(pid, billText(e, pid)) : ''}</div>`).join('')}</div>
       ${canEdit ? `<div class="actions"><button class="btn sec" data-a="expenseform" data-k="${e.id}">${t('Edit')}</button></div>` : ''}`;
@@ -1540,7 +1543,7 @@ function statementSheet(pid) {
     const subj = `${t('Statement')} · ${trip().name} · ${nameOf(pid)}`; const body = statementText(pid);
     return `${sheetHead(t('Statement') + ' · ' + esc(nameOf(pid)))}
       <div class="card statement"><table>
-      ${lines.map(e => `<tr><td>${fmtDay(e.spent_on)}<br><span class="muted">${esc(e.title)}${e.paid_by === pid ? ` · ${t('paid')} ${money(e.amount, e.currency)}` : ''}</span></td><td>${e.shares[pid] ? money(e.shares[pid], e.currency) + (e.currency !== S.cur ? `<br><span class="muted small">≈ ${money(fromBase(toBase(e.shares[pid], e.currency)))}</span>` : '') : '—'}</td></tr>`).join('')}
+      ${lines.map(e => `<tr><td>${fmtDay(e.spent_on)}<br><span class="muted">${esc(trT(e.title))}${e.paid_by === pid ? ` · ${t('paid')} ${money(e.amount, e.currency)}` : ''}</span></td><td>${e.shares[pid] ? money(e.shares[pid], e.currency) + (e.currency !== S.cur ? `<br><span class="muted small">≈ ${money(fromBase(toBase(e.shares[pid], e.currency)))}</span>` : '') : '—'}</td></tr>`).join('')}
       <tr><td><b>${t('Total share')}</b></td><td><b>${money(fromBase(b.share))}</b></td></tr>
       <tr><td><b>${t('Total paid')}</b></td><td><b>${money(fromBase(b.paid))}</b></td></tr>
       ${b.sent ? `<tr><td>${t('Payments sent')}</td><td>${money(fromBase(b.sent))}</td></tr>` : ''}${b.recv ? `<tr><td>${t('Payments received')}</td><td>${money(fromBase(b.recv))}</td></tr>` : ''}
@@ -1684,7 +1687,7 @@ const H = {
   savebudget: el => busy(el, async () => { const cats = {}; for (const k in F.cats) if (num(F.cats[k]) > 0) cats[k] = num(F.cats[k]); await act('save_setting', { key: 'budget', value: { total: num(F.total) || 0, currency: F.currency, cats } }, 'Saved'); closeSheet(); }),
   remind: el => shareText(remindText(el.dataset.from, el.dataset.to, el.dataset.amt)),
   remindall: () => { const tr = transfers(grouped(balances())); shareText('💰 ' + trip().name + '\n' + tr.map(x => `• ${labelOf(x.from)} → ${labelOf(x.to)}: ${money(fromBase(x.amount))}`).join('\n')); },
-  cur: el => { S.cur = el.dataset.k; LS.set('cur', S.cur); render(); },
+  cur: el => { S.cur = el.dataset.k; LS.set('cur2', S.cur); render(); },
   toggleidea: el => { const k = el.dataset.k; S.openIdeas.has(k) ? S.openIdeas.delete(k) : S.openIdeas.add(k); render(); },
   vote: el => { const s = D().suggestions.find(x => x.id === el.dataset.k); const v = +el.dataset.v; act('vote', { id: s.id, value: (s.votes || {})[me()] === v ? 0 : v }).catch(() => {}); },
   like: el => { const s = D().suggestions.find(x => x.id === el.dataset.k); const v = (s.votes || {})[me()] === 1 ? 0 : 1; if (v) confetti(30); act('vote', { id: s.id, value: v }).catch(() => {}); },
@@ -1744,7 +1747,7 @@ const H = {
     const r = computeSplit(F); if (r.error) { toast(r.error); return; }
     const shares = Object.fromEntries(Object.entries(r.shares).map(([k, v]) => [k, v / 100]));
     const split = { mode: F.mode, people: F.people, weights: F.weights, items: F.items.filter(i => num(i.price)), exact: F.exact, total: F.mode === 'items' ? num(F.amount) : undefined };
-    LS.set('lastCur', F.currency);
+    LS.set('lastCur2', F.currency);
     await act('save_expense', { id: F.id, title: F.title, amount: r.total / 100, currency: F.currency, category: F.category, paid_by: F.paid_by, spent_on: F.spent_on, note: F.note, method: F.method, receipt: F.receipt, split, shares }, 'Saved');
     LS.set('lastMethod', F.method);
     closeSheet();
@@ -1765,7 +1768,7 @@ const H = {
     await act('save_setting', { key: 'theme', value: { color: F.color, welcome: F.welcome, cover: F.cover } }, 'Saved'); closeSheet();
   }),
   rates: () => ratesSheet(),
-  saverates: el => busy(el, async () => { await act('save_setting', { key: 'rates', value: { JOD: 1, EGP: num(F.EGP) || 68, USD: num(F.USD) || 1.41 } }, 'Saved'); closeSheet(); }),
+  saverates: el => busy(el, async () => { await act('save_setting', { key: 'rates', value: { JOD: 1, EGP: num(F.EGP) || 73, USD: num(F.USD) || 1.41 } }, 'Saved'); closeSheet(); }),
   profile: () => profileSheet(),
   saveprofile: el => busy(el, async () => { await act('update_profile', F, 'Saved'); closeSheet(); }),
   password: () => passwordSheet(),
