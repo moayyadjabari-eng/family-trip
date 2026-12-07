@@ -55,7 +55,7 @@ const AR = {
 };
 const t = (s, v) => { let r = S.lang === 'ar' ? (AR[s] || s) : s; if (v) for (const k in v) r = r.replace('{' + k + '}', v[k]); return r; };
 /* reviewed Arabic wording (natural, not word-for-word) */
-const AR_FIX = {"Dinner at the marina": "عشاء في المارينا", "Upcoming": "قريباً", "days to go": "يوم على الرحلة", "days left": "يوم على الرحلة", "All settled": "لا لك ولا عليك", "Top": "الأكثر إعجاباً", "Most liked": "الأكثر إعجاباً", "Support": "أعجبني", "The family can see it, support it and comment": "تراه العائلة وتُعجب به وتعلّق عليه", "Open": "قيد النظر", "No ideas yet. Be the first!": "لا توجد اقتراحات بعد. كن أول من يقترح!", "Category": "النوع", "Who ate what": "حسب ما أكله كل شخص", "Items add up to {a}. The extra {b} is shared in proportion.": "مجموع الأصناف {a}، والفرق {b} يُوزَّع بنسبة ما أكله كل شخص.", "Left to assign": "المتبقي بلا توزيع", "Group by family": "التجميع حسب العائلة", "Everyone is settled up.": "الحسابات كلها مسوّاة، لا أحد مدين لأحد.", "Total share": "إجمالي الحصة", "Total paid": "إجمالي المدفوع", "Payments sent": "دفعات سدّدها", "Payments received": "دفعات استلمها", "No email saved": "لا يوجد إيميل محفوظ", "Set a new password (leave empty to keep)": "كلمة مرور جديدة (اتركها فارغة لتبقى كما هي)", "That username is taken": "اسم المستخدم هذا محجوز لشخص آخر", "See the plan": "يرى البرنامج", "See places": "يرى الأماكن", "See photos": "يرى الصور", "See ideas": "يرى الاقتراحات", "See money": "يرى المصاريف", "See everyone's money (off = only their own)": "يرى مصاريف الجميع (عند الإيقاف يرى مصاريفه فقط)", "Add expenses": "يضيف مصاريف", "Suggest ideas": "يقدّم اقتراحات", "Comment": "تعليق", "Upload photos": "يرفع صوراً", "Edit plan and briefs": "يعدّل البرنامج والملخصات", "Edit places": "يعدّل الأماكن", "Post announcements": "ينشر إعلانات", "Food": "أكل", "Need at least 6 characters": "يجب أن تكون 6 أحرف على الأقل", "Weight": "عدد الحصص", "New grouping (cars, rooms, activity)": "توزيع جديد (سيارات، غرف، نشاط)", "Who must do it": "مطلوبة من", "Not placed yet": "لم يُوزَّعوا بعد", "Mine": "قسمي", "Why": "السبب", "(leave empty what you do not need)": "(اترك فارغاً ما لا تحتاجه)", "Label": "اسم الحقل", "Make groups for each car ride, hotel rooms or an activity. Everyone will see which group they are in.": "أنشئ مجموعات لكل مشوار بالسيارة أو لغرف الفندق أو لنشاط. سيرى كل شخص مجموعته.", "Make the first groups": "أنشئ أول مجموعة", "Per person": "متوسط الفرد", "{a} left": "المتبقي {a}", "Where the money goes": "على ماذا صرفنا", "Spending by day": "المصروف يومياً", "See it as family": "شاهده كما تراه العائلة", "You will get money back": "لك مبلغ تستردّه", "What to do": "المطلوب منك", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب، ويمكن للعائلة الإعجاب باقتراحك.", "Changing the options keeps the votes by number.": "عند تغيير الخيارات تبقى الأصوات مرتبطة برقم الخيار.", "Plan builder": "إعداد البرنامج", "Next up": "القادم", "Groups, to-dos, profile": "المجموعات والمهام والملف الشخصي", "Days, places, trip info": "الأيام والأماكن ومعلومات الرحلة", "Photo, password, language": "الصورة وكلمة المرور واللغة", "Days, places, groups, to-dos": "الأيام والأماكن والمجموعات والمهام", "News, votes, trip info": "الأخبار والتصويت ومعلومات الرحلة", "New, planned, declined": "جديدة ومخططة ومرفوضة", "Bills, balances, settle up": "الفواتير والأرصدة والتسوية", "Trip, account, preview": "الرحلة والحساب والمعاينة", "Name, dates, welcome message": "الاسم والتواريخ ورسالة الترحيب", "Who owes what": "من عليه ومن له", "Check exactly what your family sees": "شاهد بالضبط ما تراه عائلتك", "e.g. Dolphin House, Hurghada Marina, Al-Azhar Park": "مثلاً: بيت الدلافين، مارينا الغردقة، حديقة الأزهر", "JOD": "دينار", "EGP": "جنيه", "USD": "دولار"};
+const AR_FIX = {"Each person pays back exactly who paid for them. Tap ✓ when a payment is made, or 🔔 to send a reminder.": "كل شخص يردّ المبلغ لمن دفع عنه بالضبط. اضغط ✓ عند الدفع، أو 🔔 لإرسال تذكير.", "Who pays whom": "من يدفع لمن", "Dinner at the marina": "عشاء في المارينا", "Upcoming": "قريباً", "days to go": "يوم على الرحلة", "days left": "يوم على الرحلة", "All settled": "لا لك ولا عليك", "Top": "الأكثر إعجاباً", "Most liked": "الأكثر إعجاباً", "Support": "أعجبني", "The family can see it, support it and comment": "تراه العائلة وتُعجب به وتعلّق عليه", "Open": "قيد النظر", "No ideas yet. Be the first!": "لا توجد اقتراحات بعد. كن أول من يقترح!", "Category": "النوع", "Who ate what": "حسب ما أكله كل شخص", "Items add up to {a}. The extra {b} is shared in proportion.": "مجموع الأصناف {a}، والفرق {b} يُوزَّع بنسبة ما أكله كل شخص.", "Left to assign": "المتبقي بلا توزيع", "Group by family": "التجميع حسب العائلة", "Everyone is settled up.": "الحسابات كلها مسوّاة، لا أحد مدين لأحد.", "Total share": "إجمالي الحصة", "Total paid": "إجمالي المدفوع", "Payments sent": "دفعات سدّدها", "Payments received": "دفعات استلمها", "No email saved": "لا يوجد إيميل محفوظ", "Set a new password (leave empty to keep)": "كلمة مرور جديدة (اتركها فارغة لتبقى كما هي)", "That username is taken": "اسم المستخدم هذا محجوز لشخص آخر", "See the plan": "يرى البرنامج", "See places": "يرى الأماكن", "See photos": "يرى الصور", "See ideas": "يرى الاقتراحات", "See money": "يرى المصاريف", "See everyone's money (off = only their own)": "يرى مصاريف الجميع (عند الإيقاف يرى مصاريفه فقط)", "Add expenses": "يضيف مصاريف", "Suggest ideas": "يقدّم اقتراحات", "Comment": "تعليق", "Upload photos": "يرفع صوراً", "Edit plan and briefs": "يعدّل البرنامج والملخصات", "Edit places": "يعدّل الأماكن", "Post announcements": "ينشر إعلانات", "Food": "أكل", "Need at least 6 characters": "يجب أن تكون 6 أحرف على الأقل", "Weight": "عدد الحصص", "New grouping (cars, rooms, activity)": "توزيع جديد (سيارات، غرف، نشاط)", "Who must do it": "مطلوبة من", "Not placed yet": "لم يُوزَّعوا بعد", "Mine": "قسمي", "Why": "السبب", "(leave empty what you do not need)": "(اترك فارغاً ما لا تحتاجه)", "Label": "اسم الحقل", "Make groups for each car ride, hotel rooms or an activity. Everyone will see which group they are in.": "أنشئ مجموعات لكل مشوار بالسيارة أو لغرف الفندق أو لنشاط. سيرى كل شخص مجموعته.", "Make the first groups": "أنشئ أول مجموعة", "Per person": "متوسط الفرد", "{a} left": "المتبقي {a}", "Where the money goes": "على ماذا صرفنا", "Spending by day": "المصروف يومياً", "See it as family": "شاهده كما تراه العائلة", "You will get money back": "لك مبلغ تستردّه", "What to do": "المطلوب منك", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب، ويمكن للعائلة الإعجاب باقتراحك.", "Changing the options keeps the votes by number.": "عند تغيير الخيارات تبقى الأصوات مرتبطة برقم الخيار.", "Plan builder": "إعداد البرنامج", "Next up": "القادم", "Groups, to-dos, profile": "المجموعات والمهام والملف الشخصي", "Days, places, trip info": "الأيام والأماكن ومعلومات الرحلة", "Photo, password, language": "الصورة وكلمة المرور واللغة", "Days, places, groups, to-dos": "الأيام والأماكن والمجموعات والمهام", "News, votes, trip info": "الأخبار والتصويت ومعلومات الرحلة", "New, planned, declined": "جديدة ومخططة ومرفوضة", "Bills, balances, settle up": "الفواتير والأرصدة والتسوية", "Trip, account, preview": "الرحلة والحساب والمعاينة", "Name, dates, welcome message": "الاسم والتواريخ ورسالة الترحيب", "Who owes what": "من عليه ومن له", "Check exactly what your family sees": "شاهد بالضبط ما تراه عائلتك", "e.g. Dolphin House, Hurghada Marina, Al-Azhar Park": "مثلاً: بيت الدلافين، مارينا الغردقة، حديقة الأزهر", "JOD": "دينار", "EGP": "جنيه", "USD": "دولار"};
 const ERR = {
   bad_login: 'Wrong username or password', password_too_short: 'Need at least 6 characters', username_taken: 'That username is taken',
   not_allowed: 'You do not have permission for this', admin_only: 'Only the organizer can do this', shares_do_not_add_up: 'The split does not add up to the total',
@@ -289,6 +289,16 @@ function transfers(nets) {
     dr[i][1] -= x; cr[j][1] -= x; if (dr[i][1] < 0.005) i++; if (cr[j][1] < 0.005) j++;
   }
   return out;
+}
+/* who pays whom: each person pays back exactly the people who paid for them (no netting through others) */
+function payBack(byHouse = S.byHouse) {
+  const key = id => byHouse ? houseKey(id) : id; const m = {};
+  const add = (from, to, v) => { const a = key(from), b = key(to); if (a === b || !v) return; const p = a < b ? a + '|' + b : b + '|' + a; m[p] = (m[p] || 0) + (a < b ? v : -v); };
+  for (const e of D().expenses) for (const id in e.shares) add(id, e.paid_by, toBase(e.shares[id], e.currency));
+  for (const s of D().settlements) add(s.from_member, s.to_member, -toBase(s.amount, s.currency));
+  const out = [];
+  for (const p in m) { const [a, b] = p.split('|'); const v = Math.round(m[p] * 1e6) / 1e6; if (v > 0.005) out.push({ from: a, to: b, amount: v }); else if (v < -0.005) out.push({ from: b, to: a, amount: -v }); }
+  return out.sort((x, y) => y.amount - x.amount);
 }
 const labelOf = k => S.byHouse ? houseName(k) : nameOf(k);
 /* who a group key pays to: settlements are recorded between people, so pick the first member of a household */
@@ -880,7 +890,7 @@ function ideasView() {
 /* ----- Money ----- */
 function memberMoney() {
   const b = balances(); const mine = b[me()] || { paid: 0, share: 0, net: 0 };
-  const tr = transfers(Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.net])));
+  const tr = payBack(false);
   const pay = tr.filter(x => x.from === me()), get = tr.filter(x => x.to === me());
   const ex = D().expenses.filter(e => e.shares[me()] != null || e.paid_by === me());
   let lastDay = '';
@@ -940,10 +950,10 @@ function moneyView() {
       <span class="amount ${v > 0.005 ? 'good' : v < -0.005 ? 'bad' : 'muted'}">${Math.abs(v) <= 0.005 ? '✅ ' : v > 0.005 ? '+' : '−'}${money(Math.abs(fromBase(v)))}</span></div>`).join('')}</div>
     <p class="small muted">${t('Green = gets money back. Red = still has to pay. Tap a person to see their full statement.')}</p>`;
   } else {
-    const tr = transfers(grouped(b));
+    const tr = payBack();
     body = `<label class="row" style="margin:8px 0"><input type="checkbox" class="switch" data-a2="byhouse" ${S.byHouse ? 'checked' : ''}> ${t('Group by family')}</label>
-    <div class="row between"><h2>${t('Suggested payments')}</h2>${tr.length && isAdmin() ? `<button class="btn ghost sm" data-a="remindall">📋 ${t('Copy all')}</button>` : ''}</div>
-    <p class="small muted" style="margin-top:-4px">${t('The fewest payments that settle everyone. Tap ✓ when a payment is made, or 🔔 to send a reminder.')}</p>
+    <div class="row between"><h2>${t('Who pays whom')}</h2>${tr.length && isAdmin() ? `<button class="btn ghost sm" data-a="remindall">📋 ${t('Copy all')}</button>` : ''}</div>
+    <p class="small muted" style="margin-top:-4px">${t('Each person pays back exactly who paid for them. Tap ✓ when a payment is made, or 🔔 to send a reminder.')}</p>
     ${tr.length ? `<div class="card list">${tr.map(x => `<div class="li">
       <div class="grow"><b>${esc(labelOf(x.from))}</b> <span class="muted">${t('pays')}</span> <b>${esc(labelOf(x.to))}</b>
         <div class="small muted">≈ ${otherCurs(x.amount)}</div></div>
@@ -1149,7 +1159,7 @@ function routeInfo(r) {
     case 'msgs.votes': return R(t('Votes'), votesPart, org);
     case 'msgs.info': return R(t('Trip info cards'), infoPart, org);
     case 'inbox': return R(t('Ideas inbox'), ideasView, org);
-    case 'omoney': return R(t('Money'), () => { const b = balances(); const owe = transfers(grouped(b)).length;
+    case 'omoney': return R(t('Money'), () => { const b = balances(); const owe = payBack().length;
       return moneyHead() + tiles([navTile('omoney.overview', 'vote', 'Overview', t('Totals and budget')), navTile('omoney.bills', 'money', 'All bills', d.expenses.length + ' ' + t('bills')),
         navTile('omoney.balances', 'people', 'Balances', t('Who owes what')), navTile('omoney.settle', 'rate', 'Settle up', owe + ' ' + t('payments'), owe || '')]) +
         `<h2>${t('Tools')}</h2><div class="card list">${[['finalbills', '📧', 'Final statements'], ['rates', '💱', 'Exchange rates'], ['csv', '📄', 'Export CSV']].map(([a, e, l]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b></span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>` +
@@ -1190,7 +1200,7 @@ function orgDash() {
   const d = D(), p = tripPhase();
   const newIdeas = d.suggestions.filter(x => x.status === 'open');
   const polls = d.announcements.filter(a => Array.isArray(a.poll));
-  const owe = transfers(grouped(balances()));
+  const owe = payBack();
   const noBrief = tripDays().filter(x => !d.days.find(y => y.day === x)?.brief);
   const spent = d.expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
   const alerts = [
@@ -1523,7 +1533,7 @@ function billLinks(pid, b) {
 function statementData(pid) {
   const lines = D().expenses.filter(e => e.shares[pid] || e.paid_by === pid).slice().sort((a, b) => a.spent_on < b.spent_on ? -1 : 1);
   const b = balances()[pid] || { paid: 0, share: 0, sent: 0, recv: 0, net: 0 };
-  const tr = can('money_all') ? transfers(Object.fromEntries(Object.entries(balances()).map(([k, v]) => [k, v.net]))).filter(x => x.from === pid || x.to === pid) : [];
+  const tr = can('money_all') || pid === me() ? payBack(false).filter(x => x.from === pid || x.to === pid) : [];
   const settl = D().settlements.filter(s => s.from_member === pid || s.to_member === pid);
   return { lines, b, tr, settl };
 }
@@ -1686,7 +1696,7 @@ const H = {
   budget: () => budgetSheet(),
   savebudget: el => busy(el, async () => { const cats = {}; for (const k in F.cats) if (num(F.cats[k]) > 0) cats[k] = num(F.cats[k]); await act('save_setting', { key: 'budget', value: { total: num(F.total) || 0, currency: F.currency, cats } }, 'Saved'); closeSheet(); }),
   remind: el => shareText(remindText(el.dataset.from, el.dataset.to, el.dataset.amt)),
-  remindall: () => { const tr = transfers(grouped(balances())); shareText('💰 ' + trip().name + '\n' + tr.map(x => `• ${labelOf(x.from)} → ${labelOf(x.to)}: ${money(fromBase(x.amount))}`).join('\n')); },
+  remindall: () => { const tr = payBack(); shareText('💰 ' + trip().name + '\n' + tr.map(x => `• ${labelOf(x.from)} → ${labelOf(x.to)}: ${money(fromBase(x.amount))}`).join('\n')); },
   cur: el => { S.cur = el.dataset.k; LS.set('cur2', S.cur); render(); },
   toggleidea: el => { const k = el.dataset.k; S.openIdeas.has(k) ? S.openIdeas.delete(k) : S.openIdeas.add(k); render(); },
   vote: el => { const s = D().suggestions.find(x => x.id === el.dataset.k); const v = +el.dataset.v; act('vote', { id: s.id, value: (s.votes || {})[me()] === v ? 0 : v }).catch(() => {}); },
