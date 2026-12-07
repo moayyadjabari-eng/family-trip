@@ -95,10 +95,15 @@ const can = k => S.preview && realAdmin() ? canM({ role: 'member', perms: {} }, 
 const isAdmin = () => realAdmin() && !S.preview;
 const isMain = () => isAdmin() && D()?.main_organizer === D()?.me?.id;
 const me = () => D().me.id;
+const round2 = x => Math.round((Number(x) + Number.EPSILON * Math.sign(x || 0)) * 100) / 100;
 const money = (x, cur = S.cur) => {
-  const n = new Intl.NumberFormat(locale(), { minimumFractionDigits: cur === 'EGP' ? 0 : 2, maximumFractionDigits: 2 }).format(Math.abs(x) < 0.005 ? 0 : x);
+  const v = round2(x);
+  const n = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(v) < 0.005 ? 0 : v);
   return `${n} ${cur}`;
 };
+const otherCurs = (base, skip = S.cur) => CURS.filter(c => c !== skip).map(c => money(fromBase(base, c), c)).join(' · ');
+const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))}`;
+const rateLine = () => { const r = rates(); return `1 JOD = ${money(r.USD, 'USD')} = ${money(r.EGP, 'EGP')}`; };
 const toBase = (a, c) => Number(a) / (rates()[c] || 1);
 const fromBase = (a, c = S.cur) => a * (rates()[c] || 1);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -877,7 +882,7 @@ function memberMoney() {
   const pay = tr.filter(x => x.from === me()), get = tr.filter(x => x.to === me());
   const ex = D().expenses.filter(e => e.shares[me()] != null || e.paid_by === me());
   let lastDay = '';
-  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div>
+  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
   <div class="card mybal ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : 'ok'}"><div class="muted small">${t('Your balance')}</div>
     <div class="money-big">${mine.net < -0.005 || mine.net > 0.005 ? money(Math.abs(fromBase(mine.net))) : '✅'}</div>
     <b>${mine.net > 0.005 ? t('You will get money back') : mine.net < -0.005 ? t('You need to pay') : t('You are all settled 🎉')}</b>
@@ -887,14 +892,14 @@ function memberMoney() {
   <h2>🧾 ${t('Your bills')} <span class="muted small">${ex.length}</span></h2>
   ${ex.length ? ex.map(e => { const head = e.spent_on !== lastDay ? `<h3 class="muted small" style="margin:12px 0 0">${fmtDay(e.spent_on, { weekday: 'long', day: 'numeric', month: 'short' })}</h3>` : ''; lastDay = e.spent_on; const my = e.shares[me()];
     return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row"><span style="font-size:24px">${CATS[e.category] || '💸'}</span><div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}</div></div>
-      <div style="text-align:end"><div class="small muted">${t('your share')}</div><div class="amount">${my ? money(my, e.currency) : '—'}</div></div></div></div>`; }).join('')
+      <div style="text-align:end"><div class="small muted">${t('your share')}</div><div class="amount">${my ? money(my, e.currency) : '—'}</div>${my && e.currency !== S.cur ? `<div class="small muted">≈ ${money(fromBase(toBase(my, e.currency)))}</div>` : ''}</div></div></div>`; }).join('')
     : emptyState('🧾', t('No bills yet.'), t('When the organizer adds a bill you are part of, it shows up here with your share.'))}`;
 }
 function moneyView() {
   if (!isAdmin() && !can('add_expense') && !can('edit_plan')) return memberMoney();
   const all = can('money_all');
   const b = balances(); const mine = b[me()] || { paid: 0, share: 0, net: 0 };
-  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div>`;
+  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>`;
   const summary = `<div class="card"><div class="row between"><div><div class="muted small">${t('Your balance')}</div>
     <div class="money-big ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</div>
     <div class="small muted">${mine.net > 0.005 ? t('You are owed') : mine.net < -0.005 ? t('You owe') : t('All settled')}</div></div>
@@ -920,7 +925,7 @@ function moneyView() {
       return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row">
         <span style="font-size:24px">${CATS[e.category] || '💸'}</span>
         <div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}${e.method && METHODS[e.method] ? ' ' + METHODS[e.method][0] : ''}${e.receipt ? ' 🧾' : ''} · ${Object.keys(e.shares).length} ${t('people')}</div></div>
-        <div style="text-align:end"><div class="amount">${money(e.amount, e.currency)}</div>${my ? `<div class="small muted">${t('your share')}: ${money(my, e.currency)}</div>` : ''}</div>
+        <div style="text-align:end"><div class="amount">${money(e.amount, e.currency)}</div>${e.currency !== S.cur ? `<div class="small muted">≈ ${money(fromBase(toBase(e.amount, e.currency)))}</div>` : ''}${my ? `<div class="small muted">${t('your share')}: ${money(my, e.currency)}${inCur(my, e.currency)}</div>` : ''}</div>
       </div></div>`;
     }).join('') : emptyState('🧾', t('No expenses yet.'), t('Add every bill: who paid, how they paid, and who it was for. The app works out who owes whom.'), can('add_expense') ? `<button class="btn" data-a="expenseform">${ico('plus', 16)} ${t('Add expense')}</button>` : '');
     if (!all) body += `<p class="small muted">${t('Ask the organizer who to pay at the end of the trip.')}</p>`;
@@ -939,10 +944,10 @@ function moneyView() {
     <p class="small muted" style="margin-top:-4px">${t('The fewest payments that settle everyone. Tap ✓ when a payment is made, or 🔔 to send a reminder.')}</p>
     ${tr.length ? `<div class="card list">${tr.map(x => `<div class="li">
       <div class="grow"><b>${esc(labelOf(x.from))}</b> <span class="muted">${t('pays')}</span> <b>${esc(labelOf(x.to))}</b>
-        <div class="small muted">${money(fromBase(x.amount, 'JOD'), 'JOD')} · ${money(fromBase(x.amount, 'EGP'), 'EGP')}</div></div>
+        <div class="small muted">≈ ${otherCurs(x.amount)}</div></div>
       <span class="amount">${money(fromBase(x.amount))}</span>
-      <button class="btn sec sm" data-a="remind" data-from="${x.from}" data-to="${x.to}" data-amt="${fromBase(x.amount).toFixed(2)}" title="${t('Send a reminder')}">🔔</button>
-      ${isAdmin() || [personOf(x.from), personOf(x.to)].includes(me()) || (S.byHouse && [x.from, x.to].includes(houseKey(me()))) ? `<button class="btn sm" data-a="settle" data-from="${personOf(x.from)}" data-to="${personOf(x.to)}" data-amt="${fromBase(x.amount).toFixed(2)}">✓</button>` : ''}
+      <button class="btn sec sm" data-a="remind" data-from="${x.from}" data-to="${x.to}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}" title="${t('Send a reminder')}">🔔</button>
+      ${isAdmin() || [personOf(x.from), personOf(x.to)].includes(me()) || (S.byHouse && [x.from, x.to].includes(houseKey(me()))) ? `<button class="btn sm" data-a="settle" data-from="${personOf(x.from)}" data-to="${personOf(x.to)}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}">✓</button>` : ''}
     </div>`).join('')}</div>` : `<div class="empty card"><div class="e">🎉</div>${t('Everyone is settled up.')}</div>`}
     <div class="row between"><h2>${t('Payment history')}</h2><button class="btn ghost sm" data-a="settle">${ico('plus', 16)} ${t('Record payment')}</button></div>
     <div class="card list">${D().settlements.map(s => `<div class="li"><div class="grow"><b>${esc(nameOf(s.from_member))}</b> → <b>${esc(nameOf(s.to_member))}</b><div class="small muted">${ago(s.created_at)}${s.note ? ' · ' + esc(trT(s.note)) : ''}</div></div>
@@ -1192,7 +1197,7 @@ function orgDash() {
     noBrief.length && ['build.days', 't', t('{a} days need a brief', { a: noBrief.length }), noBrief.slice(0, 3).map(x => fmtDay(x, { weekday: 'short', day: 'numeric' })).join(', ')]
   ].filter(Boolean);
   return `<div class="stats3"><div><b>${p.phase === 'before' ? p.days : p.phase === 'during' ? p.n + '/' + p.of : '✓'}</b><small>${p.phase === 'before' ? t('days left') : p.phase === 'during' ? t('trip day') : t('done')}</small></div>
-    <div><b>${d.members.length}</b><small>${t('people')}</small></div><div><b>${Math.round(fromBase(spent))}</b><small>${S.cur} ${t('spent')}</small></div></div>
+    <div><b>${d.members.length}</b><small>${t('people')}</small></div><div><b>${money(fromBase(spent))}</b><small>${t('spent')}</small></div></div>
   ${startHere(false)}
   <h2 class="gh">${t('Needs your attention')}</h2>
   ${alerts.length ? `<div class="card list grp">${alerts.map(([r, c, ttl, sub]) => `<button class="navrow ir" data-a="go" data-k="${r}"><span class="lead it it-al-${c}">${ico(c === 'g' ? 'money' : c === 'n' ? 'vote' : 'plan', 20)}</span><span class="tx"><b>${esc(ttl)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>` : `<div class="card small muted">✅ ${t('Nothing waiting for you right now.')}</div>`}
@@ -1233,8 +1238,8 @@ function peoplePart() {
 function moneyHead() {
   const mine = balances()[me()] || { paid: 0, share: 0, net: 0 };
   const spent = D().expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
-  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div>
-  <div class="card"><div class="eyebrow">${t('Trip total')}</div><div class="money-big">${money(fromBase(spent))}</div><div class="small muted">${t('Your balance')}: <b class="${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</b></div></div>`;
+  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${c}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
+  <div class="card"><div class="eyebrow">${t('Trip total')}</div><div class="money-big">${money(fromBase(spent))}</div><div class="small muted">${t('Your balance')}: <b class="${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${mine.net > 0.005 ? t('You are owed') + ' ' + money(fromBase(mine.net)) : mine.net < -0.005 ? t('You owe') + ' ' + money(Math.abs(fromBase(mine.net))) : t('All settled')}</b></div></div>`;
 }
 
 /* ---------------- sheets ---------------- */
@@ -1504,7 +1509,7 @@ function expenseSheet(id) {
 function billText(e, pid) {
   const v = e.shares[pid];
   return { subject: `${t('Bill for')} ${e.title} · ${trip().name}`,
-    body: `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${e.title} (${fmtDay(e.spent_on)})\n${t('Total')}: ${money(e.amount, e.currency)} · ${t('Paid by')}: ${nameOf(e.paid_by)}\n${t('your share')}: ${money(v, e.currency)}${e.currency !== 'JOD' ? ` (≈ ${money(fromBase(toBase(v, e.currency), 'JOD'), 'JOD')})` : ''}\n\n— ${trip().name}` };
+    body: `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${e.title} (${fmtDay(e.spent_on)})\n${t('Total')}: ${money(e.amount, e.currency)} · ${t('Paid by')}: ${nameOf(e.paid_by)}\n${t('your share')}: ${money(v, e.currency)}${e.currency !== S.cur ? ` (≈ ${money(fromBase(toBase(v, e.currency)))})` : ''}\n\n— ${trip().name}` };
 }
 function billLinks(pid, b) {
   const m = member(pid); const mail = `mailto:${encodeURIComponent(m?.email || '')}?subject=${encodeURIComponent(b.subject)}&body=${encodeURIComponent(b.body)}`;
@@ -1520,12 +1525,12 @@ function statementData(pid) {
   return { lines, b, tr, settl };
 }
 function statementText(pid) {
-  const { lines, b, tr, settl } = statementData(pid); const C = 'JOD';
+  const { lines, b, tr, settl } = statementData(pid); const C = S.cur;
   let s = `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${t('Statement')} · ${trip().name}\n\n`;
   for (const e of lines) s += `${fmtDay(e.spent_on)} · ${e.title}: ${e.shares[pid] ? money(e.shares[pid], e.currency) : '—'}${e.paid_by === pid ? ` (${t('paid')} ${money(e.amount, e.currency)})` : ''}\n`;
   for (const x of settl) s += `${t('Payment history')}: ${nameOf(x.from_member)} → ${nameOf(x.to_member)} ${money(x.amount, x.currency)}\n`;
   s += `\n${t('Total share')}: ${money(fromBase(b.share, C), C)}\n${t('Total paid')}: ${money(fromBase(b.paid, C), C)}\n${t('Net')}: ${b.net >= 0 ? '+' : '−'}${money(Math.abs(fromBase(b.net, C)), C)}\n`;
-  for (const x of tr) s += x.from === pid ? `\n👉 ${t('Pay {a} to {b}', { a: money(fromBase(x.amount, C), C), b: nameOf(x.to) })} (≈ ${money(fromBase(x.amount, 'EGP'), 'EGP')})` : `\n👉 ${t('{a} pays you {b}', { a: nameOf(x.from), b: money(fromBase(x.amount, C), C) })}`;
+  for (const x of tr) s += x.from === pid ? `\n👉 ${t('Pay {a} to {b}', { a: money(fromBase(x.amount, C), C), b: nameOf(x.to) })} (≈ ${otherCurs(x.amount, C)})` : `\n👉 ${t('{a} pays you {b}', { a: nameOf(x.from), b: money(fromBase(x.amount, C), C) })}`;
   return s + `\n\n— ${trip().name}`;
 }
 function statementSheet(pid) {
@@ -1535,7 +1540,7 @@ function statementSheet(pid) {
     const subj = `${t('Statement')} · ${trip().name} · ${nameOf(pid)}`; const body = statementText(pid);
     return `${sheetHead(t('Statement') + ' · ' + esc(nameOf(pid)))}
       <div class="card statement"><table>
-      ${lines.map(e => `<tr><td>${fmtDay(e.spent_on)}<br><span class="muted">${esc(e.title)}${e.paid_by === pid ? ` · ${t('paid')} ${money(e.amount, e.currency)}` : ''}</span></td><td>${e.shares[pid] ? money(e.shares[pid], e.currency) : '—'}</td></tr>`).join('')}
+      ${lines.map(e => `<tr><td>${fmtDay(e.spent_on)}<br><span class="muted">${esc(e.title)}${e.paid_by === pid ? ` · ${t('paid')} ${money(e.amount, e.currency)}` : ''}</span></td><td>${e.shares[pid] ? money(e.shares[pid], e.currency) + (e.currency !== S.cur ? `<br><span class="muted small">≈ ${money(fromBase(toBase(e.shares[pid], e.currency)))}</span>` : '') : '—'}</td></tr>`).join('')}
       <tr><td><b>${t('Total share')}</b></td><td><b>${money(fromBase(b.share))}</b></td></tr>
       <tr><td><b>${t('Total paid')}</b></td><td><b>${money(fromBase(b.paid))}</b></td></tr>
       ${b.sent ? `<tr><td>${t('Payments sent')}</td><td>${money(fromBase(b.sent))}</td></tr>` : ''}${b.recv ? `<tr><td>${t('Payments received')}</td><td>${money(fromBase(b.recv))}</td></tr>` : ''}
