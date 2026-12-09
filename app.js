@@ -55,7 +55,7 @@ const AR = {
 };
 const t = (s, v) => { let r = S.lang === 'ar' ? (AR[s] || s) : s; if (v) for (const k in v) r = r.replace('{' + k + '}', v[k]); return r; };
 /* reviewed Arabic wording (natural, not word-for-word) */
-const AR_FIX = {"Each person pays back exactly who paid for them. Tap ✓ when a payment is made, or 🔔 to send a reminder.": "كل شخص يردّ المبلغ لمن دفع عنه بالضبط. اضغط ✓ عند الدفع، أو 🔔 لإرسال تذكير.", "Who pays whom": "من يدفع لمن", "Dinner at the marina": "عشاء في المارينا", "Upcoming": "قريباً", "days to go": "يوم على الرحلة", "days left": "يوم على الرحلة", "All settled": "لا لك ولا عليك", "Top": "الأكثر إعجاباً", "Most liked": "الأكثر إعجاباً", "Support": "أعجبني", "The family can see it, support it and comment": "تراه العائلة وتُعجب به وتعلّق عليه", "Open": "قيد النظر", "No ideas yet. Be the first!": "لا توجد اقتراحات بعد. كن أول من يقترح!", "Category": "النوع", "Who ate what": "حسب ما أكله كل شخص", "Items add up to {a}. The extra {b} is shared in proportion.": "مجموع الأصناف {a}، والفرق {b} يُوزَّع بنسبة ما أكله كل شخص.", "Left to assign": "المتبقي بلا توزيع", "Group by family": "التجميع حسب العائلة", "Everyone is settled up.": "الحسابات كلها مسوّاة، لا أحد مدين لأحد.", "Total share": "إجمالي الحصة", "Total paid": "إجمالي المدفوع", "Payments sent": "دفعات سدّدها", "Payments received": "دفعات استلمها", "No email saved": "لا يوجد إيميل محفوظ", "Set a new password (leave empty to keep)": "كلمة مرور جديدة (اتركها فارغة لتبقى كما هي)", "That username is taken": "اسم المستخدم هذا محجوز لشخص آخر", "See the plan": "يرى البرنامج", "See places": "يرى الأماكن", "See photos": "يرى الصور", "See ideas": "يرى الاقتراحات", "See money": "يرى المصاريف", "See everyone's money (off = only their own)": "يرى مصاريف الجميع (عند الإيقاف يرى مصاريفه فقط)", "Add expenses": "يضيف مصاريف", "Suggest ideas": "يقدّم اقتراحات", "Comment": "تعليق", "Upload photos": "يرفع صوراً", "Edit plan and briefs": "يعدّل البرنامج والملخصات", "Edit places": "يعدّل الأماكن", "Post announcements": "ينشر إعلانات", "Food": "أكل", "Need at least 6 characters": "يجب أن تكون 6 أحرف على الأقل", "Weight": "عدد الحصص", "New grouping (cars, rooms, activity)": "توزيع جديد (سيارات، غرف، نشاط)", "Who must do it": "مطلوبة من", "Not placed yet": "لم يُوزَّعوا بعد", "Mine": "قسمي", "Why": "السبب", "(leave empty what you do not need)": "(اترك فارغاً ما لا تحتاجه)", "Label": "اسم الحقل", "Make groups for each car ride, hotel rooms or an activity. Everyone will see which group they are in.": "أنشئ مجموعات لكل مشوار بالسيارة أو لغرف الفندق أو لنشاط. سيرى كل شخص مجموعته.", "Make the first groups": "أنشئ أول مجموعة", "Per person": "متوسط الفرد", "{a} left": "المتبقي {a}", "Where the money goes": "على ماذا صرفنا", "Spending by day": "المصروف يومياً", "See it as family": "شاهده كما تراه العائلة", "You will get money back": "لك مبلغ تستردّه", "What to do": "المطلوب منك", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب، ويمكن للعائلة الإعجاب باقتراحك.", "Changing the options keeps the votes by number.": "عند تغيير الخيارات تبقى الأصوات مرتبطة برقم الخيار.", "Plan builder": "إعداد البرنامج", "Next up": "القادم", "Groups, to-dos, profile": "المجموعات والمهام والملف الشخصي", "Days, places, trip info": "الأيام والأماكن ومعلومات الرحلة", "Photo, password, language": "الصورة وكلمة المرور واللغة", "Days, places, groups, to-dos": "الأيام والأماكن والمجموعات والمهام", "News, votes, trip info": "الأخبار والتصويت ومعلومات الرحلة", "New, planned, declined": "جديدة ومخططة ومرفوضة", "Bills, balances, settle up": "الفواتير والأرصدة والتسوية", "Trip, account, preview": "الرحلة والحساب والمعاينة", "Name, dates, welcome message": "الاسم والتواريخ ورسالة الترحيب", "Who owes what": "من عليه ومن له", "Check exactly what your family sees": "شاهد بالضبط ما تراه عائلتك", "e.g. Dolphin House, Hurghada Marina, Al-Azhar Park": "مثلاً: بيت الدلافين، مارينا الغردقة، حديقة الأزهر", "JOD": "دينار", "EGP": "جنيه", "USD": "دولار"};
+const AR_FIX = {"You pay {a} and receive {b}": "تدفع {a} وتستلم {b}", "Made on": "تاريخ الإصدار", "All amounts in": "كل المبالغ بـ", "Your share of each bill": "حصتك من كل فاتورة", "Bill": "الفاتورة", "Bill total": "مجموع الفاتورة", "Bills you paid": "فواتير دفعتها أنت", "Amount paid": "المبلغ المدفوع", "Your own share": "حصتك أنت", "For the others": "عن الآخرين", "Payments made": "الدفعات التي تمّت", "How your balance is worked out": "كيف حُسب رصيدك", "Your share of the bills": "حصتك من الفواتير", "Payments you sent": "دفعات أرسلتها", "Payments you received": "دفعات استلمتها", "Balance": "الرصيد", "Bills in other currencies are converted at the rate above. Each person pays back exactly the people who paid for them.": "الفواتير بعملات أخرى محوّلة بسعر الصرف المذكور أعلاه. كل شخص يردّ المبلغ لمن دفع عنه بالضبط.", "Print or save as PDF": "اطبع أو احفظ كملف PDF", "Download file": "تنزيل الملف", "Download all statements": "تنزيل كل الكشوفات", "Wants back from": "يريد أن يسترد من", "Preview only. Go back to organizer to make changes.": "هذه معاينة فقط. ارجع لحساب المنظم لإجراء أي تغيير.", "You are seeing the app as {a}": "أنت ترى التطبيق كما يراه {a}", "Switch": "تبديل", "Open a member account": "افتح حساب أحد الأفراد", "See the app as any family member": "شاهد التطبيق كما يراه أي فرد من العائلة", "See the app exactly as any family member sees it, then come back.": "شاهد التطبيق تماماً كما يراه أي فرد من العائلة، ثم ارجع.", "See the app exactly as this person sees it: their plan, groups, bills and what they owe. Nothing can be changed while you look.": "شاهد التطبيق تماماً كما يراه هذا الشخص: برنامجه ومجموعاته وفواتيره وما عليه. لا يمكن تغيير أي شيء أثناء المعاينة.", "Open account": "افتح الحساب", "Payer accounts": "حسابات من دفعوا", "What each payer wants back, and from whom": "كم يريد كل من دفع، ومِن مَن", "Payer account": "حساب الدافع", "Paid for others": "دفع عن الآخرين", "Already paid back": "رُدّ له حتى الآن", "Still wants back": "المتبقي له", "From {a}": "من {a}", "Everyone has paid them back.": "الجميع ردّوا له المبلغ.", "Share account": "مشاركة الحساب", "Each person who paid for others gets an account here: how much they want back and exactly who owes them.": "لكل شخص دفع عن غيره حساب هنا: كم يريد أن يسترد، ومن عليه أن يدفع له بالضبط.", "No one has paid for others yet.": "لم يدفع أحد عن غيره بعد.", "When someone pays a bill for others, their account shows up here.": "عندما يدفع شخص فاتورة عن غيره، يظهر حسابه هنا.", "Each person pays back exactly who paid for them. Tap ✓ when a payment is made, or 🔔 to send a reminder.": "كل شخص يردّ المبلغ لمن دفع عنه بالضبط. اضغط ✓ عند الدفع، أو 🔔 لإرسال تذكير.", "Who pays whom": "من يدفع لمن", "Dinner at the marina": "عشاء في المارينا", "Upcoming": "قريباً", "days to go": "يوم على الرحلة", "days left": "يوم على الرحلة", "All settled": "لا لك ولا عليك", "Top": "الأكثر إعجاباً", "Most liked": "الأكثر إعجاباً", "Support": "أعجبني", "The family can see it, support it and comment": "تراه العائلة وتُعجب به وتعلّق عليه", "Open": "قيد النظر", "No ideas yet. Be the first!": "لا توجد اقتراحات بعد. كن أول من يقترح!", "Category": "النوع", "Who ate what": "حسب ما أكله كل شخص", "Items add up to {a}. The extra {b} is shared in proportion.": "مجموع الأصناف {a}، والفرق {b} يُوزَّع بنسبة ما أكله كل شخص.", "Left to assign": "المتبقي بلا توزيع", "Group by family": "التجميع حسب العائلة", "Everyone is settled up.": "الحسابات كلها مسوّاة، لا أحد مدين لأحد.", "Total share": "إجمالي الحصة", "Total paid": "إجمالي المدفوع", "Payments sent": "دفعات سدّدها", "Payments received": "دفعات استلمها", "No email saved": "لا يوجد إيميل محفوظ", "Set a new password (leave empty to keep)": "كلمة مرور جديدة (اتركها فارغة لتبقى كما هي)", "That username is taken": "اسم المستخدم هذا محجوز لشخص آخر", "See the plan": "يرى البرنامج", "See places": "يرى الأماكن", "See photos": "يرى الصور", "See ideas": "يرى الاقتراحات", "See money": "يرى المصاريف", "See everyone's money (off = only their own)": "يرى مصاريف الجميع (عند الإيقاف يرى مصاريفه فقط)", "Add expenses": "يضيف مصاريف", "Suggest ideas": "يقدّم اقتراحات", "Comment": "تعليق", "Upload photos": "يرفع صوراً", "Edit plan and briefs": "يعدّل البرنامج والملخصات", "Edit places": "يعدّل الأماكن", "Post announcements": "ينشر إعلانات", "Food": "أكل", "Need at least 6 characters": "يجب أن تكون 6 أحرف على الأقل", "Weight": "عدد الحصص", "New grouping (cars, rooms, activity)": "توزيع جديد (سيارات، غرف، نشاط)", "Who must do it": "مطلوبة من", "Not placed yet": "لم يُوزَّعوا بعد", "Mine": "قسمي", "Why": "السبب", "(leave empty what you do not need)": "(اترك فارغاً ما لا تحتاجه)", "Label": "اسم الحقل", "Make groups for each car ride, hotel rooms or an activity. Everyone will see which group they are in.": "أنشئ مجموعات لكل مشوار بالسيارة أو لغرف الفندق أو لنشاط. سيرى كل شخص مجموعته.", "Make the first groups": "أنشئ أول مجموعة", "Per person": "متوسط الفرد", "{a} left": "المتبقي {a}", "Where the money goes": "على ماذا صرفنا", "Spending by day": "المصروف يومياً", "See it as family": "شاهده كما تراه العائلة", "You will get money back": "لك مبلغ تستردّه", "What to do": "المطلوب منك", "Tell us where you want to go. The family can like it.": "أخبرنا أين تريد الذهاب، ويمكن للعائلة الإعجاب باقتراحك.", "Changing the options keeps the votes by number.": "عند تغيير الخيارات تبقى الأصوات مرتبطة برقم الخيار.", "Plan builder": "إعداد البرنامج", "Next up": "القادم", "Groups, to-dos, profile": "المجموعات والمهام والملف الشخصي", "Days, places, trip info": "الأيام والأماكن ومعلومات الرحلة", "Photo, password, language": "الصورة وكلمة المرور واللغة", "Days, places, groups, to-dos": "الأيام والأماكن والمجموعات والمهام", "News, votes, trip info": "الأخبار والتصويت ومعلومات الرحلة", "New, planned, declined": "جديدة ومخططة ومرفوضة", "Bills, balances, settle up": "الفواتير والأرصدة والتسوية", "Trip, account, preview": "الرحلة والحساب والمعاينة", "Name, dates, welcome message": "الاسم والتواريخ ورسالة الترحيب", "Who owes what": "من عليه ومن له", "Check exactly what your family sees": "شاهد بالضبط ما تراه عائلتك", "e.g. Dolphin House, Hurghada Marina, Al-Azhar Park": "مثلاً: بيت الدلافين، مارينا الغردقة، حديقة الأزهر", "JOD": "دينار", "EGP": "جنيه", "USD": "دولار"};
 const ERR = {
   bad_login: 'Wrong username or password', password_too_short: 'Need at least 6 characters', username_taken: 'That username is taken',
   not_allowed: 'You do not have permission for this', admin_only: 'Only the organizer can do this', shares_do_not_add_up: 'The split does not add up to the total',
@@ -74,7 +74,22 @@ const today = () => iso(new Date());
 const ago = ts => { const s = (Date.now() - new Date(ts)) / 1000; const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
   if (s < 60) return rtf.format(0, 'second'); if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour'); return rtf.format(-Math.round(s / 86400), 'day'); };
-const D = () => S.data;
+let PV = { src: null, id: null, v: null };
+/* "View as": the organizer sees exactly the data that member would get from the server */
+function asMember(d, id) {
+  const base = id && d.members.find(m => m.id === id) || { ...d.me, perms: {} };
+  const meV = { ...base, role: 'member', perms: base.perms || {} }; const c = k => canM(meV, k); const mid = meV.id;
+  return { ...d, me: meV,
+    members: d.members.map(m => m.id === mid ? m : { ...m, email: '', perms: {} }),
+    itinerary: c('view_plan') ? d.itinerary : [], days: c('view_plan') ? d.days : [],
+    announcements: d.announcements.filter(a => !(a.audience || []).length || (a.audience || []).includes(mid) || a.author === mid),
+    suggestions: c('view_ideas') ? d.suggestions.filter(x => x.visibility === 'public' || x.author === mid) : [],
+    expenses: !c('view_money') ? [] : d.expenses.filter(e => c('money_all') || e.paid_by === mid || e.shares[mid] != null || e.created_by === mid),
+    settlements: !c('view_money') ? [] : d.settlements.filter(x => c('money_all') || x.from_member === mid || x.to_member === mid),
+    places: c('view_places') ? d.places : [], photos: c('view_photos') || c('view_places') ? d.photos : [] };
+}
+const D = () => { const d = S.data; if (!d || !S.preview || d.me?.role !== 'admin') return d; const id = S.preview === true ? null : S.preview;
+  if (PV.src !== d || PV.id !== id) PV = { src: d, id, v: asMember(d, id) }; return PV.v; };
 const trip = () => Object.assign({ name: 'Family Trip', start: '2026-12-18', end: '2026-12-25' }, D()?.settings?.trip);
 const OLD_SW = ['#0f766e', '#0e7490', '#1d4ed8', '#6d28d9', '#be185d', '#b45309', '#15803d', '#334155', '#0f5e6e', '#1b6f8a', '#2e4a8c', '#6b4c9a', '#b4536a', '#b7791f', '#2f7d4f', '#3b4252'];
 const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal'], ['#047857', 'Palm'], ['#4338ca', 'Indigo'], ['#9f1239', 'Burgundy'], ['#a16207', 'Gold'], ['#1e293b', 'Night']];
@@ -92,10 +107,10 @@ const avatar = (id, cls = '') => { const n = nameOf(id); const ph = member(id)?.
   return `<span class="avatar ${cls}" style="background:hsl(${hue(id)} 32% 42%)" title="${esc(n)}">${ph ? `<img data-photo="${esc(ph)}" alt="${esc(n)}">` : esc(n.trim().charAt(0).toUpperCase())}</span>`; };
 const DEF_ON = ['view_plan', 'view_places', 'view_ideas', 'view_money', 'view_photos', 'money_all', 'suggest', 'comment', 'add_photos'];
 const canM = (m, k) => { if (!m) return false; if (m.role === 'admin') return true; const v = (m.perms || {})[k]; return v == null ? DEF_ON.includes(k) : !!v; };
-const realAdmin = () => D()?.me?.role === 'admin';
-const can = k => S.preview && realAdmin() ? canM({ role: 'member', perms: {} }, k) : canM(D()?.me, k);
+const realAdmin = () => S.data?.me?.role === 'admin';
+const can = k => canM(D()?.me, k);
 const isAdmin = () => realAdmin() && !S.preview;
-const isMain = () => isAdmin() && D()?.main_organizer === D()?.me?.id;
+const isMain = () => isAdmin() && S.data?.main_organizer === S.data?.me?.id;
 const me = () => D().me.id;
 const round2 = x => Math.round((Number(x) + Number.EPSILON * Math.sign(x || 0)) * 100) / 100;
 const money = (x, cur = S.cur) => {
@@ -138,6 +153,7 @@ const errText = e => t(ERR[e.message] || e.message || 'Error');
 
 /* ---------------- API ---------------- */
 async function api(action, data) {
+  if (S.preview && S.data?.me?.role === 'admin' && !['state', 'photo', 'status', 'logout'].includes(action)) { toast('👁️ ' + t('Preview only. Go back to organizer to make changes.')); throw new Error('preview'); }
   const r = await fetch(String(CFG.supabaseUrl).replace(/\/$/, '') + '/rest/v1/rpc/api', {
     method: 'POST',
     // Legacy anon keys are JWTs and go in both headers; new "sb_publishable_" keys go only in apikey.
@@ -159,7 +175,7 @@ async function refresh() {
 }
 async function act(action, data, okMsg) {
   try { const r = await api(action, data); await refresh(); if (okMsg) toast(t(okMsg)); return r; }
-  catch (e) { toast(errText(e)); throw e; }
+  catch (e) { if (e.message !== 'preview') toast(errText(e)); throw e; }
 }
 function logoutLocal() { S.token = null; S.data = null; LS.del('token'); closeSheet(); render(); }
 
@@ -343,7 +359,7 @@ function render() {
     <button class="icon-btn" data-a="lang" title="${t('Language')}" style="font-weight:800">${S.lang === 'ar' ? 'EN' : 'ع'}</button>
     <button class="icon-btn" data-a="refresh" title="${t('Refresh')}">${ico('refresh')}</button>
   </div></header>
-  ${S.preview ? `<div class="preview-bar"><span>👁️ ${t('You are seeing the app like a family member')}</span><button class="btn sm" data-a="preview">${t('Back to organizer')}</button></div>` : ''}
+  ${S.preview ? `<div class="preview-bar"><span>👁️ ${S.preview === true ? t('You are seeing the app like a family member') : t('You are seeing the app as {a}', { a: esc(nameOf(S.preview)) })}</span><span class="row" style="gap:6px"><button class="btn sec sm" data-a="viewas">${t('Switch')}</button><button class="btn sm" data-a="preview">${t('Back to organizer')}</button></span></div>` : ''}
   <main class="wrap${enter} ${org ? 'org' : ''}" data-route="${esc(route)}">${R.render()}</main>
   <nav class="tabs ${org ? 'org' : ''}"><div class="in" style="--n:${tl.length}">
     ${tl.map(([k, ic, l]) => `<button class="${S.nav[0] === k ? 'on' : ''}" data-a="tab" data-k="${k}"><span class="ti">${ico(ic, 24)}</span><span>${t(l)}</span>${(k === 'news' || k === 'dash') && unseen && route !== 'news' ? '<i class="dot"></i>' : ''}</button>`).join('')}
@@ -1049,7 +1065,7 @@ function organizeHub() {
     ${tile('📄', 'Export CSV', '', 'csv', '', 'var(--c-money)')}
   </div>
   <h3 class="sec-h" style="--c:var(--c-trip)">⚙️ ${t('Trip')}</h3>
-  <div class="tiles">${tile('🎨', 'Trip settings', t('Name, dates, colours, cover'), 'tripsettings', '', 'var(--c-trip)')}${tile('👁️', 'See it as family', t('Preview the member view'), 'preview', '', 'var(--c-trip)')}</div>
+  <div class="tiles">${tile('🎨', 'Trip settings', t('Name, dates, colours, cover'), 'tripsettings', '', 'var(--c-trip)')}${tile('👁️', 'Open a member account', t('See the app as any family member'), 'preview', '', 'var(--c-trip)')}</div>
   <h2>👤 ${t('My account')}</h2>`;
 }
 function organizersSheet() {
@@ -1069,7 +1085,7 @@ function moreView() {
   <div class="card"><div class="row between"><b>${t('Language')}</b><div class="chips" style="padding:0"><span class="chip ${S.lang === 'en' ? 'on' : ''}" data-a="setlang" data-k="en">English</span><span class="chip ${S.lang === 'ar' ? 'on' : ''}" data-a="setlang" data-k="ar">العربية</span></div></div>
     <div class="row between" style="margin-top:10px"><div><b>🌐 ${t('Auto translate')}</b><div class="small muted">${t('Show what others write in your language')}</div></div><div class="chips" style="padding:0">${['on', 'off'].map(k => `<span class="chip ${(S.autoTr ? 'on' : 'off') === k ? 'on' : ''}" data-a="autotr" data-k="${k}">${t(k === 'on' ? 'On' : 'Off')}</span>`).join('')}</div></div>
     <div class="row between" style="margin-top:10px"><b>${t('Appearance')}</b><div class="chips" style="padding:0">${['auto', 'light', 'dark'].map(k => `<span class="chip ${ap === k ? 'on' : ''}" data-a="appearance" data-k="${k}">${t(k[0].toUpperCase() + k.slice(1))}</span>`).join('')}</div></div></div>
-  ${realAdmin() ? `<div class="card tap" data-a="preview"><div class="row"><span style="font-size:26px">👁️</span><div class="grow"><b>${S.preview ? t('Back to organizer') : t('See the app like a family member')}</b><div class="small muted">${t('Check exactly what your family sees, then come back.')}</div></div><span class="muted">›</span></div></div>` : ''}
+  ${realAdmin() ? `<div class="card tap" data-a="preview"><div class="row"><span style="font-size:26px">👁️</span><div class="grow"><b>${S.preview ? t('Back to organizer') : t('Open a member account')}</b><div class="small muted">${t('See the app exactly as any family member sees it, then come back.')}</div></div><span class="muted">›</span></div></div>` : ''}
   ${isAdmin() ? '' : '<!--'}<div class="card"><div class="row between"><b>💡 ${t('Tips on each screen')}</b><button class="btn sec sm" data-a="resethints">${t('Show tips again')}</button></div></div>${isAdmin() ? '' : '-->'}
   <div class="card"><b>📲 ${t('Install on your phone')}</b><p class="small muted" style="margin:4px 0 0">${t('Tap Share then "Add to Home Screen" on iPhone, or the menu then "Install app" on Android.')}</p></div>
   ${isAdmin() ? `<h2>${t('Family')}</h2>
@@ -1161,13 +1177,14 @@ function routeInfo(r) {
     case 'inbox': return R(t('Ideas inbox'), ideasView, org);
     case 'omoney': return R(t('Money'), () => { const b = balances(); const owe = payBack().length;
       return moneyHead() + tiles([navTile('omoney.overview', 'vote', 'Overview', t('Totals and budget')), navTile('omoney.bills', 'money', 'All bills', d.expenses.length + ' ' + t('bills')),
-        navTile('omoney.balances', 'people', 'Balances', t('Who owes what')), navTile('omoney.settle', 'rate', 'Settle up', owe + ' ' + t('payments'), owe || '')]) +
+        navTile('omoney.payers', 'people', 'Payer accounts', t('What each payer wants back, and from whom')), navTile('omoney.balances', 'people', 'Balances', t('Who owes what')), navTile('omoney.settle', 'rate', 'Settle up', owe + ' ' + t('payments'), owe || '')]) +
         `<h2>${t('Tools')}</h2><div class="card list">${[['finalbills', '📧', 'Final statements'], ['rates', '💱', 'Exchange rates'], ['csv', '📄', 'Export CSV']].map(([a, e, l]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b></span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>` +
         `<button class="btn fab" data-a="expenseform">${ico('plus', 18)} ${t('Add expense')}</button>`; }, org);
     case 'omoney.overview': case 'omoney.bills': case 'omoney.balances': case 'omoney.settle':
       return R(t(({ overview: 'Overview', bills: 'All bills', balances: 'Balances', settle: 'Settle up' })[r.split('.')[1]]), () => { S.moneyTab = ({ overview: 'overview', bills: 'expenses', balances: 'balances', settle: 'settle' })[r.split('.')[1]]; return moneyView().replace(/<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
+    case 'omoney.payers': return R(t('Payer accounts'), payersView, org);
     case 'people': return R(t('People'), peoplePart, org);
-    case 'settings': return R(t('Settings'), () => `<div class="card list">${[['tripsettings', '🎨', 'Trip settings', t('Name, dates, welcome message')], ['preview', '👁️', 'See it as family', t('Check exactly what your family sees')], ['resethints', '💡', 'Show tips again', '']].map(([a, e, l, sub]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>${startHere(true)}<h2>${t('My account')}</h2>` + moreView(), org);
+    case 'settings': return R(t('Settings'), () => `<div class="card list">${[['tripsettings', '🎨', 'Trip settings', t('Name, dates, welcome message')], ['preview', '👁️', 'Open a member account', t('See the app as any family member')], ['resethints', '💡', 'Show tips again', '']].map(([a, e, l, sub]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>${startHere(true)}<h2>${t('My account')}</h2>` + moreView(), org);
   }
   return R(trip().name, () => emptyState('🧭', t('This page is not available.')), false);
 }
@@ -1563,18 +1580,63 @@ function statementSheet(pid) {
         <a class="btn sm" href="mailto:${encodeURIComponent(m?.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}">✉️ ${t('Email')}</a>
         <a class="btn sec sm" href="https://wa.me/?text=${encodeURIComponent(body)}" target="_blank" rel="noopener">💬 ${t('WhatsApp')}</a>
         <button class="btn sec sm" data-a="copy" data-text="${esc(body)}">📋 ${t('Copy')}</button>
+        <button class="btn sec sm" data-a="stfile" data-k="${pid}">📥 ${t('Download file')}</button>
         <button class="btn sec sm" data-a="print">🖨️ ${t('Print')}</button></div>
       ${!m?.email && isAdmin() ? `<p class="small muted">${t('No email saved')}</p>` : ''}`;
   });
+}
+/* a clear, stand-alone statement file (opens on any phone or computer, prints to PDF) */
+function statementBody(pid) {
+  const { lines, b, tr, settl } = statementData(pid); const C = S.cur; const M = x => money(fromBase(x, C), C); const E = s => esc(s);
+  const mine = lines.filter(e => e.shares[pid]); const paidFor = lines.filter(e => e.paid_by === pid);
+  const net = b.net; const pay = tr.filter(x => x.from === pid), get = tr.filter(x => x.to === pid);
+  const head = net < -0.005 ? `<div class="big bad">${t('You need to pay')}<b>${M(-net)}</b></div>` : net > 0.005 ? `<div class="big good">${t('You will get money back')}<b>${M(net)}</b></div>` : `<div class="big">${t('You are all settled 🎉')}</div>`;
+  const row = cells => `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+  return `<section class="st">
+  <div class="top"><div><div class="muted">${E(trT(trip().name))}</div><h1>${t('Statement')}: ${E(nameOf(pid))}</h1></div>
+    <div class="muted small">${t('Made on')} ${fmtDay(today())}<br>${t('All amounts in')} ${t(C)}<br>${rateLine()}</div></div>
+  ${head}
+  ${pay.length || get.length ? `<h2>1. ${t('What to do')}</h2><table class="todo">${pay.map(x => row([`👉 ${t('Pay {a} to {b}', { a: `<b>${M(x.amount)}</b>`, b: `<b>${E(nameOf(x.to))}</b>` })}`, `<span class="muted">≈ ${otherCurs(x.amount, C)}</span>`])).join('')}${get.map(x => row([`💰 ${t('{a} pays you {b}', { a: `<b>${E(nameOf(x.from))}</b>`, b: `<b>${M(x.amount)}</b>` })}`, `<span class="muted">≈ ${otherCurs(x.amount, C)}</span>`])).join('')}${pay.length && get.length ? `<tr class="sum"><td>${t('You pay {a} and receive {b}', { a: M(pay.reduce((a, x) => a + x.amount, 0)), b: M(get.reduce((a, x) => a + x.amount, 0)) })}</td><td>${net < 0 ? t('You need to pay') : t('You will get money back')} ${M(Math.abs(net))}</td></tr>` : ''}</table>` : ''}
+  <h2>2. ${t('Your share of each bill')}</h2>
+  ${mine.length ? `<table><thead>${row([t('Date'), t('Bill'), t('Paid by'), t('Bill total'), t('Your share')])}</thead><tbody>${mine.map(e => row([fmtDay(e.spent_on), E(trT(e.title)), E(nameOf(e.paid_by)), money(e.amount, e.currency), `<b>${money(e.shares[pid], e.currency)}</b>${e.currency !== C ? `<br><span class="muted">≈ ${M(toBase(e.shares[pid], e.currency))}</span>` : ''}`])).join('')}
+    <tr class="sum"><td colspan="4">${t('Total share')}</td><td>${M(b.share)}</td></tr></tbody></table>` : `<p class="muted">—</p>`}
+  <h2>3. ${t('Bills you paid')}</h2>
+  ${paidFor.length ? `<table><thead>${row([t('Date'), t('Bill'), t('Amount paid'), t('Your own share'), t('For the others')])}</thead><tbody>${paidFor.map(e => { const own = e.shares[pid] || 0; return row([fmtDay(e.spent_on), E(trT(e.title)), money(e.amount, e.currency), own ? money(own, e.currency) : '—', `<b>${money(e.amount - own, e.currency)}</b>`]); }).join('')}
+    <tr class="sum"><td colspan="2">${t('Total')}</td><td>${M(b.paid)}</td><td>${M(paidFor.reduce((a, e) => a + toBase(e.shares[pid] || 0, e.currency), 0))}</td><td>${M(paidFor.reduce((a, e) => a + toBase(e.amount - (e.shares[pid] || 0), e.currency), 0))}</td></tr></tbody></table>` : `<p class="muted">—</p>`}
+  ${settl.length ? `<h2>4. ${t('Payments made')}</h2><table><thead>${row([t('Date'), t('From'), t('To'), t('Amount')])}</thead><tbody>${settl.map(x => row([fmtDay(String(x.created_at).slice(0, 10)), E(nameOf(x.from_member)), E(nameOf(x.to_member)), money(x.amount, x.currency)])).join('')}</tbody></table>` : ''}
+  <h2>${settl.length ? 5 : 4}. ${t('How your balance is worked out')}</h2>
+  <table class="calc"><tbody>
+    ${row([t('You paid'), '+ ' + M(b.paid)])}${row([t('Your share of the bills'), '− ' + M(b.share)])}
+    ${b.sent ? row([t('Payments you sent'), '+ ' + M(b.sent)]) : ''}${b.recv ? row([t('Payments you received'), '− ' + M(b.recv)]) : ''}
+    <tr class="sum"><td>${net < -0.005 ? t('You need to pay') : net > 0.005 ? t('You will get money back') : t('Balance')}</td><td>${M(Math.abs(net))}</td></tr></tbody></table>
+  <p class="muted small">${t('Bills in other currencies are converted at the rate above. Each person pays back exactly the people who paid for them.')}</p></section>`;
+}
+function statementDoc(pids) {
+  const ar = S.lang === 'ar';
+  return `<!doctype html><html lang="${S.lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t('Statement'))} · ${esc(trT(trip().name))}</title>
+<style>body{font-family:-apple-system,"Segoe UI",Roboto,"Cairo",Tahoma,sans-serif;color:#111418;background:#fff;margin:0;padding:20px;line-height:1.45;font-size:14px}
+.st{max-width:760px;margin:0 auto 40px}.st+.st{page-break-before:always}h1{font-size:24px;margin:2px 0 0}h2{font-size:16px;margin:22px 0 8px;color:#0E4F55}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid #0E4F55;padding-bottom:10px}.muted{color:#6E747C}.small{font-size:12px}
+.big{margin:16px 0;padding:14px 16px;border-radius:12px;background:#F2F4F5;font-size:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.big b{font-size:22px}
+.big.bad{background:#FDECEC;color:#9B1C1C}.big.good{background:#E7F5EE;color:#11643C}
+table{width:100%;border-collapse:collapse}td{padding:7px 8px;border-bottom:1px solid #E7E5E0;vertical-align:top;text-align:start}thead td{font-weight:700;font-size:12px;color:#6E747C;border-bottom:2px solid #E7E5E0}
+td:last-child{text-align:end;white-space:nowrap}.sum td{font-weight:700;border-top:2px solid #111418;border-bottom:0}.todo td{font-size:15px}
+.bar{position:sticky;top:0;background:#fff;padding:8px 0;text-align:center}.bar button{font:inherit;padding:8px 16px;border-radius:999px;border:0;background:#0E4F55;color:#fff}
+@media print{.bar{display:none}body{padding:0}}</style></head><body><div class="bar"><button onclick="print()">🖨️ ${esc(t('Print or save as PDF'))}</button></div>
+${pids.map(statementBody).join('')}</body></html>`;
+}
+function downloadStatement(pids, name) {
+  const blob = new Blob([statementDoc(pids)], { type: 'text/html' }); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `${name.normalize('NFC').replace(/[\\/:*?"<>|]/g, '')}.html`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 function finalBillsSheet() {
   sheetRender = null; F = null;
   openSheet(() => {
     const b = balances();
-    return `${sheetHead(t('Final statements'))}<div class="card list">${D().members.map(m => {
+    return `${sheetHead(t('Final statements'))}<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sm" data-a="stfileall">📥 ${t('Download all statements')}</button></div><div class="card list">${D().members.map(m => {
       const n = b[m.id]?.net || 0; const subj = `${t('Statement')} · ${trip().name}`;
       return `<div class="li">${avatar(m.id)}<div class="grow"><b>${esc(m.name)}</b><div class="small ${n > 0.005 ? 'good' : n < -0.005 ? 'bad' : 'muted'}">${n >= 0 ? '+' : '−'}${money(Math.abs(fromBase(n)))}</div><div class="small muted">${esc(m.email || t('No email saved'))}</div></div>
-        <button class="btn ghost sm" data-a="statement" data-k="${m.id}">${t('Statement')}</button>
+        <button class="btn ghost sm" data-a="statement" data-k="${m.id}">${t('Statement')}</button><button class="icon-btn" data-a="stfile" data-k="${m.id}" title="${t('Download file')}">📥</button>
         <a class="icon-btn" style="text-decoration:none" href="mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(statementText(m.id))}">✉️</a></div>`;
     }).join('')}</div>`;
   });
@@ -1592,6 +1654,35 @@ function settleSheet(from, to, amt) {
 const PERMS = [['view_plan', 'See the plan'], ['view_places', 'See places'], ['view_photos', 'See photos'], ['view_ideas', 'See ideas'], ['view_money', 'See money'],
   ['money_all', "See everyone's money (off = only their own)"], ['add_expense', 'Add expenses'], ['suggest', 'Suggest ideas'], ['comment', 'Comment'], ['add_photos', 'Upload photos'],
   ['edit_plan', 'Edit plan and briefs'], ['edit_places', 'Edit places'], ['announce', 'Post announcements']];
+/* one account per person who paid: what they paid for others, what they want back and from whom */
+function payerAccounts() {
+  const pb = payBack(false); const acc = {};
+  const get = id => acc[id] || (acc[id] = { id, forOthers: 0, recv: 0, want: [] });
+  for (const e of D().expenses) for (const id in e.shares) if (id !== e.paid_by) get(e.paid_by).forOthers += toBase(e.shares[id], e.currency);
+  for (const x of D().settlements) get(x.to_member).recv += toBase(x.amount, x.currency);
+  for (const x of pb) get(x.to).want.push(x);
+  return Object.values(acc).filter(a => a.forOthers > 0.005 || a.want.length).map(a => ({ ...a, total: a.want.reduce((s, x) => s + x.amount, 0) })).sort((a, b) => b.total - a.total);
+}
+function payerText(a) {
+  return `💳 ${t('Payer account')}: ${nameOf(a.id)} · ${trip().name}\n${t('Paid for others')}: ${money(fromBase(a.forOthers))}\n${t('Already paid back')}: ${money(fromBase(a.recv))}\n${t('Still wants back')}: ${money(fromBase(a.total))}\n` +
+    a.want.map(x => `• ${t('From {a}', { a: nameOf(x.from) })}: ${money(fromBase(x.amount))}`).join('\n');
+}
+function payersView() {
+  const list = payerAccounts();
+  return `<p class="small muted">${t('Each person who paid for others gets an account here: how much they want back and exactly who owes them.')}</p>` +
+    (list.length ? list.map(a => `<div class="card"><div class="row">${avatar(a.id, 'lg')}<div class="grow"><b>${esc(nameOf(a.id))}</b><div class="small muted">${t('Paid for others')}: ${money(fromBase(a.forOthers))}${a.recv > 0.005 ? ' · ' + t('Already paid back') + ': ' + money(fromBase(a.recv)) : ''}</div></div>
+      <div style="text-align:end"><div class="small muted">${t('Still wants back')}</div><div class="amount ${a.total > 0.005 ? 'good' : ''}">${a.total > 0.005 ? money(fromBase(a.total)) : '✅'}</div></div></div>
+      ${a.want.length ? `<div class="small muted" style="margin-top:10px">${t('Wants back from')}:</div><div class="list" style="margin-top:2px">${a.want.map(x => `<div class="li">${avatar(x.from)}<div class="grow" style="min-width:0"><b>${esc(nameOf(x.from))}</b><div class="amount" style="font-size:15px">${money(fromBase(x.amount))}</div></div>
+        <button class="btn sec sm" data-a="remind" data-from="${x.from}" data-to="${x.to}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}" title="${t('Send a reminder')}">🔔</button>
+        <button class="btn sm" data-a="settle" data-from="${x.from}" data-to="${x.to}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}" title="${t('Mark as paid')}">✓</button></div>`).join('')}</div>` : `<p class="small muted" style="margin:8px 0 0">${t('Everyone has paid them back.')}</p>`}
+      <div class="row" style="gap:6px;margin-top:10px"><button class="btn sec sm" data-a="payershare" data-k="${a.id}">📋 ${t('Share account')}</button><button class="btn ghost sm" data-a="statement" data-k="${a.id}">📄 ${t('Statement')}</button></div></div>`).join('')
+    : emptyState('💳', t('No one has paid for others yet.'), t('When someone pays a bill for others, their account shows up here.')));
+}
+function viewAsSheet() {
+  sheetRender = null; F = null; const ms = S.data.members.filter(m => m.id !== S.data.me.id);
+  openSheet(() => `${sheetHead('👁️ ' + t('Open a member account'))}<p class="small muted">${t('See the app exactly as this person sees it: their plan, groups, bills and what they owe. Nothing can be changed while you look.')}</p>
+    <div class="card list">${ms.map(m => `<button class="navrow" data-a="viewasgo" data-k="${m.id}"><span class="lead">${avatar(m.id)}</span><span class="tx"><b>${esc(m.name)}</b><small>@${esc(m.username)}${m.household ? ' · ' + esc(m.household) : ''}</small></span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>`);
+}
 function memberSheet(id) {
   const m = D().members.find(x => x.id === id) || { name: '', username: '', household: '', email: '', role: 'member', perms: {} };
   F = { id: m.id || '', name: m.name, username: m.username, household: m.household, email: m.email || '', role: m.role, password: '',
@@ -1610,7 +1701,7 @@ function memberSheet(id) {
     <div class="two" style="${isMain() ? '' : 'display:none'}">${[['member', '🙂', 'Family member', 'Sees what you allow below'], ['admin', '⭐', 'Co-organizer', 'Same powers as you']].map(([k, e, l, sub]) => `<div class="card tap opt ${F.role === k ? 'on' : ''}" data-a="setrole" data-k="${k}" style="margin:0"><div style="font-size:26px">${e}</div><b>${t(l)}</b><div class="small muted">${t(sub)}</div></div>`).join('')}</div>
     ${F.role === 'admin' ? `<p class="small muted">⭐ ${t('Co-organizers can do everything you can, except remove you.')}</p>` : `<h3 style="margin-top:16px">🔐 ${t('Permissions')}</h3>
       <div class="card" style="padding:4px 14px">${PERMS.map(([k, l]) => `<label class="perm"><span class="grow">${t(l)}</span><input type="checkbox" class="switch" data-bind="perms.${k}" ${F.perms[k] ? 'checked' : ''}></label>`).join('')}</div>`}
-    <div class="actions">${id && id !== me() ? `<button class="btn danger" data-a="delmember">${t('Delete')}</button>` : ''}<button class="btn" data-a="savemember">${t('Save')}</button></div>`);
+    <div class="actions">${id && id !== me() ? `<button class="btn danger" data-a="delmember">${t('Delete')}</button><button class="btn sec" data-a="viewasgo" data-k="${id}">👁️ ${t('Open account')}</button>` : ''}<button class="btn" data-a="savemember">${t('Save')}</button></div>`);
 }
 function tripSettingsSheet() {
   const th = theme(), tr = trip();
@@ -1668,7 +1759,10 @@ const H = {
     } catch { toast(t('Translation is not available right now')); }
     render(); rerenderSheet();
   },
-  preview: () => { S.preview = !S.preview; S.nav = []; LS.set('nav', S.nav); S.anim = true; closeSheet(); render(); scrollTo(0, 0); if (S.preview) toast('👁️ ' + t('This is what your family sees')); },
+  preview: () => { if (!S.preview) return viewAsSheet(); S.preview = false; S.nav = []; LS.set('nav', S.nav); S.anim = true; closeSheet(); render(); scrollTo(0, 0); },
+  viewas: () => viewAsSheet(),
+  payershare: el => { const a = payerAccounts().find(x => x.id === el.dataset.k); if (a) shareText(payerText(a)); },
+  viewasgo: el => { S.preview = el.dataset.k || true; S.nav = []; LS.set('nav', S.nav); S.anim = true; closeSheet(); render(); scrollTo(0, 0); toast('👁️ ' + t('You are seeing the app as {a}', { a: nameOf(S.preview === true ? '' : S.preview) })); },
   annreact: el => { const a = D().announcements.find(x => x.id === el.dataset.k); const cur = (a.reactions || {})[me()]; const v = cur === el.dataset.v ? '' : el.dataset.v;
     a.reactions = Object.assign({}, a.reactions); if (v) a.reactions[me()] = v; else delete a.reactions[me()]; render();
     act('react_announcement', { id: a.id, emoji: v }).catch(() => {}); },
@@ -1822,6 +1916,8 @@ const H = {
   rmavatar: el => act('set_avatar', { member_id: el.dataset.k, data: '' }, 'Saved').then(rerenderSheet).catch(() => {}),
   copy: async el => { try { await navigator.clipboard.writeText(el.dataset.text); toast(t('Copied')); } catch { toast('—'); } },
   print: () => window.print(),
+  stfile: el => downloadStatement([el.dataset.k], `Statement - ${nameOf(el.dataset.k)} - ${trip().name}`),
+  stfileall: () => downloadStatement(D().members.map(m => m.id), `Statements - ${trip().name}`),
   close: () => closeSheet(),
   bgclose: (el, ev) => { if (ev.target === el) closeSheet(); },
   confirmno: () => { const p = F; closeSheet(); if (p.__prev) { F = p.__prevF; openSheet(p.__prev); } },
