@@ -94,8 +94,14 @@ const trip = () => Object.assign({ name: 'Family Trip', start: '2026-12-18', end
 const OLD_SW = ['#0f766e', '#0e7490', '#1d4ed8', '#6d28d9', '#be185d', '#b45309', '#15803d', '#334155', '#0f5e6e', '#1b6f8a', '#2e4a8c', '#6b4c9a', '#b4536a', '#b7791f', '#2f7d4f', '#3b4252'];
 const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal'], ['#047857', 'Palm'], ['#4338ca', 'Indigo'], ['#9f1239', 'Burgundy'], ['#a16207', 'Gold'], ['#1e293b', 'Night']];
 const theme = () => { const th = Object.assign({ color: '#0e6ba8', welcome: '', cover: '' }, D()?.settings?.theme); if (!th.color || OLD_SW.includes(th.color.toLowerCase()) || th.color.toLowerCase() === '#0a74da') th.color = '#0e6ba8'; return th; };
-const rates = () => Object.assign({ JOD: 1, EGP: 73, USD: 1.41 }, D()?.settings?.rates);
-const CURS = ['USD', 'JOD', 'EGP'];
+// Official rates per 1 USD (checked 15 Dec 2026): CBJ peg JOD 0.709, CBE mid EGP 54.25 (54.18 buy / 54.32 sell, 13 Dec), SAMA peg SAR 3.75, SNB CHF 0.8646 (14 Dec).
+const OFFICIAL_PER_USD = { JOD: 0.709, EGP: 54.25, SAR: 3.75, CHF: 0.8646 };
+const OFFICIAL_DATE = '2026-12-15';
+const perUsdToJod = p => { const usd = 1 / p.JOD; return { JOD: 1, USD: usd, EGP: p.EGP * usd, SAR: p.SAR * usd, CHF: p.CHF * usd }; };
+const rates = () => Object.assign(perUsdToJod(OFFICIAL_PER_USD), D()?.settings?.rates);
+const CURS = ['USD', 'JOD', 'EGP', 'SAR', 'CHF'];
+const rateNum = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(x);
+const perUsd = c => { const r = rates(); return (r[c] || 1) / (r.USD || 1); };
 const CATS = { food: '🍽️', transport: '🚐', tickets: '🎟️', hotel: '🏨', flights: '✈️', shopping: '🛍️', other: '💸' };
 const METHODS = { cash: ['💵', 'Cash'], card: ['💳', 'Card'], cliq: ['📲', 'CliQ'], transfer: ['🏦', 'Bank transfer'], instapay: ['📱', 'InstaPay'], other: ['🔹', 'Other'] };
 const CAT_NAME = { flights: 'Flights', food: 'Food', transport: 'Transport', tickets: 'Tickets', hotel: 'Hotel', shopping: 'Shopping', other: 'Other' };
@@ -120,7 +126,7 @@ const money = (x, cur = S.cur) => {
 };
 const otherCurs = (base, skip = S.cur) => CURS.filter(c => c !== skip).map(c => money(fromBase(base, c), c)).join(' · ');
 const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))}`;
-const rateLine = () => { const r = rates(); return `1 ${t('JOD')} = ${money(r.USD, 'USD')} = ${money(r.EGP, 'EGP')}`; };
+const rateLine = () => `1 ${t('USD')} = ${CURS.filter(c => c !== 'USD').map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}`;
 const toBase = (a, c) => Number(a) / (rates()[c] || 1);
 const fromBase = (a, c = S.cur) => a * (rates()[c] || 1);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -932,7 +938,7 @@ function memberMoney() {
   const pay = tr.filter(x => x.from === me()), get = tr.filter(x => x.to === me());
   const ex = D().expenses.filter(e => e.shares[me()] != null || e.paid_by === me());
   let lastDay = '';
-  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
+  return `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0;flex-wrap:wrap;justify-content:flex-end;overflow:visible;gap:6px">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
   <div class="card mybal ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : 'ok'}"><div class="muted small">${t('Your balance')}</div>
     <div class="money-big">${mine.net < -0.005 || mine.net > 0.005 ? money(Math.abs(fromBase(mine.net))) : '✅'}</div>
     <b>${mine.net > 0.005 ? t('You will get money back') : mine.net < -0.005 ? t('You need to pay') : t('You are all settled 🎉')}</b>
@@ -949,7 +955,7 @@ function moneyView() {
   if (!isAdmin() && !can('add_expense') && !can('edit_plan')) return memberMoney();
   const all = can('money_all');
   const b = balances(); const mine = b[me()] || { paid: 0, share: 0, net: 0 };
-  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>`;
+  const curChips = `<div class="row between" style="margin-top:12px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0;flex-wrap:wrap;justify-content:flex-end;overflow:visible;gap:6px">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>`;
   const summary = `<div class="card"><div class="row between"><div><div class="muted small">${t('Your balance')}</div>
     <div class="money-big ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</div>
     <div class="small muted">${mine.net > 0.005 ? t('You are owed') : mine.net < -0.005 ? t('You owe') : t('All settled')}</div></div>
@@ -1120,6 +1126,7 @@ function moreView() {
 /* ================= navigation: sections › sub-sections › pages ================= */
 Object.assign(AR, {"Trip": "الرحلة", "News": "الأخبار", "Mine": "لي", "Dashboard": "لوحة التحكم", "Plan builder": "بناء البرنامج", "Messages": "الرسائل", "Ideas inbox": "صندوق الاقتراحات", "People": "الأشخاص", "Settings": "الإعدادات", "Days": "الأيام", "Trip info": "معلومات الرحلة", "My groups": "مجموعاتي", "My to-dos": "مهامي", "My profile": "ملفي", "Announcements": "الإعلانات", "Votes": "التصويتات", "Trip info cards": "بطاقات معلومات الرحلة", "Overview": "نظرة عامة", "All bills": "كل الفواتير", "Balances": "الأرصدة", "Settle up": "التسوية", "Tools": "أدوات", "Back": "رجوع", "Next up": "التالي", "Today": "اليوم", "Family trip": "رحلة العائلة", "From the organizer": "من المنظم", "Groups, to-dos, profile": "المجموعات، المهام، الملف", "Days, places, trip info": "الأيام، الأماكن، معلومات الرحلة", "Suggest and vote": "اقترح وصوّت", "Needs your attention": "يحتاج انتباهك", "Nothing waiting for you right now.": "لا شيء بانتظارك الآن.", "{a} new ideas": "{a} اقتراحات جديدة", "{a} of {b} voted": "صوّت {a} من {b}", "{a} payments to settle": "{a} دفعات للتسوية", "Send reminders from Settle up": "أرسل تذكيرات من التسوية", "{a} days need a brief": "{a} أيام تحتاج ملخصاً", "days left": "يوم متبقٍ", "trip day": "يوم الرحلة", "spent": "مصروف", "Ready": "جاهز", "No brief": "بلا ملخص", "Previous day": "اليوم السابق", "Next day": "اليوم التالي", "Add a card": "أضف بطاقة", "Totals and budget": "المجاميع والميزانية", "Who owes what": "من عليه ماذا", "payments": "دفعات", "new": "جديد", "left": "متبقية", "groups": "مجموعات", "Photo, password, language": "الصورة، كلمة المرور، اللغة", "Days, places, groups, to-dos": "الأيام، الأماكن، المجموعات، المهام", "News, votes, trip info": "الأخبار، التصويت، معلومات الرحلة", "New, planned, declined": "جديد، مخطط، مرفوض", "Bills, balances, settle up": "الفواتير، الأرصدة، التسوية", "Trip, account, preview": "الرحلة، الحساب، المعاينة", "Trip total": "إجمالي الرحلة", "A red tag means the day has no brief yet. Tap a day to edit it.": "العلامة الحمراء تعني أن اليوم بلا ملخص بعد. اضغط على اليوم لتعديله.", "Name, dates, welcome message": "الاسم، التواريخ، رسالة الترحيب", "You can find the steps in Settings": "ستجد الخطوات في الإعدادات", "votes": "تصويتات", "No votes yet.": "لا توجد تصويتات بعد.", "Make a new announcement and add choices to start a vote.": "أنشئ إعلاناً جديداً وأضف خيارات لبدء التصويت.", "The organizer will add travel tips here.": "سيضيف المنظم نصائح السفر هنا.", "The organizer will put you in cars, rooms and activity groups here.": "سيضعك المنظم هنا في السيارات والغرف ومجموعات الأنشطة.", "This page is not available.": "هذه الصفحة غير متاحة.", "Organizer": "المنظم", "Done": "انتهت", "done": "انتهت", "Trip settings": "إعدادات الرحلة", "Final statements": "الكشوفات النهائية", "Exchange rates": "أسعار الصرف", "Export CSV": "تصدير CSV", "activities": "أنشطة", "cards": "بطاقات", "Meet at": "نلتقي في"});
 Object.assign(AR, AR_FIX);
+Object.assign(AR, {'SAR':'ريال','CHF':'فرنك','1 US dollar equals':'1 دولار أمريكي يساوي','Official central bank rates':'أسعار البنوك المركزية الرسمية','Jordan, Egypt, Saudi Arabia and Switzerland central banks':'البنك المركزي الأردني والمصري والسعودي والسويسري','Use these rates':'استخدم هذه الأسعار'});
 Object.assign(AR, {'Making the PDF…':'جارٍ تجهيز ملف PDF…','Could not make the PDF. Try again.':'تعذّر تجهيز ملف PDF. حاول مرة أخرى.','Download PDF':'تنزيل PDF','Download receipt':'تنزيل الإيصال (PDF)'});
 Object.assign(AR, {"Money statement": "كشف حساب", "Family statement": "كشف حساب العائلة", "Trip expense statement": "كشف مصاريف الرحلة", "Payment receipt": "إيصال دفع", "Receipt no.": "رقم الإيصال", "Statement no.": "رقم الكشف", "Dates covered": "الفترة", "Exchange rate": "سعر الصرف", "Shared trip expenses": "المصاريف المشتركة للرحلة", "Amount you owe": "الرصيد المستحق عليك", "Amount owed to you": "الرصيد المستحق لك", "to pay": "مدين", "to receive": "دائن", "all even": "مسدَّد", "Account summary": "ملخص الحساب", "Opening balance": "الرصيد الافتتاحي", "Closing balance": "الرصيد الختامي", "Your share of the bills": "حصتك من الفواتير", "Family share of the bills": "حصة العائلة من الفواتير", "Bills you paid": "فواتير مدفوعة منك", "Bills the family paid": "فواتير مدفوعة من العائلة", "Money you sent": "دفعات مُرسلة", "Money you got": "دفعات مُستلمة", "Amounts to pay": "مبالغ مستحقة الدفع", "Amounts to receive": "مبالغ مستحقة القبض", "Pay to": "المستفيد", "Payer": "الدافع", "Paid by": "الدافع", "Account holder": "صاحب الحساب", "Transaction details": "تفاصيل الحركات", "Your part": "مدين", "Paid or sent": "دائن", "Description": "البيان", "Notes": "ملاحظات", "Made on": "تاريخ الإصدار", "Total amount": "المبلغ الإجمالي", "Paid for": "البيان", "Amount on each person": "توزيع المبلغ على الأشخاص", "Status": "الحالة", "Paid the bill": "دافع الفاتورة", "Owes {a}": "مستحق لـ{a}", "Recorded by": "أدخلها", "Items": "الأصناف", "Shared by": "مشترك بين", "Not split yet": "مبلغ غير موزّع", "For": "إلى", "All trip members": "جميع أفراد الرحلة", "Total trip spending": "إجمالي مصاريف الرحلة", "Spending by type": "المصاريف حسب النوع", "Every bill": "تفاصيل الفواتير", "Totals for each person": "الإجماليات لكل شخص", "No bills yet": "لا توجد فواتير بعد", "Download receipt": "تنزيل الإيصال", "Whole trip": "الرحلة كاملة", "Every bill, with what each person owes": "كل فاتورة مع حصة كل شخص", "All receipts": "جميع الإيصالات", "One receipt for each bill": "إيصال لكل فاتورة", "Paid by {a}": "الدافع: {a}", "Your part of a {a} bill": "حصتك من فاتورة بقيمة {a}", "Bill paid by you": "فاتورة مدفوعة منك", "Bill paid by {a}": "فاتورة مدفوعة من {a}", "Payment to {a}": "دفعة إلى {a}", "Payment from {a}": "دفعة من {a}", "paid by {a}": "الدافع: {a}", "Total": "المجموع", "You are all even. Nobody needs to pay anything.": "لا توجد مبالغ مستحقة على هذا الحساب.", "“Your part” is your share of each bill. “Paid or sent” is bills you paid and money you sent to others.": "المبالغ في عمود «مدين» هي حصتك من كل فاتورة، والمبالغ في عمود «دائن» هي الفواتير التي دفعتها والدفعات التي أرسلتها.", "Other currencies are changed using the rate at the top.": "المبالغ بالعملات الأخرى محوّلة بسعر الصرف المبيّن أعلاه.", "You pay back the exact people who paid for you.": "يُسدَّد كل مبلغ مباشرةً للشخص الذي دفعه عنك.", "If something looks wrong, tell the trip organizer.": "في حال وجود أي ملاحظة على هذا الكشف، يرجى مراجعة منظم الرحلة.", "Print or save as PDF": "طباعة / حفظ PDF"});
 // S.nav is a stack of route ids. The first entry is the tab root.
@@ -1292,7 +1299,7 @@ function peoplePart() {
 function moneyHead() {
   const mine = balances()[me()] || { paid: 0, share: 0, net: 0 };
   const spent = D().expenses.reduce((a, e) => a + toBase(e.amount, e.currency), 0);
-  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
+  return `<div class="row between" style="margin-top:4px"><span class="small muted">${t('Display currency')}</span><div class="chips" style="padding:0;flex-wrap:wrap;justify-content:flex-end;overflow:visible;gap:6px">${CURS.map(c => `<span class="chip ${S.cur === c ? 'on' : ''}" data-a="cur" data-k="${c}">${t(c)}</span>`).join('')}</div></div><div class="small muted" style="margin:2px 0 6px;text-align:end">${rateLine()}</div>
   <div class="card"><div class="eyebrow">${t('Trip total')}</div><div class="money-big">${money(fromBase(spent))}</div><div class="small muted">${t('Your balance')}: <b class="${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${mine.net > 0.005 ? t('You are owed') + ' ' + money(fromBase(mine.net)) : mine.net < -0.005 ? t('You owe') + ' ' + money(Math.abs(fromBase(mine.net))) : t('All settled')}</b></div></div>`;
 }
 
@@ -1880,9 +1887,11 @@ function tripSettingsSheet() {
     <div class="actions"><button class="btn" data-a="savetrip">${t('Save')}</button></div>`);
 }
 function ratesSheet() {
-  const r = rates(); F = { EGP: String(r.EGP), USD: String(r.USD) };
-  openSheet(() => `${sheetHead(t('Exchange rates'))}<p class="muted">${t('1 JOD equals')}:</p>
-    <div class="two">${field('EGP', inp('EGP', F.EGP, 'inputmode="decimal"'))}${field('USD', inp('USD', F.USD, 'inputmode="decimal"'))}</div>
+  F = {}; CURS.filter(c => c !== 'USD').forEach(c => F[c] = String(+perUsd(c).toFixed(4)));
+  openSheet(() => `${sheetHead(t('Exchange rates'))}<p class="muted">${t('1 US dollar equals')}:</p>
+    <div class="two">${CURS.filter(c => c !== 'USD').map(c => field(`${c} · ${t(c)}`, inp(c, F[c], 'inputmode="decimal"'))).join('')}</div>
+    <div class="card small" style="margin-top:8px"><b>${t('Official central bank rates')}</b> · ${fmtDay(OFFICIAL_DATE, { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted" style="margin-top:4px">${Object.entries(OFFICIAL_PER_USD).map(([c, v]) => `${c} ${rateNum(v)}`).join(' · ')}</div><div class="muted">${t('Jordan, Egypt, Saudi Arabia and Switzerland central banks')}</div>
+    <button class="btn sec sm" style="margin-top:6px" data-a="officialrates">${t('Use these rates')}</button></div>
     <div class="actions"><button class="btn" data-a="saverates">${t('Save')}</button></div>`);
 }
 function profileSheet() {
@@ -2035,7 +2044,8 @@ const H = {
     await act('save_setting', { key: 'theme', value: { color: F.color, welcome: F.welcome, cover: F.cover } }, 'Saved'); closeSheet();
   }),
   rates: () => ratesSheet(),
-  saverates: el => busy(el, async () => { await act('save_setting', { key: 'rates', value: { JOD: 1, EGP: num(F.EGP) || 73, USD: num(F.USD) || 1.41 } }, 'Saved'); closeSheet(); }),
+  saverates: el => busy(el, async () => { const p = {}; for (const c of Object.keys(OFFICIAL_PER_USD)) p[c] = num(F[c]) > 0 ? num(F[c]) : OFFICIAL_PER_USD[c]; await act('save_setting', { key: 'rates', value: perUsdToJod(p) }, 'Saved'); closeSheet(); }),
+  officialrates: () => { for (const [c, v] of Object.entries(OFFICIAL_PER_USD)) F[c] = String(v); rerenderSheet(); },
   profile: () => profileSheet(),
   saveprofile: el => busy(el, async () => { await act('update_profile', F, 'Saved'); closeSheet(); }),
   password: () => passwordSheet(),
