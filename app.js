@@ -95,11 +95,21 @@ const OLD_SW = ['#0f766e', '#0e7490', '#1d4ed8', '#6d28d9', '#be185d', '#b45309'
 const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal'], ['#047857', 'Palm'], ['#4338ca', 'Indigo'], ['#9f1239', 'Burgundy'], ['#a16207', 'Gold'], ['#1e293b', 'Night']];
 const theme = () => { const th = Object.assign({ color: '#0e6ba8', welcome: '', cover: '' }, D()?.settings?.theme); if (!th.color || OLD_SW.includes(th.color.toLowerCase()) || th.color.toLowerCase() === '#0a74da') th.color = '#0e6ba8'; return th; };
 // Official rates per 1 USD (checked 15 Dec 2026): CBJ peg JOD 0.709, CBE mid EGP 54.25 (54.18 buy / 54.32 sell, 13 Dec), SAMA peg SAR 3.75, SNB CHF 0.8646 (14 Dec).
-const OFFICIAL_PER_USD = { JOD: 0.709, EGP: 54.25, SAR: 3.75, CHF: 0.8646 };
-const OFFICIAL_DATE = '2026-12-15';
-const perUsdToJod = p => { const usd = 1 / p.JOD; return { JOD: 1, USD: usd, EGP: p.EGP * usd, SAR: p.SAR * usd, CHF: p.CHF * usd }; };
-const rates = () => Object.assign(perUsdToJod(OFFICIAL_PER_USD), D()?.settings?.rates);
-const CURS = ['USD', 'JOD', 'EGP', 'SAR', 'CHF'];
+// Fallback official rates per 1 USD. The live ones come from rates.json, which a GitHub Action refreshes every day
+// from the central banks (CBJ, CBE, SAMA, SNB, Bank of Israel).
+let OFFICIAL = Object.assign({ date: '2026-12-15', perUsd: { JOD: 0.709, EGP: 54.25, SAR: 3.75, CHF: 0.8646, ILS: 3.314 }, sources: {} }, LS.get('offRates', {}));
+async function loadOfficialRates() {
+  for (const u of ['https://raw.githubusercontent.com/moayyadjabari-eng/family-trip/main/rates.json', 'rates.json']) {
+    try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue; const j = await r.json();
+      if (j && j.perUsd && ['JOD', 'EGP', 'SAR', 'CHF'].every(c => +j.perUsd[c] > 0) && (!OFFICIAL.date || j.date >= OFFICIAL.date)) { j.perUsd = Object.assign({}, OFFICIAL.perUsd, j.perUsd); OFFICIAL = j; LS.set('offRates', j); if (S.data) { render(); if (sheetRender) rerenderSheet(); } }
+      return; } catch {}
+  }
+}
+loadOfficialRates(); setInterval(loadOfficialRates, 6 * 3600 * 1000);
+const manualRates = () => { const r = D()?.settings?.rates; return r && r.mode === 'manual' ? r : null; };
+const perUsdToJod = p => { const usd = 1 / p.JOD; const o = { JOD: 1, USD: usd }; for (const c of ['EGP', 'SAR', 'CHF', 'ILS']) if (+p[c] > 0) o[c] = p[c] * usd; return o; };
+const rates = () => { const m = manualRates(); return Object.assign(perUsdToJod(OFFICIAL.perUsd), m ? Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== 'mode' && +v > 0)) : {}); };
+const CURS = ['USD', 'JOD', 'ILS', 'EGP', 'SAR', 'CHF'];
 const rateNum = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(x);
 const perUsd = c => { const r = rates(); return (r[c] || 1) / (r.USD || 1); };
 const CATS = { food: '🍽️', transport: '🚐', tickets: '🎟️', hotel: '🏨', flights: '✈️', shopping: '🛍️', other: '💸' };
@@ -126,7 +136,10 @@ const money = (x, cur = S.cur) => {
 };
 const otherCurs = (base, skip = S.cur) => CURS.filter(c => c !== skip).map(c => money(fromBase(base, c), c)).join(' · ');
 const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))}`;
-const rateLine = () => `1 ${t('USD')} = ${CURS.filter(c => c !== 'USD').map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}`;
+const CUR_NAME = { USD: 'US dollar', JOD: 'Jordanian dinar', EGP: 'Egyptian pound', SAR: 'Saudi riyal', CHF: 'Swiss franc', ILS: 'Israeli shekel' };
+let DOC = null; // { curs, main } while a PDF is being built
+const docCurs = () => DOC?.curs || CURS;
+const rateLine = (list = DOC ? docCurs() : CURS) => { const l = list.filter(c => c !== 'USD'); return l.length ? `1 ${t('USD')} = ${l.map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}` : ''; };
 const toBase = (a, c) => Number(a) / (rates()[c] || 1);
 const fromBase = (a, c = S.cur) => a * (rates()[c] || 1);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -1126,6 +1139,10 @@ function moreView() {
 /* ================= navigation: sections › sub-sections › pages ================= */
 Object.assign(AR, {"Trip": "الرحلة", "News": "الأخبار", "Mine": "لي", "Dashboard": "لوحة التحكم", "Plan builder": "بناء البرنامج", "Messages": "الرسائل", "Ideas inbox": "صندوق الاقتراحات", "People": "الأشخاص", "Settings": "الإعدادات", "Days": "الأيام", "Trip info": "معلومات الرحلة", "My groups": "مجموعاتي", "My to-dos": "مهامي", "My profile": "ملفي", "Announcements": "الإعلانات", "Votes": "التصويتات", "Trip info cards": "بطاقات معلومات الرحلة", "Overview": "نظرة عامة", "All bills": "كل الفواتير", "Balances": "الأرصدة", "Settle up": "التسوية", "Tools": "أدوات", "Back": "رجوع", "Next up": "التالي", "Today": "اليوم", "Family trip": "رحلة العائلة", "From the organizer": "من المنظم", "Groups, to-dos, profile": "المجموعات، المهام، الملف", "Days, places, trip info": "الأيام، الأماكن، معلومات الرحلة", "Suggest and vote": "اقترح وصوّت", "Needs your attention": "يحتاج انتباهك", "Nothing waiting for you right now.": "لا شيء بانتظارك الآن.", "{a} new ideas": "{a} اقتراحات جديدة", "{a} of {b} voted": "صوّت {a} من {b}", "{a} payments to settle": "{a} دفعات للتسوية", "Send reminders from Settle up": "أرسل تذكيرات من التسوية", "{a} days need a brief": "{a} أيام تحتاج ملخصاً", "days left": "يوم متبقٍ", "trip day": "يوم الرحلة", "spent": "مصروف", "Ready": "جاهز", "No brief": "بلا ملخص", "Previous day": "اليوم السابق", "Next day": "اليوم التالي", "Add a card": "أضف بطاقة", "Totals and budget": "المجاميع والميزانية", "Who owes what": "من عليه ماذا", "payments": "دفعات", "new": "جديد", "left": "متبقية", "groups": "مجموعات", "Photo, password, language": "الصورة، كلمة المرور، اللغة", "Days, places, groups, to-dos": "الأيام، الأماكن، المجموعات، المهام", "News, votes, trip info": "الأخبار، التصويت، معلومات الرحلة", "New, planned, declined": "جديد، مخطط، مرفوض", "Bills, balances, settle up": "الفواتير، الأرصدة، التسوية", "Trip, account, preview": "الرحلة، الحساب، المعاينة", "Trip total": "إجمالي الرحلة", "A red tag means the day has no brief yet. Tap a day to edit it.": "العلامة الحمراء تعني أن اليوم بلا ملخص بعد. اضغط على اليوم لتعديله.", "Name, dates, welcome message": "الاسم، التواريخ، رسالة الترحيب", "You can find the steps in Settings": "ستجد الخطوات في الإعدادات", "votes": "تصويتات", "No votes yet.": "لا توجد تصويتات بعد.", "Make a new announcement and add choices to start a vote.": "أنشئ إعلاناً جديداً وأضف خيارات لبدء التصويت.", "The organizer will add travel tips here.": "سيضيف المنظم نصائح السفر هنا.", "The organizer will put you in cars, rooms and activity groups here.": "سيضعك المنظم هنا في السيارات والغرف ومجموعات الأنشطة.", "This page is not available.": "هذه الصفحة غير متاحة.", "Organizer": "المنظم", "Done": "انتهت", "done": "انتهت", "Trip settings": "إعدادات الرحلة", "Final statements": "الكشوفات النهائية", "Exchange rates": "أسعار الصرف", "Export CSV": "تصدير CSV", "activities": "أنشطة", "cards": "بطاقات", "Meet at": "نلتقي في"});
 Object.assign(AR, AR_FIX);
+Object.assign(AR, {'ILS':'شيكل','Israeli shekel':'شيكل إسرائيلي','Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.':'البنوك المركزية في الأردن ومصر والسعودية وسويسرا، وبنك إسرائيل. تُفحص كل يوم.'});
+Object.assign(AR, {'US dollar':'دولار أمريكي','Jordanian dinar':'دينار أردني','Egyptian pound':'جنيه مصري','Saudi riyal':'ريال سعودي','Swiss franc':'فرنك سويسري'});
+Object.assign(AR, {'updated':'آخر تحديث','Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.':'البنك المركزي الأردني والمصري والسعودي والسويسري. تُفحص كل يوم.','The app is using the rates you typed.':'التطبيق يستخدم الأسعار التي أدخلتها أنت.','The app is using these official rates automatically.':'التطبيق يستخدم هذه الأسعار الرسمية تلقائياً.','Use official rates automatically':'استخدم الأسعار الرسمية تلقائياً','Save my own rates':'احفظ أسعاري الخاصة'});
+Object.assign(AR, {'Currencies in the file':'العملات في الملف','Choose one or more. The main currency is used for totals; the others are shown next to it.':'اختر عملة أو أكثر. العملة الرئيسية تُستخدم للمجاميع، والباقي يظهر بجانبها.','Main':'رئيسية','Make main':'اجعلها رئيسية','Bill amounts always also show the currency they were paid in.':'مبالغ الفواتير تظهر دائماً أيضاً بالعملة التي دُفعت بها.','Choose at least one currency':'اختر عملة واحدة على الأقل'});
 Object.assign(AR, {'SAR':'ريال','CHF':'فرنك','1 US dollar equals':'1 دولار أمريكي يساوي','Official central bank rates':'أسعار البنوك المركزية الرسمية','Jordan, Egypt, Saudi Arabia and Switzerland central banks':'البنك المركزي الأردني والمصري والسعودي والسويسري','Use these rates':'استخدم هذه الأسعار'});
 Object.assign(AR, {'Making the PDF…':'جارٍ تجهيز ملف PDF…','Could not make the PDF. Try again.':'تعذّر تجهيز ملف PDF. حاول مرة أخرى.','Download PDF':'تنزيل PDF','Download receipt':'تنزيل الإيصال (PDF)'});
 Object.assign(AR, {"Money statement": "كشف حساب", "Family statement": "كشف حساب العائلة", "Trip expense statement": "كشف مصاريف الرحلة", "Payment receipt": "إيصال دفع", "Receipt no.": "رقم الإيصال", "Statement no.": "رقم الكشف", "Dates covered": "الفترة", "Exchange rate": "سعر الصرف", "Shared trip expenses": "المصاريف المشتركة للرحلة", "Amount you owe": "الرصيد المستحق عليك", "Amount owed to you": "الرصيد المستحق لك", "to pay": "مدين", "to receive": "دائن", "all even": "مسدَّد", "Account summary": "ملخص الحساب", "Opening balance": "الرصيد الافتتاحي", "Closing balance": "الرصيد الختامي", "Your share of the bills": "حصتك من الفواتير", "Family share of the bills": "حصة العائلة من الفواتير", "Bills you paid": "فواتير مدفوعة منك", "Bills the family paid": "فواتير مدفوعة من العائلة", "Money you sent": "دفعات مُرسلة", "Money you got": "دفعات مُستلمة", "Amounts to pay": "مبالغ مستحقة الدفع", "Amounts to receive": "مبالغ مستحقة القبض", "Pay to": "المستفيد", "Payer": "الدافع", "Paid by": "الدافع", "Account holder": "صاحب الحساب", "Transaction details": "تفاصيل الحركات", "Your part": "مدين", "Paid or sent": "دائن", "Description": "البيان", "Notes": "ملاحظات", "Made on": "تاريخ الإصدار", "Total amount": "المبلغ الإجمالي", "Paid for": "البيان", "Amount on each person": "توزيع المبلغ على الأشخاص", "Status": "الحالة", "Paid the bill": "دافع الفاتورة", "Owes {a}": "مستحق لـ{a}", "Recorded by": "أدخلها", "Items": "الأصناف", "Shared by": "مشترك بين", "Not split yet": "مبلغ غير موزّع", "For": "إلى", "All trip members": "جميع أفراد الرحلة", "Total trip spending": "إجمالي مصاريف الرحلة", "Spending by type": "المصاريف حسب النوع", "Every bill": "تفاصيل الفواتير", "Totals for each person": "الإجماليات لكل شخص", "No bills yet": "لا توجد فواتير بعد", "Download receipt": "تنزيل الإيصال", "Whole trip": "الرحلة كاملة", "Every bill, with what each person owes": "كل فاتورة مع حصة كل شخص", "All receipts": "جميع الإيصالات", "One receipt for each bill": "إيصال لكل فاتورة", "Paid by {a}": "الدافع: {a}", "Your part of a {a} bill": "حصتك من فاتورة بقيمة {a}", "Bill paid by you": "فاتورة مدفوعة منك", "Bill paid by {a}": "فاتورة مدفوعة من {a}", "Payment to {a}": "دفعة إلى {a}", "Payment from {a}": "دفعة من {a}", "paid by {a}": "الدافع: {a}", "Total": "المجموع", "You are all even. Nobody needs to pay anything.": "لا توجد مبالغ مستحقة على هذا الحساب.", "“Your part” is your share of each bill. “Paid or sent” is bills you paid and money you sent to others.": "المبالغ في عمود «مدين» هي حصتك من كل فاتورة، والمبالغ في عمود «دائن» هي الفواتير التي دفعتها والدفعات التي أرسلتها.", "Other currencies are changed using the rate at the top.": "المبالغ بالعملات الأخرى محوّلة بسعر الصرف المبيّن أعلاه.", "You pay back the exact people who paid for you.": "يُسدَّد كل مبلغ مباشرةً للشخص الذي دفعه عنك.", "If something looks wrong, tell the trip organizer.": "في حال وجود أي ملاحظة على هذا الكشف، يرجى مراجعة منظم الرحلة.", "Print or save as PDF": "طباعة / حفظ PDF"});
@@ -1652,9 +1669,9 @@ function statementBody(pid) {
   const no = (fam ? 'F' + String(hashS(pid)).replace(/\W/g, '').slice(1, 7).toUpperCase() : 'P' + String(pid).replace(/-/g, '').slice(0, 6).toUpperCase()) + '-' + today().replace(/-/g, '');
   const D2 = d => fmtDay(d, { day: 'numeric', month: 'long', year: 'numeric' });
   const owe = net < -0.005, due = owe ? t('Amount you owe') : net > 0.005 ? t('Amount owed to you') : t('Balance');
-  const ptab = (list, head, nameKey) => `<table class="grid"><thead><tr><th>${head}</th><th class="n">${t('Amount')} (${C})</th>${CURS.filter(c => c !== C).map(c => `<th class="n">${t(c)}</th>`).join('')}</tr></thead><tbody>
-    ${list.map(x => `<tr><td>${E(lab(x[nameKey]))}</td><td class="n b">${N(x.amount)}</td>${CURS.filter(c => c !== C).map(c => `<td class="n">${NC(x.amount, c)}</td>`).join('')}</tr>`).join('')}</tbody>
-    ${list.length > 1 ? `<tfoot><tr><td>${t('Total')}</td><td class="n b">${N(list.reduce((a, x) => a + x.amount, 0))}</td>${CURS.filter(c => c !== C).map(c => `<td class="n">${NC(list.reduce((a, x) => a + x.amount, 0), c)}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
+  const ptab = (list, head, nameKey) => `<table class="grid"><thead><tr><th>${head}</th><th class="n">${t('Amount')} (${C})</th>${docCurs().filter(c => c !== C).map(c => `<th class="n">${t(c)}</th>`).join('')}</tr></thead><tbody>
+    ${list.map(x => `<tr><td>${E(lab(x[nameKey]))}</td><td class="n b">${N(x.amount)}</td>${docCurs().filter(c => c !== C).map(c => `<td class="n">${NC(x.amount, c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    ${list.length > 1 ? `<tfoot><tr><td>${t('Total')}</td><td class="n b">${N(list.reduce((a, x) => a + x.amount, 0))}</td>${docCurs().filter(c => c !== C).map(c => `<td class="n">${NC(list.reduce((a, x) => a + x.amount, 0), c)}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
   return `<section class="page">
   <div class="lh"><div><div class="org">${E(trT(trip().name))}</div><div class="orgsub">${t('Shared trip expenses')} · ${fmtDay(trip().start, { day: 'numeric', month: 'short' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
     <div class="title">${fam ? t('Family statement') : t('Money statement')}</div></div>
@@ -1663,7 +1680,7 @@ function statementBody(pid) {
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${D2(today())}</td></tr>
       <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${D2(last)}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr>
       <tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
-  <table class="due"><tr><td>${due}</td><td class="n">${N(net)} ${C}</td></tr></table>
+  <table class="due"><tr><td>${due}</td><td class="n">${N(net)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${NC(net, c)} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   <h3>${t('Account summary')}</h3>
   <table class="sum"><tr><td>${t('Opening balance')}</td><td class="n">${N(0)}</td></tr>
     <tr><td>${fam ? t('Family share of the bills') : t('Your share of the bills')}</td><td class="n">− ${N(b.share)}</td></tr>
@@ -1731,18 +1748,18 @@ function receiptBody(id) {
   const C = S.cur, c = e.currency, no = billRef(e); const sp = e.split || {};
   const rows = Object.entries(e.shares).filter(([, v]) => +v).sort((a, b) => b[1] - a[1]);
   const tot = rows.reduce((a, [, v]) => a + +v, 0);
-  const conv = c !== C;
+  const oth = docCurs().filter(x => x !== c); const conv = oth.length > 0; const cv = (v, x) => docNum(fromBase(toBase(v, c), x));
   return `<section class="page">${docHead(t('Payment receipt'), no)}
   <div class="hdr"><div class="to"><div class="lbl">${t('Paid for')}</div><div class="nm">${docTitle(e.title)}</div><div class="sub">${esc(billNotes(e))}</div>${e.note ? `<div class="memo">${esc(e.note)}</div>` : ''}</div>
     <table class="info"><tr><td>${t('Receipt no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(e.spent_on, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
       <tr><td>${t('Paid by')}</td><td>${esc(nameOf(e.paid_by))}</td></tr>${e.method && METHODS[e.method] ? `<tr><td>${t('Payment method')}</td><td>${t(METHODS[e.method][1])}</td></tr>` : ''}
       <tr><td>${t('Currency')}</td><td>${c}</td></tr>${conv ? `<tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr>` : ''}</table></div>
-  <table class="due"><tr><td>${t('Total amount')}</td><td class="n">${docNum(+e.amount)} ${c}${conv ? `<div class="sub">${money(fromBase(toBase(e.amount, c), C), C)}</div>` : ''}</td></tr></table>
+  <table class="due"><tr><td>${t('Total amount')}</td><td class="n">${docNum(+e.amount)} ${c}${conv ? `<div class="sub">${oth.map(x => `<bdi>${cv(e.amount, x)} ${t(x)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   ${sp.mode === 'items' && sp.items && sp.items.some(i => num(i.price)) ? `<h3>${t('Items')}</h3><table class="grid"><thead><tr><th>${t('Item')}</th><th>${t('Shared by')}</th><th class="n">${t('Amount')} (${c})</th></tr></thead><tbody>${sp.items.filter(i => num(i.price)).map(i => `<tr><td>${i.name ? docTitle(i.name) : t('Item')}</td><td>${i.people.map(p => esc(nameOf(p))).join(', ')}</td><td class="n">${docNum(num(i.price))}</td></tr>`).join('')}</tbody></table>` : ''}
   <h3>${t('Amount on each person')}</h3>
-  <table class="grid"><thead><tr><th>#</th><th>${t('Name')}</th><th class="n">${t('Amount')} (${c})</th>${conv ? `<th class="n">${t('Amount')} (${C})</th>` : ''}<th>${t('Status')}</th></tr></thead><tbody>
-  ${rows.map(([pid, v], i) => `<tr><td>${i + 1}</td><td>${esc(nameOf(pid))}</td><td class="n b">${docNum(+v)}</td>${conv ? `<td class="n">${docNum(fromBase(toBase(+v, c), C))}</td>` : ''}<td class="st">${pid === e.paid_by ? t('Paid the bill') : t('Owes {a}', { a: nameOf(e.paid_by) })}</td></tr>`).join('')}</tbody>
-  <tfoot><tr><td></td><td>${t('Total')}</td><td class="n">${docNum(tot)}</td>${conv ? `<td class="n">${docNum(fromBase(toBase(tot, c), C))}</td>` : ''}<td></td></tr></tfoot></table>
+  <table class="grid"><thead><tr><th>#</th><th>${t('Name')}</th><th class="n">${t('Amount')} (${c})</th>${oth.map(x => `<th class="n">${x}</th>`).join('')}<th>${t('Status')}</th></tr></thead><tbody>
+  ${rows.map(([pid, v], i) => `<tr><td>${i + 1}</td><td>${esc(nameOf(pid))}</td><td class="n b">${docNum(+v)}</td>${oth.map(x => `<td class="n">${cv(+v, x)}</td>`).join('')}<td class="st">${pid === e.paid_by ? t('Paid the bill') : t('Owes {a}', { a: nameOf(e.paid_by) })}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td></td><td>${t('Total')}</td><td class="n">${docNum(tot)}</td>${oth.map(x => `<td class="n">${cv(tot, x)}</td>`).join('')}<td></td></tr></tfoot></table>
   ${Math.abs(tot - e.amount) > 0.01 ? `<p class="note">${t('Not split yet')}: ${docNum(e.amount - tot)} ${c}</p>` : ''}
   <div class="sign"><div>${t('Paid by')}<span>${esc(nameOf(e.paid_by))}</span></div><div>${t('Recorded by')}<span>${esc(nameOf(e.created_by || e.paid_by))}</span></div></div>
   ${docFoot(no)}</section>`;
@@ -1754,15 +1771,15 @@ function tripReportBody() {
   const byCat = {}; ex.forEach(e => byCat[e.category || 'other'] = (byCat[e.category || 'other'] || 0) + toBase(e.amount, e.currency));
   const first = ex[0]?.spent_on || trip().start, last = ex.at(-1)?.spent_on || trip().end;
   const N = x => docNum(fromBase(x, C));
-  const bills = ex.map((e, k) => { const c = e.currency, conv = c !== C; const rows = Object.entries(e.shares).filter(([, v]) => +v).sort((a, b) => b[1] - a[1]);
+  const bills = ex.map((e, k) => { const c = e.currency, oth = docCurs().filter(x => x !== c); const rows = Object.entries(e.shares).filter(([, v]) => +v).sort((a, b) => b[1] - a[1]);
     return `<div class="bill"><div class="bh"><div><span class="bn">${k + 1}.</span> <b>${docTitle(e.title)}</b></div><div class="n b">${docNum(+e.amount)} ${c}</div></div>
     <div class="sub">${esc(billNotes(e))} · ${t('Receipt no.')} ${billRef(e)}</div>${e.note ? `<div class="memo">${esc(e.note)}</div>` : ''}
-    <table class="grid sm"><tbody>${rows.map(([pid, v]) => `<tr><td>${esc(nameOf(pid))}${pid === e.paid_by ? ` <span class="st">(${t('Paid the bill')})</span>` : ''}</td><td class="n">${docNum(+v)} ${c}</td>${conv ? `<td class="n muted">${docNum(fromBase(toBase(+v, c), C))} ${C}</td>` : ''}</tr>`).join('')}</tbody></table></div>`; }).join('');
+    <table class="grid sm"><tbody>${rows.map(([pid, v]) => `<tr><td>${esc(nameOf(pid))}${pid === e.paid_by ? ` <span class="st">(${t('Paid the bill')})</span>` : ''}</td><td class="n">${docNum(+v)} ${c}</td>${oth.map(x => `<td class="n muted">${docNum(fromBase(toBase(+v, c), x))} ${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('');
   return `<section class="page">${docHead(t('Trip expense statement'), no)}
   <div class="hdr"><div class="to"><div class="lbl">${t('For')}</div><div class="nm">${t('All trip members')}</div><div>${D().members.length} ${t('people')} · ${ex.length} ${t('bills')}</div></div>
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(today(), { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
       <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${fmtDay(last, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr><tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
-  <table class="due"><tr><td>${t('Total trip spending')}</td><td class="n">${N(total)} ${C}</td></tr></table>
+  <table class="due"><tr><td>${t('Total trip spending')}</td><td class="n">${N(total)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${docNum(fromBase(total, c))} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   <h3>${t('Spending by type')}</h3><table class="sum">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${t(CAT_NAME[k] || 'Other')}</td><td class="n">${N(v)}</td></tr>`).join('')}<tr class="tot"><td>${t('Total')}</td><td class="n">${N(total)}</td></tr></table>
   <h3>${t('Every bill')}</h3>${bills || `<p class="note">${t('No bills yet')}</p>`}
   <h3>${t('Totals for each person')}</h3>
@@ -1794,8 +1811,19 @@ function makePdf(html, name) {
   window.addEventListener('message', onMsg);
   fr.srcdoc = html.replace('@media (max-width:640px)', '@media (max-width:1px)').replace(/class="memo"/g, 'class="memo" dir="auto"').replace('</body>', run + '</body>'); document.body.appendChild(fr);
 }
-function downloadDoc(bodies, name, title) { makePdf(statementDoc([], bodies, title), name); }
-function downloadStatement(pids, name) { makePdf(statementDoc(pids), name); }
+function withDoc(fn) { const old = S.cur; S.cur = DOC.main; try { return fn(); } finally { S.cur = old; DOC = null; } }
+function pickCurs(build) {
+  const saved = LS.get('docCurs', null); F = { curs: Array.isArray(saved) && saved.length ? saved.filter(c => CURS.includes(c)) : [S.cur], main: LS.get('docMain', S.cur) };
+  if (!F.curs.length) F.curs = [S.cur]; if (!F.curs.includes(F.main)) F.main = F.curs[0];
+  PICK = build; sheetRender = null;
+  openSheet(() => `${sheetHead(t('Currencies in the file'))}<p class="muted small">${t('Choose one or more. The main currency is used for totals; the others are shown next to it.')}</p>
+    <div class="card list">${CURS.map(c => `<label class="li" style="cursor:pointer"><input type="checkbox" data-a="pickcur" data-k="${c}" ${F.curs.includes(c) ? 'checked' : ''}><span class="grow"><b>${c}</b> · ${t(CUR_NAME[c])}<div class="small muted">1 ${t('USD')} = ${rateNum(perUsd(c))} ${t(c)}</div></span>${F.curs.includes(c) ? `<button class="btn ${F.main === c ? '' : 'ghost'} sm" data-a="pickmain" data-k="${c}">${F.main === c ? t('Main') : t('Make main')}</button>` : ''}</label>`).join('')}</div>
+    <p class="small muted">${t('Bill amounts always also show the currency they were paid in.')}</p>
+    <div class="actions"><button class="btn" data-a="pickgo">📥 ${t('Download PDF')}</button></div>`);
+}
+let PICK = null;
+function downloadDoc(bodies, name, title) { pickCurs(() => makePdf(withDoc(() => statementDoc([], typeof bodies === 'function' ? bodies() : bodies, title)), name)); }
+function downloadStatement(pids, name) { pickCurs(() => makePdf(withDoc(() => statementDoc(pids)), name)); }
 function finalBillsSheet() {
   sheetRender = null; F = null;
   openSheet(() => {
@@ -1889,10 +1917,11 @@ function tripSettingsSheet() {
 function ratesSheet() {
   F = {}; CURS.filter(c => c !== 'USD').forEach(c => F[c] = String(+perUsd(c).toFixed(4)));
   openSheet(() => `${sheetHead(t('Exchange rates'))}<p class="muted">${t('1 US dollar equals')}:</p>
-    <div class="two">${CURS.filter(c => c !== 'USD').map(c => field(`${c} · ${t(c)}`, inp(c, F[c], 'inputmode="decimal"'))).join('')}</div>
-    <div class="card small" style="margin-top:8px"><b>${t('Official central bank rates')}</b> · ${fmtDay(OFFICIAL_DATE, { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted" style="margin-top:4px">${Object.entries(OFFICIAL_PER_USD).map(([c, v]) => `${c} ${rateNum(v)}`).join(' · ')}</div><div class="muted">${t('Jordan, Egypt, Saudi Arabia and Switzerland central banks')}</div>
-    <button class="btn sec sm" style="margin-top:6px" data-a="officialrates">${t('Use these rates')}</button></div>
-    <div class="actions"><button class="btn" data-a="saverates">${t('Save')}</button></div>`);
+    <div class="two">${CURS.filter(c => c !== 'USD').map(c => field(`${c} · ${t(CUR_NAME[c])}`, inp(c, F[c], 'inputmode="decimal"'))).join('')}</div>
+    <div class="card small" style="margin-top:8px"><b>${t('Official central bank rates')}</b> · ${t('updated')} ${fmtDay(OFFICIAL.date, { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted" style="margin-top:4px">${Object.entries(OFFICIAL.perUsd).map(([c, v]) => `${c} ${rateNum(v)}`).join(' · ')}</div><div class="muted">${t('Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.')}</div>
+    <div class="muted" style="margin-top:4px">${manualRates() ? '⚠️ ' + t('The app is using the rates you typed.') : '✓ ' + t('The app is using these official rates automatically.')}</div>
+    ${manualRates() ? `<button class="btn sm" style="margin-top:6px" data-a="autorates">${t('Use official rates automatically')}</button>` : ''}</div>
+    <div class="actions"><button class="btn sec" data-a="saverates">${t('Save my own rates')}</button></div>`);
 }
 function profileSheet() {
   F = { email: D().me.email || '' };
@@ -2044,8 +2073,9 @@ const H = {
     await act('save_setting', { key: 'theme', value: { color: F.color, welcome: F.welcome, cover: F.cover } }, 'Saved'); closeSheet();
   }),
   rates: () => ratesSheet(),
-  saverates: el => busy(el, async () => { const p = {}; for (const c of Object.keys(OFFICIAL_PER_USD)) p[c] = num(F[c]) > 0 ? num(F[c]) : OFFICIAL_PER_USD[c]; await act('save_setting', { key: 'rates', value: perUsdToJod(p) }, 'Saved'); closeSheet(); }),
-  officialrates: () => { for (const [c, v] of Object.entries(OFFICIAL_PER_USD)) F[c] = String(v); rerenderSheet(); },
+  saverates: el => busy(el, async () => { const p = {}; for (const c of Object.keys(OFFICIAL.perUsd)) p[c] = num(F[c]) > 0 ? num(F[c]) : OFFICIAL.perUsd[c]; await act('save_setting', { key: 'rates', value: Object.assign(perUsdToJod(p), { mode: 'manual' }) }, 'Saved'); closeSheet(); }),
+  autorates: el => busy(el, async () => { await act('save_setting', { key: 'rates', value: { mode: 'auto' } }, 'Saved'); closeSheet(); }),
+  officialrates: () => { for (const [c, v] of Object.entries(OFFICIAL.perUsd)) F[c] = String(v); rerenderSheet(); },
   profile: () => profileSheet(),
   saveprofile: el => busy(el, async () => { await act('update_profile', F, 'Saved'); closeSheet(); }),
   password: () => passwordSheet(),
@@ -2091,9 +2121,12 @@ const H = {
   print: () => window.print(),
   stfile: el => { const k = el.dataset.k; downloadStatement([k], k.startsWith('h:') ? `Family statement - ${k.slice(2)} - ${trip().name}` : `Statement - ${member(k)?.name || ''} - ${trip().name}`); },
   stfileallfam: () => downloadStatement([...new Set(D().members.map(m => m.household).filter(Boolean))].map(h => 'h:' + h), `Family statements - ${trip().name}`),
-  rcptfile: el => { const e = D().expenses.find(x => x.id === el.dataset.k); if (e) downloadDoc(receiptBody(e.id), `Receipt - ${e.title} - ${trip().name}`.replace(/[^\x20-\x7E]/g, '').trim() || 'Receipt', t('Payment receipt')); },
-  rcptall: () => downloadDoc(D().expenses.slice().sort((a, c) => a.spent_on < c.spent_on ? -1 : 1).map(e => receiptBody(e.id)).join(''), `Receipts - ${trip().name}`, t('Payment receipt')),
-  tripfile: () => downloadDoc(tripReportBody(), `Trip expense statement - ${trip().name}`, t('Trip expense statement')),
+  rcptfile: el => { const e = D().expenses.find(x => x.id === el.dataset.k); if (e) downloadDoc(() => receiptBody(e.id), `Receipt - ${e.title} - ${trip().name}`.replace(/[^\x20-\x7E]/g, '').trim() || 'Receipt', t('Payment receipt')); },
+  rcptall: () => downloadDoc(() => D().expenses.slice().sort((a, c) => a.spent_on < c.spent_on ? -1 : 1).map(e => receiptBody(e.id)).join(''), `Receipts - ${trip().name}`, t('Payment receipt')),
+  tripfile: () => downloadDoc(() => tripReportBody(), `Trip expense statement - ${trip().name}`, t('Trip expense statement')),
+  pickcur: el => { const c = el.dataset.k; F.curs = F.curs.includes(c) ? F.curs.filter(x => x !== c) : CURS.filter(x => F.curs.includes(x) || x === c); if (!F.curs.includes(F.main)) F.main = F.curs[0] || ''; rerenderSheet(); },
+  pickmain: (el, ev) => { ev?.preventDefault?.(); F.main = el.dataset.k; rerenderSheet(); },
+  pickgo: () => { if (!F.curs.length) return toast(t('Choose at least one currency')); LS.set('docCurs', F.curs); LS.set('docMain', F.main); const curs = [F.main, ...F.curs.filter(c => c !== F.main)]; DOC = { curs, main: F.main }; const go = PICK; closeSheet(); go(); },
   stfileall: () => downloadStatement(D().members.map(m => m.id), `Statements - ${trip().name}`),
   close: () => closeSheet(),
   bgclose: (el, ev) => { if (ev.target === el) closeSheet(); },

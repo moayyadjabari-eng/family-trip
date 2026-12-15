@@ -1,0 +1,26 @@
+# Refreshes rates.json every morning with the official exchange rates.
+name: Update exchange rates
+on:
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch official rates
+        run: node scripts/update-rates.mjs
+      - name: Save if changed
+        run: |
+          if git diff --quiet rates.json; then echo "No change"; exit 0; fi
+          git config user.name "rates-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add rates.json
+          git commit -m "Update exchange rates"
+          git push
