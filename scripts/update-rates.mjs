@@ -13,8 +13,9 @@ const inRange = (v, lo, hi) => Number.isFinite(v) && v > lo && v < hi;
 
 async function chf() {
   // SNB daily rates cube: rows like "2026-12-14";"USD1";"0.8646"
-  const csv = await get('https://data.snb.ch/api/cube/devkum/data/csv/en');
-  const rows = csv.split(/\r?\n/).map(l => l.replace(/"/g, '').split(';')).filter(r => r.length >= 3 && /USD1/.test(r.join(';')));
+  // devkua = daily rates (devkum is the monthly average, which we don't want).
+  const csv = await get('https://data.snb.ch/api/cube/devkua/data/csv/en');
+  const rows = csv.split(/\r?\n/).map(l => l.replace(/"/g, '').split(';')).filter(r => r.length >= 3 && /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && /USD1/.test(r.join(';')));
   rows.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   const last = rows.reverse().find(r => inRange(parseFloat(r.at(-1)), 0.5, 1.5));
   if (!last) throw new Error('SNB: no USD row');
