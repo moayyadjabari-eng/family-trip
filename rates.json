@@ -3,14 +3,14 @@
   "perUsd": {
     "JOD": 0.709,
     "SAR": 3.75,
-    "CHF": 0.8397,
+    "CHF": 0.866,
     "EGP": 54.2577,
     "ILS": 3.356
   },
   "sources": {
     "JOD": "Central Bank of Jordan (fixed rate)",
     "SAR": "Saudi Central Bank (fixed rate)",
-    "CHF": "Swiss National Bank, 2026-11",
+    "CHF": "market rate (official source unavailable today)",
     "EGP": "market rate (official source unavailable today)",
     "ILS": "Bank of Israel, 2026-12-15"
   }
