@@ -1,6 +1,6 @@
 // Fetches official exchange rates (per 1 US dollar) and writes rates.json.
 // JOD and SAR are fixed by their central banks (CBJ 0.709, SAMA 3.75).
-// EGP comes from the Central Bank of Egypt, CHF from the Swiss National Bank.
+// EGP comes from the Central Bank of Egypt, CHF from the Swiss National Bank, ILS from the Bank of Israel.
 // If a source can't be read, the last good value is kept so the app never gets a wrong number.
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -28,12 +28,17 @@ async function egp() {
   const [buy, sell] = nums;
   return { v: +((buy + sell) / 2).toFixed(4), src: `Central Bank of Egypt (buy ${buy}, sell ${sell})` };
 }
+async function ils() {
+  const j = JSON.parse(await get('https://boi.org.il/PublicApi/GetExchangeRate?key=USD'));
+  const v = +(j.currentExchangeRate ?? j.CurrentExchangeRate); if (!inRange(v, 2, 6)) throw new Error('BOI: bad value');
+  return { v, src: `Bank of Israel, ${String(j.lastUpdate || j.LastUpdate || '').slice(0, 10)}` };
+}
 async function market(c) {
   const j = JSON.parse(await get('https://open.er-api.com/v6/latest/USD'));
   const v = j?.rates?.[c]; if (!inRange(v, 0, 1000)) throw new Error('er-api: no ' + c);
   return { v: +v.toFixed(4), src: 'market rate (official source unavailable today)' };
 }
-for (const [c, fn, lo, hi] of [['CHF', chf, 0.5, 1.5], ['EGP', egp, 20, 200]]) {
+for (const [c, fn, lo, hi] of [['CHF', chf, 0.5, 1.5], ['EGP', egp, 20, 200], ['ILS', ils, 2, 6]]) {
   let r = null;
   try { r = await fn(); } catch (e) { console.log('official', c, 'failed:', e.message); }
   if (!r) try { r = await market(c); } catch (e) { console.log('market', c, 'failed:', e.message); }

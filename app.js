@@ -96,20 +96,20 @@ const SWATCHES = [['#1d4ed8', 'Royal'], ['#0e6ba8', 'Nile'], ['#0f766e', 'Teal']
 const theme = () => { const th = Object.assign({ color: '#0e6ba8', welcome: '', cover: '' }, D()?.settings?.theme); if (!th.color || OLD_SW.includes(th.color.toLowerCase()) || th.color.toLowerCase() === '#0a74da') th.color = '#0e6ba8'; return th; };
 // Official rates per 1 USD (checked 15 Dec 2026): CBJ peg JOD 0.709, CBE mid EGP 54.25 (54.18 buy / 54.32 sell, 13 Dec), SAMA peg SAR 3.75, SNB CHF 0.8646 (14 Dec).
 // Fallback official rates per 1 USD. The live ones come from rates.json, which a GitHub Action refreshes every day
-// from the central banks (CBJ, CBE, SAMA, SNB).
-let OFFICIAL = Object.assign({ date: '2026-12-15', perUsd: { JOD: 0.709, EGP: 54.25, SAR: 3.75, CHF: 0.8646 }, sources: {} }, LS.get('offRates', {}));
+// from the central banks (CBJ, CBE, SAMA, SNB, Bank of Israel).
+let OFFICIAL = Object.assign({ date: '2026-12-15', perUsd: { JOD: 0.709, EGP: 54.25, SAR: 3.75, CHF: 0.8646, ILS: 3.314 }, sources: {} }, LS.get('offRates', {}));
 async function loadOfficialRates() {
   for (const u of ['https://raw.githubusercontent.com/moayyadjabari-eng/family-trip/main/rates.json', 'rates.json']) {
     try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) continue; const j = await r.json();
-      if (j && j.perUsd && ['JOD', 'EGP', 'SAR', 'CHF'].every(c => +j.perUsd[c] > 0) && (!OFFICIAL.date || j.date >= OFFICIAL.date)) { OFFICIAL = j; LS.set('offRates', j); if (S.data) { render(); if (sheetRender) rerenderSheet(); } }
+      if (j && j.perUsd && ['JOD', 'EGP', 'SAR', 'CHF'].every(c => +j.perUsd[c] > 0) && (!OFFICIAL.date || j.date >= OFFICIAL.date)) { j.perUsd = Object.assign({}, OFFICIAL.perUsd, j.perUsd); OFFICIAL = j; LS.set('offRates', j); if (S.data) { render(); if (sheetRender) rerenderSheet(); } }
       return; } catch {}
   }
 }
 loadOfficialRates(); setInterval(loadOfficialRates, 6 * 3600 * 1000);
 const manualRates = () => { const r = D()?.settings?.rates; return r && r.mode === 'manual' ? r : null; };
-const perUsdToJod = p => { const usd = 1 / p.JOD; return { JOD: 1, USD: usd, EGP: p.EGP * usd, SAR: p.SAR * usd, CHF: p.CHF * usd }; };
+const perUsdToJod = p => { const usd = 1 / p.JOD; const o = { JOD: 1, USD: usd }; for (const c of ['EGP', 'SAR', 'CHF', 'ILS']) if (+p[c] > 0) o[c] = p[c] * usd; return o; };
 const rates = () => { const m = manualRates(); return Object.assign(perUsdToJod(OFFICIAL.perUsd), m ? Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== 'mode' && +v > 0)) : {}); };
-const CURS = ['USD', 'JOD', 'EGP', 'SAR', 'CHF'];
+const CURS = ['USD', 'JOD', 'ILS', 'EGP', 'SAR', 'CHF'];
 const rateNum = x => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(x);
 const perUsd = c => { const r = rates(); return (r[c] || 1) / (r.USD || 1); };
 const CATS = { food: '🍽️', transport: '🚐', tickets: '🎟️', hotel: '🏨', flights: '✈️', shopping: '🛍️', other: '💸' };
@@ -136,7 +136,7 @@ const money = (x, cur = S.cur) => {
 };
 const otherCurs = (base, skip = S.cur) => CURS.filter(c => c !== skip).map(c => money(fromBase(base, c), c)).join(' · ');
 const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))}`;
-const CUR_NAME = { USD: 'US dollar', JOD: 'Jordanian dinar', EGP: 'Egyptian pound', SAR: 'Saudi riyal', CHF: 'Swiss franc' };
+const CUR_NAME = { USD: 'US dollar', JOD: 'Jordanian dinar', EGP: 'Egyptian pound', SAR: 'Saudi riyal', CHF: 'Swiss franc', ILS: 'Israeli shekel' };
 let DOC = null; // { curs, main } while a PDF is being built
 const docCurs = () => DOC?.curs || CURS;
 const rateLine = (list = DOC ? docCurs() : CURS) => { const l = list.filter(c => c !== 'USD'); return l.length ? `1 ${t('USD')} = ${l.map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}` : ''; };
@@ -1139,8 +1139,9 @@ function moreView() {
 /* ================= navigation: sections › sub-sections › pages ================= */
 Object.assign(AR, {"Trip": "الرحلة", "News": "الأخبار", "Mine": "لي", "Dashboard": "لوحة التحكم", "Plan builder": "بناء البرنامج", "Messages": "الرسائل", "Ideas inbox": "صندوق الاقتراحات", "People": "الأشخاص", "Settings": "الإعدادات", "Days": "الأيام", "Trip info": "معلومات الرحلة", "My groups": "مجموعاتي", "My to-dos": "مهامي", "My profile": "ملفي", "Announcements": "الإعلانات", "Votes": "التصويتات", "Trip info cards": "بطاقات معلومات الرحلة", "Overview": "نظرة عامة", "All bills": "كل الفواتير", "Balances": "الأرصدة", "Settle up": "التسوية", "Tools": "أدوات", "Back": "رجوع", "Next up": "التالي", "Today": "اليوم", "Family trip": "رحلة العائلة", "From the organizer": "من المنظم", "Groups, to-dos, profile": "المجموعات، المهام، الملف", "Days, places, trip info": "الأيام، الأماكن، معلومات الرحلة", "Suggest and vote": "اقترح وصوّت", "Needs your attention": "يحتاج انتباهك", "Nothing waiting for you right now.": "لا شيء بانتظارك الآن.", "{a} new ideas": "{a} اقتراحات جديدة", "{a} of {b} voted": "صوّت {a} من {b}", "{a} payments to settle": "{a} دفعات للتسوية", "Send reminders from Settle up": "أرسل تذكيرات من التسوية", "{a} days need a brief": "{a} أيام تحتاج ملخصاً", "days left": "يوم متبقٍ", "trip day": "يوم الرحلة", "spent": "مصروف", "Ready": "جاهز", "No brief": "بلا ملخص", "Previous day": "اليوم السابق", "Next day": "اليوم التالي", "Add a card": "أضف بطاقة", "Totals and budget": "المجاميع والميزانية", "Who owes what": "من عليه ماذا", "payments": "دفعات", "new": "جديد", "left": "متبقية", "groups": "مجموعات", "Photo, password, language": "الصورة، كلمة المرور، اللغة", "Days, places, groups, to-dos": "الأيام، الأماكن، المجموعات، المهام", "News, votes, trip info": "الأخبار، التصويت، معلومات الرحلة", "New, planned, declined": "جديد، مخطط، مرفوض", "Bills, balances, settle up": "الفواتير، الأرصدة، التسوية", "Trip, account, preview": "الرحلة، الحساب، المعاينة", "Trip total": "إجمالي الرحلة", "A red tag means the day has no brief yet. Tap a day to edit it.": "العلامة الحمراء تعني أن اليوم بلا ملخص بعد. اضغط على اليوم لتعديله.", "Name, dates, welcome message": "الاسم، التواريخ، رسالة الترحيب", "You can find the steps in Settings": "ستجد الخطوات في الإعدادات", "votes": "تصويتات", "No votes yet.": "لا توجد تصويتات بعد.", "Make a new announcement and add choices to start a vote.": "أنشئ إعلاناً جديداً وأضف خيارات لبدء التصويت.", "The organizer will add travel tips here.": "سيضيف المنظم نصائح السفر هنا.", "The organizer will put you in cars, rooms and activity groups here.": "سيضعك المنظم هنا في السيارات والغرف ومجموعات الأنشطة.", "This page is not available.": "هذه الصفحة غير متاحة.", "Organizer": "المنظم", "Done": "انتهت", "done": "انتهت", "Trip settings": "إعدادات الرحلة", "Final statements": "الكشوفات النهائية", "Exchange rates": "أسعار الصرف", "Export CSV": "تصدير CSV", "activities": "أنشطة", "cards": "بطاقات", "Meet at": "نلتقي في"});
 Object.assign(AR, AR_FIX);
+Object.assign(AR, {'ILS':'شيكل','Israeli shekel':'شيكل إسرائيلي','Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.':'البنوك المركزية في الأردن ومصر والسعودية وسويسرا، وبنك إسرائيل. تُفحص كل يوم.'});
 Object.assign(AR, {'US dollar':'دولار أمريكي','Jordanian dinar':'دينار أردني','Egyptian pound':'جنيه مصري','Saudi riyal':'ريال سعودي','Swiss franc':'فرنك سويسري'});
-Object.assign(AR, {'updated':'آخر تحديث','Jordan, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.':'البنك المركزي الأردني والمصري والسعودي والسويسري. تُفحص كل يوم.','The app is using the rates you typed.':'التطبيق يستخدم الأسعار التي أدخلتها أنت.','The app is using these official rates automatically.':'التطبيق يستخدم هذه الأسعار الرسمية تلقائياً.','Use official rates automatically':'استخدم الأسعار الرسمية تلقائياً','Save my own rates':'احفظ أسعاري الخاصة'});
+Object.assign(AR, {'updated':'آخر تحديث','Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.':'البنك المركزي الأردني والمصري والسعودي والسويسري. تُفحص كل يوم.','The app is using the rates you typed.':'التطبيق يستخدم الأسعار التي أدخلتها أنت.','The app is using these official rates automatically.':'التطبيق يستخدم هذه الأسعار الرسمية تلقائياً.','Use official rates automatically':'استخدم الأسعار الرسمية تلقائياً','Save my own rates':'احفظ أسعاري الخاصة'});
 Object.assign(AR, {'Currencies in the file':'العملات في الملف','Choose one or more. The main currency is used for totals; the others are shown next to it.':'اختر عملة أو أكثر. العملة الرئيسية تُستخدم للمجاميع، والباقي يظهر بجانبها.','Main':'رئيسية','Make main':'اجعلها رئيسية','Bill amounts always also show the currency they were paid in.':'مبالغ الفواتير تظهر دائماً أيضاً بالعملة التي دُفعت بها.','Choose at least one currency':'اختر عملة واحدة على الأقل'});
 Object.assign(AR, {'SAR':'ريال','CHF':'فرنك','1 US dollar equals':'1 دولار أمريكي يساوي','Official central bank rates':'أسعار البنوك المركزية الرسمية','Jordan, Egypt, Saudi Arabia and Switzerland central banks':'البنك المركزي الأردني والمصري والسعودي والسويسري','Use these rates':'استخدم هذه الأسعار'});
 Object.assign(AR, {'Making the PDF…':'جارٍ تجهيز ملف PDF…','Could not make the PDF. Try again.':'تعذّر تجهيز ملف PDF. حاول مرة أخرى.','Download PDF':'تنزيل PDF','Download receipt':'تنزيل الإيصال (PDF)'});
@@ -1679,7 +1680,7 @@ function statementBody(pid) {
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${D2(today())}</td></tr>
       <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${D2(last)}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr>
       <tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
-  <table class="due"><tr><td>${due}</td><td class="n">${N(net)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `${NC(net, c)} ${c}`).join(' · ')}</div>` : ''}</td></tr></table>
+  <table class="due"><tr><td>${due}</td><td class="n">${N(net)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${NC(net, c)} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   <h3>${t('Account summary')}</h3>
   <table class="sum"><tr><td>${t('Opening balance')}</td><td class="n">${N(0)}</td></tr>
     <tr><td>${fam ? t('Family share of the bills') : t('Your share of the bills')}</td><td class="n">− ${N(b.share)}</td></tr>
@@ -1753,7 +1754,7 @@ function receiptBody(id) {
     <table class="info"><tr><td>${t('Receipt no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(e.spent_on, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
       <tr><td>${t('Paid by')}</td><td>${esc(nameOf(e.paid_by))}</td></tr>${e.method && METHODS[e.method] ? `<tr><td>${t('Payment method')}</td><td>${t(METHODS[e.method][1])}</td></tr>` : ''}
       <tr><td>${t('Currency')}</td><td>${c}</td></tr>${conv ? `<tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr>` : ''}</table></div>
-  <table class="due"><tr><td>${t('Total amount')}</td><td class="n">${docNum(+e.amount)} ${c}${conv ? `<div class="sub">${oth.map(x => `${cv(e.amount, x)} ${x}`).join(' · ')}</div>` : ''}</td></tr></table>
+  <table class="due"><tr><td>${t('Total amount')}</td><td class="n">${docNum(+e.amount)} ${c}${conv ? `<div class="sub">${oth.map(x => `<bdi>${cv(e.amount, x)} ${t(x)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   ${sp.mode === 'items' && sp.items && sp.items.some(i => num(i.price)) ? `<h3>${t('Items')}</h3><table class="grid"><thead><tr><th>${t('Item')}</th><th>${t('Shared by')}</th><th class="n">${t('Amount')} (${c})</th></tr></thead><tbody>${sp.items.filter(i => num(i.price)).map(i => `<tr><td>${i.name ? docTitle(i.name) : t('Item')}</td><td>${i.people.map(p => esc(nameOf(p))).join(', ')}</td><td class="n">${docNum(num(i.price))}</td></tr>`).join('')}</tbody></table>` : ''}
   <h3>${t('Amount on each person')}</h3>
   <table class="grid"><thead><tr><th>#</th><th>${t('Name')}</th><th class="n">${t('Amount')} (${c})</th>${oth.map(x => `<th class="n">${x}</th>`).join('')}<th>${t('Status')}</th></tr></thead><tbody>
@@ -1778,7 +1779,7 @@ function tripReportBody() {
   <div class="hdr"><div class="to"><div class="lbl">${t('For')}</div><div class="nm">${t('All trip members')}</div><div>${D().members.length} ${t('people')} · ${ex.length} ${t('bills')}</div></div>
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(today(), { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
       <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${fmtDay(last, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr><tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
-  <table class="due"><tr><td>${t('Total trip spending')}</td><td class="n">${N(total)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `${docNum(fromBase(total, c))} ${c}`).join(' · ')}</div>` : ''}</td></tr></table>
+  <table class="due"><tr><td>${t('Total trip spending')}</td><td class="n">${N(total)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${docNum(fromBase(total, c))} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   <h3>${t('Spending by type')}</h3><table class="sum">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${t(CAT_NAME[k] || 'Other')}</td><td class="n">${N(v)}</td></tr>`).join('')}<tr class="tot"><td>${t('Total')}</td><td class="n">${N(total)}</td></tr></table>
   <h3>${t('Every bill')}</h3>${bills || `<p class="note">${t('No bills yet')}</p>`}
   <h3>${t('Totals for each person')}</h3>
@@ -1917,7 +1918,7 @@ function ratesSheet() {
   F = {}; CURS.filter(c => c !== 'USD').forEach(c => F[c] = String(+perUsd(c).toFixed(4)));
   openSheet(() => `${sheetHead(t('Exchange rates'))}<p class="muted">${t('1 US dollar equals')}:</p>
     <div class="two">${CURS.filter(c => c !== 'USD').map(c => field(`${c} · ${t(CUR_NAME[c])}`, inp(c, F[c], 'inputmode="decimal"'))).join('')}</div>
-    <div class="card small" style="margin-top:8px"><b>${t('Official central bank rates')}</b> · ${t('updated')} ${fmtDay(OFFICIAL.date, { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted" style="margin-top:4px">${Object.entries(OFFICIAL.perUsd).map(([c, v]) => `${c} ${rateNum(v)}`).join(' · ')}</div><div class="muted">${t('Jordan, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.')}</div>
+    <div class="card small" style="margin-top:8px"><b>${t('Official central bank rates')}</b> · ${t('updated')} ${fmtDay(OFFICIAL.date, { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted" style="margin-top:4px">${Object.entries(OFFICIAL.perUsd).map(([c, v]) => `${c} ${rateNum(v)}`).join(' · ')}</div><div class="muted">${t('Jordan, Israel, Egypt, Saudi Arabia and Switzerland central banks. Checked every day.')}</div>
     <div class="muted" style="margin-top:4px">${manualRates() ? '⚠️ ' + t('The app is using the rates you typed.') : '✓ ' + t('The app is using these official rates automatically.')}</div>
     ${manualRates() ? `<button class="btn sm" style="margin-top:6px" data-a="autorates">${t('Use official rates automatically')}</button>` : ''}</div>
     <div class="actions"><button class="btn sec" data-a="saverates">${t('Save my own rates')}</button></div>`);
