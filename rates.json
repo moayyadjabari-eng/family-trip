@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "perUsd": {
     "JOD": 0.709,
     "SAR": 3.75,
-    "CHF": 0.868,
-    "EGP": 54.2436,
-    "ILS": 3.356
+    "CHF": 0.8723,
+    "EGP": 54.2019,
+    "ILS": 3.379
   },
   "sources": {
     "JOD": "Central Bank of Jordan (fixed rate)",
     "SAR": "Saudi Central Bank (fixed rate)",
     "CHF": "market rate (official source unavailable today)",
     "EGP": "market rate (official source unavailable today)",
-    "ILS": "Bank of Israel, 2026-12-15"
+    "ILS": "Bank of Israel, 2026-12-16"
   }
 }
