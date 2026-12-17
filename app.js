@@ -384,6 +384,7 @@ function render() {
     ${tl.map(([k, ic, l]) => `<button class="${S.nav[0] === k ? 'on' : ''}" data-a="tab" data-k="${k}"><span class="ti">${ico(ic, 24)}</span><span>${t(l)}</span>${(k === 'news' || k === 'dash') && unseen && route !== 'news' ? '<i class="dot"></i>' : ''}</button>`).join('')}
   </div></nav>`;
   hydratePhotos(app);
+  if (typeof planMount === 'function') planMount(route);
   celebrate();
   if ((route === 'news' || route === 'msgs.ann') && unseen) setTimeout(() => LS.set('seenAnn', D().announcements.reduce((m, a) => a.created_at > m ? a.created_at : m, LS.get('seenAnn', ''))), 4000);
 }
@@ -1192,10 +1193,13 @@ function routeInfo(r) {
     /* ---------- family ---------- */
     case 'home': return R(trip().name, famHome);
     case 'trip': return R(t('Trip'), () => tiles([
+      can('view_plan') && navTile('trip.cairo', 'places', 'Cairo plan', t('Map, days and places')),
       can('view_plan') && navTile('trip.days', 'plan', 'Days', tripDays().length + ' ' + t('days')),
       can('view_places') && navTile('trip.places', 'places', 'Places', d.places.length + ' ' + t('places')),
       navTile('trip.info', 'info', 'Trip info', d.info.length + ' ' + t('cards'))]) + (can('view_plan') ? `<h2>${t('Days')}</h2>${daysList()}` : ''), can('view_plan') || can('view_places'));
     case 'trip.days': return R(t('Days'), daysList, can('view_plan'));
+    case 'trip.cairo': return R(t('Cairo plan'), cairoPlan, can('view_plan'));
+    case 'build.cairo': return R(t('Cairo plan'), cairoPlan, org);
     case 'trip.places': return R(t('Places'), placesPart, can('view_places'));
     case 'trip.info': return R(t('Trip info'), infoPart);
     case 'news': return R(t('News'), annSection);
@@ -1212,6 +1216,7 @@ function routeInfo(r) {
     /* ---------- organizer ---------- */
     case 'dash': return R(t('Dashboard'), orgDash, org);
     case 'build': return R(t('Plan builder'), () => tiles([
+      navTile('build.cairo', 'places', 'Cairo plan', t('Map, days and places')),
       navTile('build.days', 'plan', 'Days', d.itinerary.length + ' ' + t('activities'), tripDays().filter(x => !d.days.find(y => y.day === x)?.brief).length || ''),
       navTile('build.places', 'places', 'Places', d.places.length + ' ' + t('places')),
       navTile('build.groups', 'people', 'Groups', d.arrangements.length + ' ' + t('groupings')),
@@ -2183,6 +2188,207 @@ setInterval(() => { if (document.visibilityState === 'visible' && S.token && !F)
 /* header compacts once the page scrolls */
 let scrolledOn = false;
 addEventListener('scroll', () => { const on = scrollY > 8; if (on !== scrolledOn) { scrolledOn = on; document.documentElement.classList.toggle('scrolled', on); } }, { passive: true });
+
+/* Cairo plan: day picker, live street map (drag, pinch, zoom), numbered stops, place details.
+   Map: Leaflet (vendor/leaflet) with CARTO Voyager street tiles, OpenStreetMap as backup, and Esri satellite. */
+
+const CP_IMG = 'img/places/';
+const CP_PLACES = {
+  fairmont: { lat: 30.0719, lng: 31.2281, photo: '', en: { name: 'Fairmont Nile City', kind: 'Hotel', facts: ['Our hotel in Cairo, 18 to 21 Dec', '4 Deluxe rooms with a full Nile view', 'On the Corniche, in the Nile City Towers'] }, ar: { name: 'فيرمونت نايل سيتي', kind: 'الفندق', facts: ['فندقنا في القاهرة من 18 إلى 21 ديسمبر', '4 غرف ديلوكس بإطلالة كاملة على النيل', 'على الكورنيش في أبراج نايل سيتي'] } },
+  bascota: { lat: 30.0478, lng: 31.2336, approx: true, photo: '', en: { name: 'Bascota', kind: 'Bakery and café', facts: ['Breakfast: Egyptian bakery and coffee shop (pastries, cakes, Spanish latte)', 'Near the Egyptian Museum in Tahrir', 'I could not confirm the exact address of this branch online. The pin shows the Egyptian Museum'] }, ar: { name: 'باسكوتا', kind: 'مخبز ومقهى', facts: ['الفطور: مخبز ومقهى مصري (معجنات وكيك وسبانيش لاتيه)', 'بجانب المتحف المصري في التحرير', 'لم أجد العنوان الدقيق لهذا الفرع على الإنترنت. الدبوس يشير إلى المتحف المصري'] } },
+  azhar: { lat: 30.0406, lng: 31.2638, photo: '', en: { name: 'Al-Azhar Park', kind: 'Park', facts: ['Open daily from 9 AM (until 10 PM Sun to Wed, 11 PM Thu to Sat)', 'Tickets are sold at the gate. Main entrance on Salah Salem Street', 'Views of the Citadel and old Islamic Cairo, gardens, fountains and the old Ayyubid wall'] }, ar: { name: 'حديقة الأزهر', kind: 'حديقة', facts: ['تفتح يومياً من 9 صباحاً (حتى 10 مساءً من الأحد للأربعاء، و11 مساءً من الخميس للسبت)', 'التذاكر من البوابة. المدخل الرئيسي على شارع صلاح سالم', 'إطلالة على القلعة والقاهرة الإسلامية، وحدائق ونوافير والسور الأيوبي القديم'] } },
+  granita: { lat: 30.0412, lng: 31.2630, approx: true, photo: '', en: { name: 'Granita', kind: 'Restaurant and café', facts: ['Inside Al-Azhar Park, a branch of the Zamalek original', 'Oriental menu and Turkish coffee, in the gardens with fountains', 'Pin is approximate: it is inside the park'] }, ar: { name: 'جرانيتا', kind: 'مطعم ومقهى', facts: ['داخل حديقة الأزهر، فرع من جرانيتا الزمالك', 'أكل شرقي وقهوة تركي وسط الحدائق والنوافير', 'الموقع تقريبي: داخل الحديقة'] } },
+  hanging: { lat: 30.00526, lng: 31.23003, photo: '1-hanging-church.jpg', en: { name: 'Hanging Church', kind: 'Church · Religious Complex', facts: ['Free entry, open 9 AM to 4 PM', 'Start here: the driver drops you at the front'] }, ar: { name: 'الكنيسة المعلقة', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني، من 9 صباحاً إلى 4 عصراً', 'نبدأ من هنا: السائق ينزلنا عند المدخل'] } },
+  coptic: { lat: 30.00575, lng: 31.23020, photo: '2-coptic-museum.jpg', en: { name: 'Coptic Museum', kind: 'Museum · Religious Complex', facts: ['280 EGP per foreign adult, 140 for students, free under 6', 'Open 9 AM to 5 PM, last ticket at 4 PM', 'Next door to the Hanging Church'] }, ar: { name: 'المتحف القبطي', kind: 'متحف · مجمع الأديان', facts: ['280 جنيهاً للبالغ الأجنبي، 140 للطلاب، ومجاناً تحت 6 سنوات', 'من 9 صباحاً إلى 5 مساءً، وآخر تذكرة 4 عصراً', 'بجانب الكنيسة المعلقة'] } },
+  babylon: { lat: 30.00592, lng: 31.22989, photo: '3-babylon-fortress.jpg', en: { name: 'Babylon Fortress', kind: 'Roman fortress · Religious Complex', facts: ['Roman towers from around 300 AD', 'Right at the Coptic Museum entrance'] }, ar: { name: 'حصن بابليون', kind: 'حصن روماني · مجمع الأديان', facts: ['أبراج رومانية من حوالي سنة 300 ميلادية', 'عند مدخل المتحف القبطي مباشرة'] } },
+  george: { lat: 30.0064, lng: 31.2297, photo: '4-st-george-church.jpg', en: { name: 'St George Church', kind: 'Church · Religious Complex', facts: ['Free entry', 'A round Greek Orthodox church, just above the Roman towers'] }, ar: { name: 'كنيسة مار جرجس', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني', 'كنيسة روم أرثوذكس دائرية، فوق الأبراج الرومانية'] } },
+  serga: { lat: 30.00626, lng: 31.23066, photo: '5-abu-serga-church.jpg', en: { name: 'Abu Serga Church', kind: 'Church · Religious Complex', facts: ['Free entry, open 9 AM to 4 PM', 'Tradition says the Holy Family stayed in the cave under it', 'Down the narrow lane behind St George'] }, ar: { name: 'كنيسة أبو سرجة', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني، من 9 صباحاً إلى 4 عصراً', 'يُقال إن العائلة المقدسة أقامت في المغارة تحتها', 'في الممر الضيق خلف مار جرجس'] } },
+  ezra: { lat: 30.00578, lng: 31.23105, photo: '6-ben-ezra-synagogue.jpg', en: { name: 'Ben Ezra Synagogue', kind: 'Synagogue · Religious Complex', facts: ['Open 9 AM to 4 PM', 'The oldest synagogue in Egypt', 'At the end of the same lane'] }, ar: { name: 'معبد بن عزرا', kind: 'معبد يهودي · مجمع الأديان', facts: ['من 9 صباحاً إلى 4 عصراً', 'أقدم معبد يهودي في مصر', 'في نهاية نفس الممر'] } },
+  fustat: { lat: 30.0089, lng: 31.2338, approx: true, photo: '7-souq-al-fustat.jpg', en: { name: 'Souq al-Fustat', kind: 'Craft market', facts: ['About 50 craft shops: pottery, copper, glass, wooden toys', 'Cross the main road from the churches, about 5 minutes on foot'] }, ar: { name: 'سوق الفسطاط', kind: 'سوق حرف يدوية', facts: ['حوالي 50 محلاً للحرف: فخار ونحاس وزجاج وألعاب خشبية', 'نعبر الشارع الرئيسي من الكنائس، حوالي 5 دقائق مشياً'] } },
+  amr: { lat: 30.00981, lng: 31.23295, photo: '8-amr-ibn-al-as-mosque.jpg', en: { name: 'Amr ibn al-As Mosque', kind: 'Mosque · Religious Complex', facts: ['The first mosque in Egypt, built in 642 AD', 'Open to visitors outside prayer times. Women cover their hair', 'About 3 minutes past the souq'] }, ar: { name: 'جامع عمرو بن العاص', kind: 'مسجد · مجمع الأديان', facts: ['أول مسجد بُني في مصر سنة 642 ميلادية', 'مفتوح للزوار خارج أوقات الصلاة. السيدات يغطين الشعر', 'حوالي 3 دقائق بعد السوق'] } },
+  cavo: { lat: 30.0485, lng: 31.2285, approx: true, photo: '', en: { name: 'Cavo Island', kind: 'Restaurant on the Nile', facts: ['Café and restaurant on the Nile City Boat, Zamalek', 'Italian, Mediterranean and Egyptian food', 'Open daily 8 AM to 4 AM. Phone +20 121 201 1201', 'Pin is approximate'] }, ar: { name: 'كافو آيلاند', kind: 'مطعم على النيل', facts: ['مقهى ومطعم على مركب نايل سيتي في الزمالك', 'أكل إيطالي ومتوسطي ومصري', 'يفتح يومياً من 8 صباحاً حتى 4 فجراً. هاتف 1201 201 121 20+', 'الموقع تقريبي'] } },
+  ninepyr: { lat: 29.9725, lng: 31.1300, approx: true, photo: '', en: { name: '9 Pyramids Lounge', kind: 'Breakfast by the pyramids', facts: ['The only restaurant on the pyramids plateau, facing the pyramids', 'Open daily 9 AM to 6 PM. You need the pyramids ticket to reach it', 'Book ahead for a group of 10', 'Pin is approximate'] }, ar: { name: 'ناين بيراميدز لاونج', kind: 'فطور بجانب الأهرامات', facts: ['المطعم الوحيد على هضبة الأهرامات، والأهرامات أمامك', 'يفتح يومياً من 9 صباحاً إلى 6 مساءً. تحتاج تذكرة الأهرامات للوصول', 'احجز مسبقاً لمجموعة من 10 أشخاص', 'الموقع تقريبي'] } },
+  pyramids: { lat: 29.9792, lng: 31.1342, photo: 'giza-pyramids.jpg', en: { name: 'Giza Pyramids', kind: 'Pyramids tour', facts: ['Open from 7 AM, last entry around 4 PM', 'Tickets: 700 EGP per adult, 350 for students, free under 6', 'Going inside the Great Pyramid: 1,500 EGP extra', 'Entrance on the Fayoum road. Cars cannot drive inside; electric buses take you around', 'Camels only in set areas, with no official price: agree the price before getting on', 'Bring water and hats for the kids'] }, ar: { name: 'أهرامات الجيزة', kind: 'جولة الأهرامات', facts: ['تفتح من 7 صباحاً، وآخر دخول حوالي 4 عصراً', 'التذاكر: 700 جنيه للبالغ، 350 للطلاب، ومجاناً تحت 6 سنوات', 'دخول الهرم الأكبر من الداخل: 1,500 جنيه إضافية', 'المدخل من طريق الفيوم. السيارات لا تدخل، وتتنقل بالباصات الكهربائية', 'الجمال في أماكن محددة فقط وبدون سعر رسمي: اتفق على السعر قبل الركوب', 'خذوا ماء وقبعات للأطفال'] } },
+  gem: { lat: 29.9946, lng: 31.1186, photo: '', en: { name: 'Grand Egyptian Museum', kind: 'Museum and lunch', facts: ['$35 per foreign adult, half price for students, free under 6', 'Tickets online only, for a set time slot', 'Must-sees: the Tutankhamun galleries (about 2 hours), the giant Ramses II statue, the Grand Staircase and Khufu\u2019s boats', 'Only phones for photos in the Tutankhamun galleries', 'Lunch at the museum: it has restaurants and a food hall'] }, ar: { name: 'المتحف المصري الكبير', kind: 'المتحف والغداء', facts: ['35 دولاراً للبالغ الأجنبي، نصف السعر للطلاب، ومجاناً تحت 6 سنوات', 'التذاكر أونلاين فقط وبموعد محدد', 'لا تفوتوا: قاعات توت عنخ آمون (حوالي ساعتين)، تمثال رمسيس الثاني، الدرج العظيم، ومراكب خوفو', 'التصوير بالهاتف فقط في قاعات توت عنخ آمون', 'الغداء في المتحف: فيه مطاعم وقاعة طعام'] } },
+  kebabgy: { lat: 30.0405, lng: 31.2236, photo: '', en: { name: 'Kebabgy', kind: 'Dinner', facts: ['At the Sofitel Cairo Nile El Gezirah, on the Nile', 'Oriental charcoal grill: lamb, chicken, pigeon and fresh bread from the clay oven', 'Open 12 PM to 12 AM. Live oriental music 7:30 to 11 PM'] }, ar: { name: 'الكبابجي', kind: 'العشاء', facts: ['في فندق سوفيتيل الجزيرة على النيل', 'مشويات شرقية على الفحم: ضأن ودجاج وحمام وعيش بلدي من الفرن الطيني', 'يفتح من 12 ظهراً حتى 12 ليلاً. موسيقى شرقية حية من 7:30 حتى 11 مساءً'] } },
+  tahrir: { lat: 30.0444, lng: 31.2357, photo: '', en: { name: 'Tahrir Square', kind: 'Square · Downtown', facts: ['Cairo\u2019s main square, with the Ramses II obelisk in the middle', 'The old Egyptian Museum is on its north side', 'Start the walk here'] }, ar: { name: 'ميدان التحرير', kind: 'ميدان · وسط البلد', facts: ['أشهر ميادين القاهرة، وفي وسطه مسلة رمسيس الثاني', 'المتحف المصري القديم على جهته الشمالية', 'نبدأ المشي من هنا'] } },
+  talaat: { lat: 30.0476, lng: 31.2385, photo: '', en: { name: 'Talaat Harb Square', kind: 'Square · Downtown', facts: ['About 5 minutes\u2019 walk from Tahrir along Talaat Harb Street', 'Statue of Talaat Harb, founder of Banque Misr', 'Old European-style buildings. Groppi, Madbouly and Shorouk are all on this square'] }, ar: { name: 'ميدان طلعت حرب', kind: 'ميدان · وسط البلد', facts: ['حوالي 5 دقائق مشياً من التحرير عبر شارع طلعت حرب', 'تمثال طلعت حرب مؤسس بنك مصر', 'عمارات قديمة على الطراز الأوروبي، وفيه جروبي ومدبولي والشروق'] } },
+  madbouly: { lat: 30.0478, lng: 31.2384, photo: '', en: { name: 'Madbouly Bookshop', kind: 'Bookstore and publisher', facts: ['The most famous bookstore in downtown Cairo, run by the Madbouly family for decades', 'Arabic books: novels, history, politics and poetry', 'On Talaat Harb Square'] }, ar: { name: 'مكتبة مدبولي', kind: 'مكتبة ودار نشر', facts: ['أشهر مكتبة في وسط البلد، تديرها عائلة مدبولي منذ عقود', 'كتب عربية: روايات وتاريخ وسياسة وشعر', 'في ميدان طلعت حرب'] } },
+  shorouk: { lat: 30.0472, lng: 31.2387, photo: '', en: { name: 'Shorouk Bookstore', kind: 'Bookstore · Dar El Shorouk', facts: ['Bookstore of Dar El Shorouk, one of the biggest Arab publishers', 'Publisher of Naguib Mahfouz\u2019s novels', 'On the corner of Talaat Harb Square'] }, ar: { name: 'مكتبة الشروق', kind: 'مكتبة · دار الشروق', facts: ['مكتبة دار الشروق، من أكبر دور النشر العربية', 'ناشرة روايات نجيب محفوظ', 'على ناصية ميدان طلعت حرب'] } },
+  diwan: { lat: 30.0593, lng: 31.2239, photo: '', en: { name: 'Diwan Bookstore', kind: 'Modern bookstore · Zamalek', facts: ['Cairo\u2019s best-known modern bookstore, with the newest Arabic and international books', 'Café inside', '159 26th of July Street, Zamalek. About 10 minutes\u2019 drive from the hotel'] }, ar: { name: 'مكتبة ديوان', kind: 'مكتبة حديثة · الزمالك', facts: ['أشهر مكتبة حديثة في القاهرة، فيها أحدث الكتب العربية والأجنبية', 'فيها مقهى', '159 شارع 26 يوليو، الزمالك. حوالي 10 دقائق بالسيارة من الفندق'] } },
+  aboutarek: { lat: 30.0503, lng: 31.2377, photo: '', en: { name: 'Abou Tarek', kind: 'Koshary · Lunch', facts: ['Cairo\u2019s most famous koshary restaurant, on Champollion Street', 'Koshary: rice, lentils, pasta, tomato sauce and crispy onions', 'Several floors, so a group of 10 can usually sit together'] }, ar: { name: 'كشري أبو طارق', kind: 'كشري · الغداء', facts: ['أشهر محل كشري في القاهرة، في شارع شامبليون', 'الكشري: أرز وعدس ومكرونة وصلصة وبصل مقرمش', 'عدة طوابق، فغالباً يمكن لمجموعة من 10 الجلوس معاً'] } },
+  groppi: { lat: 30.0476, lng: 31.2381, photo: '', en: { name: 'Groppi', kind: 'Historic café', facts: ['Famous old Swiss-Egyptian patisserie on Talaat Harb Square, opened in 1925', 'Good for coffee and something sweet', 'The round building on the square'] }, ar: { name: 'جروبي', kind: 'مقهى تاريخي', facts: ['حلواني سويسري مصري قديم وشهير في ميدان طلعت حرب، افتتح عام 1925', 'مناسب لقهوة وشيء حلو', 'المبنى الدائري على الميدان'] } }
+};
+const CP_DAYS = [
+  { date: '2026-12-19', en: { tab: 'Day 1', title: 'Old Cairo and Al-Azhar Park' }, ar: { tab: 'اليوم 1', title: 'القاهرة القديمة وحديقة الأزهر' },
+    stops: [['fairmont', '9:30 AM', 'Leave the hotel', 'الانطلاق من الفندق'], ['bascota', '10:00 AM', 'Breakfast, until 12:30 PM at the latest', 'الفطور، حتى 12:30 ظهراً كحد أقصى'], ['hanging', '1:00 PM', 'Religious Complex, about 30 min drive', 'مجمع الأديان، حوالي 30 دقيقة بالسيارة'], ['coptic', '', 'Next door', 'بجانبها'], ['serga', '', 'Down the lane', 'في الممر'], ['ezra', '', 'End of the lane', 'نهاية الممر'], ['fustat', '', 'Craft market', 'سوق الحرف'], ['amr', '', 'Finish by about 3 PM', 'ننتهي حوالي 3 عصراً'], ['azhar', '3:15 PM', 'Walk, 30 to 60 min', 'مشي من 30 إلى 60 دقيقة'], ['granita', '4:15 PM', 'Light lunch, about 1.5 hours. Back at the hotel by 6 PM to rest', 'غداء خفيف حوالي ساعة ونصف، والعودة للفندق 6 مساءً للراحة'], ['cavo', '8:00 PM', 'Dinner (booked). Leave the hotel about 7:30 PM', 'العشاء (محجوز). الانطلاق من الفندق حوالي 7:30 مساءً']] },
+  { date: '2026-12-20', en: { tab: 'Day 2', title: 'Pyramids and the Grand Egyptian Museum' }, ar: { tab: 'اليوم 2', title: 'الأهرامات والمتحف المصري الكبير' },
+    stops: [['fairmont', '8:00 AM', 'Leave the hotel, about 1 hour drive', 'الانطلاق من الفندق، حوالي ساعة بالسيارة'], ['ninepyr', '9:00 AM', 'Breakfast, until 10:30 AM', 'الفطور حتى 10:30 صباحاً'], ['pyramids', '10:30 AM', 'Pyramids tour, 2 to 2.5 hours', 'جولة الأهرامات، ساعتان إلى ساعتين ونصف'], ['gem', '1:00 PM', 'Snack and a break, then the museum 3 to 5 PM. Back at the hotel about 6 PM', 'وجبة خفيفة واستراحة، ثم المتحف من 3 إلى 5 عصراً. العودة للفندق حوالي 6 مساءً'], ['kebabgy', '8:00 PM', 'Dinner, Sofitel El Gezirah', 'العشاء، سوفيتيل الجزيرة']] },
+  { date: '2026-12-21', en: { tab: 'Day 3', title: 'Downtown Cairo' }, ar: { tab: 'اليوم 3', title: 'وسط البلد' },
+    stops: [['fairmont', '11:30 AM', 'Breakfast at the hotel, check out by 12 PM', 'الفطور في الفندق، وتسجيل الخروج قبل 12 ظهراً'], ['diwan', '12:15 PM', 'Bookstore: newest Arabic and international books', 'مكتبة: أحدث الكتب العربية والأجنبية'], ['tahrir', '1:30 PM', 'Start the downtown walk', 'بداية المشي في وسط البلد'], ['talaat', '', 'Walk up Talaat Harb Street', 'المشي في شارع طلعت حرب'], ['madbouly', '', 'Famous old bookstore', 'مكتبة قديمة شهيرة'], ['shorouk', '', 'Bookstore, mostly Arabic', 'مكتبة، أغلبها كتب عربية'], ['aboutarek', '', 'Koshary lunch', 'غداء كشري'], ['groppi', '', 'Coffee and dessert (maybe)', 'قهوة وحلو (اختياري)']] }
+];
+Object.assign(AR, { 'Cairo plan': 'برنامج القاهرة', 'Map, days and places': 'الخريطة والأيام والأماكن', 'Whole day': 'اليوم كاملاً', 'My location': 'موقعي', 'Map': 'خريطة', 'Satellite': 'قمر صناعي', 'Full screen': 'ملء الشاشة', 'Close full screen': 'إغلاق ملء الشاشة', 'Directions': 'الاتجاهات', 'Previous': 'السابق', 'Stops': 'المحطات', 'Stop {a} of {b}': 'المحطة {a} من {b}', 'Approximate location': 'موقع تقريبي', 'No location yet': 'لا يوجد موقع بعد', 'Tap a stop or a pin to see the place.': 'اضغط على محطة أو دبوس لرؤية المكان.', 'Could not get your location': 'تعذر تحديد موقعك', 'Map could not load. Check your internet.': 'تعذر تحميل الخريطة. تأكد من الإنترنت.', 'places': 'أماكن', 'Day': 'اليوم' });
+
+const CP = { map: null, el: null, markers: {}, line: null, me: null, base: 'map', layers: {}, full: false, loading: null };
+S.cp = S.cp || { day: Math.max(0, CP_DAYS.findIndex(d => d.date === (typeof today === 'function' ? today() : ''))), sel: null };
+const cpL = o => o[S.lang === 'ar' ? 'ar' : 'en'];
+const cpDay = () => CP_DAYS[S.cp.day] || CP_DAYS[0];
+const cpOrder = day => { const r = []; day.stops.forEach(s => { if (!r.includes(s[0])) r.push(s[0]); }); return r; };
+const cpHasLoc = id => CP_PLACES[id].lat != null;
+
+function cpIcon(name) {
+  const P = { fit: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>', loc: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>', layers: '<path d="M12 3 2 8.5 12 14l10-5.5L12 3z"/><path d="m2 15.5 10 5.5 10-5.5"/>', full: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>', unfull: '<path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>', dir: '<path d="M12 2 2 12l10 10 10-10L12 2z"/><path d="M9 13v-2h5V9l3 3-3 3v-2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>' };
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name]}</svg>`;
+}
+
+function cairoPlan() {
+  return `<div class="cp">
+  <div class="seg cp-days" role="tablist" id="cpDays"></div>
+  <div class="cp-mapwrap" id="cpWrap">
+    <div class="cp-slot" id="cpSlot"><div class="cp-loading">${t('Map')}…</div></div>
+    <div class="cp-ctl">
+      <button class="cp-b" data-a="cpfull" aria-label="${t('Full screen')}" id="cpFullBtn">${cpIcon('full')}</button>
+      <button class="cp-b" data-a="cplayer" aria-label="${t('Satellite')}" id="cpLayerBtn">${cpIcon('layers')}</button>
+      <button class="cp-b" data-a="cploc" aria-label="${t('My location')}">${cpIcon('loc')}</button>
+      <button class="cp-b" data-a="cpfit" aria-label="${t('Whole day')}">${cpIcon('fit')}</button>
+    </div>
+  </div>
+  <div id="cpPanel"></div>
+  <div class="cp-head"><h2 id="cpTitle"></h2><div class="small muted" id="cpSub"></div></div>
+  <div class="card list cp-list" id="cpList"></div>
+</div>`;
+}
+
+function cpPaint() {
+  const day = cpDay(), ord = cpOrder(day), sel = S.cp.sel && ord.includes(S.cp.sel) ? S.cp.sel : null; S.cp.sel = sel;
+  const d = $('#cpDays'); if (!d) return;
+  d.style.setProperty('--n', CP_DAYS.length);
+  d.innerHTML = CP_DAYS.map((x, i) => `<button role="tab" aria-selected="${i === S.cp.day}" class="${i === S.cp.day ? 'on' : ''}" data-a="cpday" data-k="${i}"><b>${esc(cpL(x).tab)}</b><small>${esc(fmtDay(x.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</small></button>`).join('');
+  $('#cpTitle').textContent = cpL(day).title;
+  $('#cpSub').textContent = fmtDay(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + ord.length + ' ' + t('places');
+  $('#cpList').innerHTML = day.stops.map((s, i) => { const p = CP_PLACES[s[0]], L = cpL(p), n = ord.indexOf(s[0]) + 1, on = s[0] === sel;
+    return `<button class="navrow cp-row${on ? ' on' : ''}" data-a="cpsel" data-k="${s[0]}"><span class="cp-num${cpHasLoc(s[0]) ? '' : ' nol'}">${n}</span><span class="tx"><b>${esc(L.name)}</b><small>${esc(S.lang === 'ar' ? s[3] : s[2])}</small></span>${s[1] ? `<span class="cp-time">${esc(s[1])}</span>` : ''}<span class="chev flip">${ico('chev', 18)}</span></button>`; }).join('');
+  const pan = $('#cpPanel');
+  if (!sel) { pan.innerHTML = `<p class="small muted cp-hint">${t('Tap a stop or a pin to see the place.')}</p>`; }
+  else {
+    const p = CP_PLACES[sel], L = cpL(p), n = ord.indexOf(sel) + 1;
+    pan.innerHTML = `<article class="card cp-place">
+      ${p.photo ? `<div class="cp-photo"><img src="${CP_IMG + p.photo}" alt="${esc(L.name)}" loading="lazy"><span class="cp-cred">Wikimedia Commons</span></div>` : ''}
+      <button class="cp-x" data-a="cpclose" aria-label="${t('Close')}">${cpIcon('x')}</button>
+      <div class="cp-body">
+        <div class="cp-kind">${esc(L.kind)} · ${t('Stop {a} of {b}', { a: n, b: ord.length })}</div>
+        <h3>${esc(L.name)}</h3>
+        ${p.approx ? `<span class="cp-tag">${t('Approximate location')}</span>` : !cpHasLoc(sel) ? `<span class="cp-tag">${t('No location yet')}</span>` : ''}
+        <ul class="cp-facts">${L.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        <div class="cp-acts">
+          ${cpHasLoc(sel) ? `<a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">${cpIcon('dir')} ${t('Directions')}</a>` : ''}
+          <button class="btn sec" data-a="cpstep" data-k="-1">${t('Previous')}</button>
+          <button class="btn" data-a="cpstep" data-k="1">${t('Next')}</button>
+        </div>
+      </div></article>`;
+  }
+  cpMarkers();
+}
+
+function cpMarkers() {
+  if (!CP.map) return;
+  const L_ = window.L, day = cpDay(), ord = cpOrder(day), sel = S.cp.sel;
+  Object.values(CP.markers).forEach(m => m.remove()); CP.markers = {};
+  if (CP.line) { CP.line.remove(); CP.line = null; }
+  const pts = day.stops.filter(s => cpHasLoc(s[0])).map(s => [CP_PLACES[s[0]].lat, CP_PLACES[s[0]].lng]);
+  if (pts.length > 1) CP.line = L_.layerGroup([
+    L_.polyline(pts, { color: '#fff', weight: 7, opacity: .9, lineCap: 'round', lineJoin: 'round', interactive: false }),
+    L_.polyline(pts, { color: '#0E4F55', weight: 3.5, opacity: .8, lineCap: 'round', lineJoin: 'round', interactive: false })]).addTo(CP.map);
+  ord.forEach((id, i) => { if (!cpHasLoc(id)) return; const p = CP_PLACES[id], on = id === sel;
+    const m = L_.marker([p.lat, p.lng], { title: cpL(p).name, riseOnHover: true, zIndexOffset: on ? 1000 : 0,
+      icon: L_.divIcon({ className: 'cp-mk' + (on ? ' on' : '') + (id === 'fairmont' ? ' hotel' : ''), html: `<div class="cp-pin"><span>${i + 1}</span></div><div class="cp-pinlbl">${esc(cpL(p).name)}</div>`, iconSize: [34, 44], iconAnchor: [17, 42] }) }).addTo(CP.map);
+    m.on('click', () => cpSelect(id)); CP.markers[id] = m; });
+}
+
+function cpFit(anim) {
+  if (!CP.map) return; CP.map.invalidateSize({ pan: false }); const day = cpDay();
+  const pts = cpOrder(day).filter(cpHasLoc).map(id => [CP_PLACES[id].lat, CP_PLACES[id].lng]);
+  if (!pts.length) return;
+  if (pts.length === 1) CP.map.setView(pts[0], 16, { animate: anim });
+  else CP.map.fitBounds(pts, { padding: [36, 36], maxZoom: 17, animate: anim });
+}
+function cpReduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
+function cpSelect(id, noScroll) {
+  S.cp.sel = id; cpPaint();
+  const p = CP_PLACES[id];
+  if (CP.map && cpHasLoc(id)) { const z = Math.max(CP.map.getZoom(), id === 'pyramids' || id === 'gem' ? 16 : 18); cpReduce() ? CP.map.setView([p.lat, p.lng], z) : CP.map.flyTo([p.lat, p.lng], z, { duration: .8 }); }
+  if (!noScroll && !CP.full) { const w = $('#cpWrap'); if (w) { const top = w.getBoundingClientRect().top + scrollY - 70; scrollTo({ top, behavior: cpReduce() ? 'auto' : 'smooth' }); } }
+}
+
+function cpLoadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (CP.loading) return CP.loading;
+  CP.loading = new Promise((ok, bad) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = 'vendor/leaflet/leaflet.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+  });
+  return CP.loading;
+}
+
+function cpBaseLayers() {
+  const L_ = window.L, retina = L_.Browser.retina;
+  const street = L_.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 20, maxNativeZoom: 20, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>' });
+  let failed = 0; street.on('tileerror', () => { if (++failed === 4 && CP.base === 'map') { CP.map.removeLayer(street); CP.layers.map = osm.addTo(CP.map); } });
+  const osm = L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const sat = L_.layerGroup([
+    L_.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri' }),
+    L_.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}${retina ? '@2x' : ''}.png`, { subdomains: 'abcd', maxZoom: 20 })]);
+  return { map: street, sat };
+}
+
+async function planMount(route) {
+  if (route !== 'trip.cairo' && route !== 'build.cairo') { if (CP.full) cpSetFull(false); return; }
+  cpPaint();
+  try { await cpLoadLeaflet(); } catch { const s = $('#cpSlot'); if (s) s.innerHTML = `<div class="cp-loading">${t('Map could not load. Check your internet.')}</div>`; return; }
+  const slot = $('#cpSlot'); if (!slot) return;
+  if (!CP.el) {
+    CP.el = document.createElement('div'); CP.el.className = 'cp-map';
+    slot.replaceChildren(CP.el);
+    CP.map = window.L.map(CP.el, { zoomControl: false, attributionControl: true, tap: true, worldCopyJump: false, zoomSnap: .5 });
+    CP.zoom = window.L.control.zoom({ position: 'topleft' }).addTo(CP.map);
+    CP.layers = cpBaseLayers(); CP.layers[CP.base].addTo(CP.map);
+    window.L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(CP.map);
+    const lbl = () => CP.el.classList.toggle('lbl', CP.map.getZoom() >= 15.5); CP.map.on('zoomend', lbl);
+    cpFit(false); lbl();
+  } else { slot.replaceChildren(CP.el); CP.map.invalidateSize(); }
+  CP.zoom.setPosition(S.lang === 'ar' ? 'topright' : 'topleft');
+  cpMarkers();
+  const lb = $('#cpLayerBtn'); if (lb) lb.classList.toggle('on', CP.base === 'sat');
+  if (S.cp.sel && cpHasLoc(S.cp.sel)) { const p = CP_PLACES[S.cp.sel]; CP.map.setView([p.lat, p.lng], Math.max(CP.map.getZoom(), 17), { animate: false }); }
+  setTimeout(() => CP.map && CP.map.invalidateSize(), 60);
+}
+
+function cpSetFull(on) {
+  CP.full = on; const w = $('#cpWrap'); if (!w) return;
+  w.classList.toggle('full', on); document.body.classList.toggle('cp-noscroll', on);
+  const b = $('#cpFullBtn'); if (b) { b.innerHTML = cpIcon(on ? 'unfull' : 'full'); b.setAttribute('aria-label', t(on ? 'Close full screen' : 'Full screen')); }
+  setTimeout(() => { if (!CP.map) return; CP.map.invalidateSize({ pan: false }); const id = S.cp.sel; if (id && cpHasLoc(id)) CP.map.setView([CP_PLACES[id].lat, CP_PLACES[id].lng], CP.map.getZoom(), { animate: false }); else cpFit(false); }, 60);
+}
+
+Object.assign(H, {
+  cpday: el => { S.cp.day = +el.dataset.k; S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpsel: el => cpSelect(el.dataset.k),
+  cpclose: () => { S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpstep: el => { const ord = cpOrder(cpDay()); const i = ord.indexOf(S.cp.sel); cpSelect(ord[(i + +el.dataset.k + ord.length) % ord.length], true); },
+  cpfit: () => { S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpfull: () => cpSetFull(!CP.full),
+  cplayer: el => { if (!CP.map) return; CP.map.removeLayer(CP.layers[CP.base]); CP.base = CP.base === 'map' ? 'sat' : 'map'; CP.layers[CP.base].addTo(CP.map); el.classList.toggle('on', CP.base === 'sat'); el.setAttribute('aria-label', t(CP.base === 'sat' ? 'Map' : 'Satellite')); },
+  cploc: () => {
+    if (!navigator.geolocation || !CP.map) return toast(t('Could not get your location'));
+    navigator.geolocation.getCurrentPosition(pos => {
+      const ll = [pos.coords.latitude, pos.coords.longitude];
+      if (CP.me) CP.me.remove();
+      CP.me = window.L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(CP.map);
+      CP.map.flyTo(ll, 16, { duration: cpReduce() ? 0 : .8 });
+    }, () => toast(t('Could not get your location')), { enableHighAccuracy: true, timeout: 10000 });
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && CP.full) cpSetFull(false); });
 
 /* ---------------- start ---------------- */
 applyTheme(); render();
