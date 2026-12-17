@@ -2231,7 +2231,7 @@ const cpOrder = day => { const r = []; day.stops.forEach(s => { if (!r.includes(
 const cpHasLoc = id => CP_PLACES[id].lat != null;
 
 function cpIcon(name) {
-  const P = { fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', loc: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>', layers: '<path d="M12 3 2 8.5 12 14l10-5.5L12 3z"/><path d="m2 15.5 10 5.5 10-5.5"/>', full: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>', unfull: '<path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>', dir: '<path d="M12 2 2 12l10 10 10-10L12 2z"/><path d="M9 13v-2h5V9l3 3-3 3v-2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>' };
+  const P = { fit: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>', loc: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>', layers: '<path d="M12 3 2 8.5 12 14l10-5.5L12 3z"/><path d="m2 15.5 10 5.5 10-5.5"/>', full: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>', unfull: '<path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>', dir: '<path d="M12 2 2 12l10 10 10-10L12 2z"/><path d="M9 13v-2h5V9l3 3-3 3v-2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>' };
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name]}</svg>`;
 }
 
