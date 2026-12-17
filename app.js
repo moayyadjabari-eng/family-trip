@@ -139,7 +139,7 @@ const inCur = (a, c) => c === S.cur ? '' : ` ≈ ${money(fromBase(toBase(a, c)))
 const CUR_NAME = { USD: 'US dollar', JOD: 'Jordanian dinar', EGP: 'Egyptian pound', SAR: 'Saudi riyal', CHF: 'Swiss franc', ILS: 'Israeli shekel' };
 let DOC = null; // { curs, main } while a PDF is being built
 const docCurs = () => DOC?.curs || CURS;
-const rateLine = (list = DOC ? docCurs() : CURS) => { const l = list.filter(c => c !== 'USD'); return l.length ? `1 ${t('USD')} = ${l.map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}` : ''; };
+const rateLine = (list = CURS) => { const l = list.filter(c => c !== 'USD'); return l.length ? `1 ${t('USD')} = ${l.map(c => `${rateNum(perUsd(c))} ${t(c)}`).join(' = ')}` : ''; };
 const toBase = (a, c) => Number(a) / (rates()[c] || 1);
 const fromBase = (a, c = S.cur) => a * (rates()[c] || 1);
 const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -972,7 +972,7 @@ function moneyView() {
   const summary = `<div class="card"><div class="row between"><div><div class="muted small">${t('Your balance')}</div>
     <div class="money-big ${mine.net > 0.005 ? 'good' : mine.net < -0.005 ? 'bad' : ''}">${money(Math.abs(fromBase(mine.net)))}</div>
     <div class="small muted">${mine.net > 0.005 ? t('You are owed') : mine.net < -0.005 ? t('You owe') : t('All settled')}</div></div>
-    <button class="btn sec sm" data-a="statement" data-k="${me()}">${t('Statement')}</button></div>
+    <button class="btn sec sm" data-a="statement" data-k="${me()}">${t('Financial statement')}</button></div>
     <div class="row small muted" style="margin-top:8px;gap:16px"><span>${t('Total paid')}: <b>${money(fromBase(mine.paid))}</b></span><span>${t('Total share')}: <b>${money(fromBase(mine.share))}</b></span></div></div>`;
   const segs = all ? [['overview', '📊 Overview'], ['expenses', '🧾 Bills'], ['balances', '⚖️ Balances'], ['settle', '🤝 Settle up']] : [['expenses', '🧾 Bills']];
   if (!segs.find(s => s[0] === S.moneyTab)) S.moneyTab = segs[0][0];
@@ -1146,6 +1146,8 @@ Object.assign(AR, {'Currencies in the file':'العملات في الملف','Ch
 Object.assign(AR, {'SAR':'ريال','CHF':'فرنك','1 US dollar equals':'1 دولار أمريكي يساوي','Official central bank rates':'أسعار البنوك المركزية الرسمية','Jordan, Egypt, Saudi Arabia and Switzerland central banks':'البنك المركزي الأردني والمصري والسعودي والسويسري','Use these rates':'استخدم هذه الأسعار'});
 Object.assign(AR, {'Making the PDF…':'جارٍ تجهيز ملف PDF…','Could not make the PDF. Try again.':'تعذّر تجهيز ملف PDF. حاول مرة أخرى.','Download PDF':'تنزيل PDF','Download receipt':'تنزيل الإيصال (PDF)'});
 Object.assign(AR, {"Money statement": "كشف حساب", "Family statement": "كشف حساب العائلة", "Trip expense statement": "كشف مصاريف الرحلة", "Payment receipt": "إيصال دفع", "Receipt no.": "رقم الإيصال", "Statement no.": "رقم الكشف", "Dates covered": "الفترة", "Exchange rate": "سعر الصرف", "Shared trip expenses": "المصاريف المشتركة للرحلة", "Amount you owe": "الرصيد المستحق عليك", "Amount owed to you": "الرصيد المستحق لك", "to pay": "مدين", "to receive": "دائن", "all even": "مسدَّد", "Account summary": "ملخص الحساب", "Opening balance": "الرصيد الافتتاحي", "Closing balance": "الرصيد الختامي", "Your share of the bills": "حصتك من الفواتير", "Family share of the bills": "حصة العائلة من الفواتير", "Bills you paid": "فواتير مدفوعة منك", "Bills the family paid": "فواتير مدفوعة من العائلة", "Money you sent": "دفعات مُرسلة", "Money you got": "دفعات مُستلمة", "Amounts to pay": "مبالغ مستحقة الدفع", "Amounts to receive": "مبالغ مستحقة القبض", "Pay to": "المستفيد", "Payer": "الدافع", "Paid by": "الدافع", "Account holder": "صاحب الحساب", "Transaction details": "تفاصيل الحركات", "Your part": "مدين", "Paid or sent": "دائن", "Description": "البيان", "Notes": "ملاحظات", "Made on": "تاريخ الإصدار", "Total amount": "المبلغ الإجمالي", "Paid for": "البيان", "Amount on each person": "توزيع المبلغ على الأشخاص", "Status": "الحالة", "Paid the bill": "دافع الفاتورة", "Owes {a}": "مستحق لـ{a}", "Recorded by": "أدخلها", "Items": "الأصناف", "Shared by": "مشترك بين", "Not split yet": "مبلغ غير موزّع", "For": "إلى", "All trip members": "جميع أفراد الرحلة", "Total trip spending": "إجمالي مصاريف الرحلة", "Spending by type": "المصاريف حسب النوع", "Every bill": "تفاصيل الفواتير", "Totals for each person": "الإجماليات لكل شخص", "No bills yet": "لا توجد فواتير بعد", "Download receipt": "تنزيل الإيصال", "Whole trip": "الرحلة كاملة", "Every bill, with what each person owes": "كل فاتورة مع حصة كل شخص", "All receipts": "جميع الإيصالات", "One receipt for each bill": "إيصال لكل فاتورة", "Paid by {a}": "الدافع: {a}", "Your part of a {a} bill": "حصتك من فاتورة بقيمة {a}", "Bill paid by you": "فاتورة مدفوعة منك", "Bill paid by {a}": "فاتورة مدفوعة من {a}", "Payment to {a}": "دفعة إلى {a}", "Payment from {a}": "دفعة من {a}", "paid by {a}": "الدافع: {a}", "Total": "المجموع", "You are all even. Nobody needs to pay anything.": "لا توجد مبالغ مستحقة على هذا الحساب.", "“Your part” is your share of each bill. “Paid or sent” is bills you paid and money you sent to others.": "المبالغ في عمود «مدين» هي حصتك من كل فاتورة، والمبالغ في عمود «دائن» هي الفواتير التي دفعتها والدفعات التي أرسلتها.", "Other currencies are changed using the rate at the top.": "المبالغ بالعملات الأخرى محوّلة بسعر الصرف المبيّن أعلاه.", "You pay back the exact people who paid for you.": "يُسدَّد كل مبلغ مباشرةً للشخص الذي دفعه عنك.", "If something looks wrong, tell the trip organizer.": "في حال وجود أي ملاحظة على هذا الكشف، يرجى مراجعة منظم الرحلة.", "Print or save as PDF": "طباعة / حفظ PDF"});
+Object.assign(AR, {"Financial Statement": "كشف حساب مالي", "Family Financial Statement": "كشف حساب مالي للعائلة", "Trip Financial Statement": "الكشف المالي للرحلة", "Payment Receipt": "إيصال دفع", "Balance due": "الرصيد المستحق عليك", "Balance in your favour": "الرصيد المستحق لك", "Payments due": "مبالغ مستحقة الدفع", "Amounts receivable": "مبالغ مستحقة القبض", "Payee": "المستفيد", "Your share of expenses": "حصتك من المصاريف", "Family share of expenses": "حصة العائلة من المصاريف", "Expenses paid by you": "مصاريف مسدَّدة من قِبلك", "Expenses paid by the family": "مصاريف مسدَّدة من قِبل العائلة", "Settlements paid": "تسويات مدفوعة", "Settlements received": "تسويات مقبوضة", "Statement period": "فترة الكشف", "Date of issue": "تاريخ الإصدار", "Share of an expense totalling {a}": "حصتك من مصروف إجماليه {a}", "Expense settled by you": "مصروف مسدَّد من قِبلك", "Expense settled by {a}": "مصروف مسدَّد من قِبل {a}", "Settlement to {a}": "دفعة تسوية إلى {a}", "Settlement from {a}": "دفعة تسوية من {a}", "Debit": "مدين", "Credit": "دائن", "Dr": "مدين", "Cr": "دائن", "settled": "مسدَّد", "Debit entries are your share of each expense. Credit entries are expenses you paid and settlements you made.": "القيود المدينة تمثل حصتك من كل مصروف، والقيود الدائنة تمثل المصاريف التي سددتها والتسويات التي دفعتها.", "Amounts in other currencies are converted at the exchange rates shown above.": "المبالغ بالعملات الأخرى محوّلة بأسعار الصرف المبيّنة أعلاه.", "Each amount is settled directly with the person who paid it on your behalf.": "يُسدَّد كل مبلغ مباشرةً إلى الشخص الذي دفعه نيابةً عنك.", "Please report any discrepancy to the trip organiser.": "يرجى إبلاغ منظم الرحلة عن أي اختلاف في هذا الكشف.", "There are no outstanding amounts on this account.": "لا توجد مبالغ مستحقة على هذا الحساب.", "Description": "البيان", "Allocation by person": "توزيع المبلغ على الأشخاص", "Payable to {a}": "مستحق لـ {a}", "Payer": "الدافع", "Entered by": "أُدخل بواسطة", "Unallocated amount": "مبلغ غير موزّع", "Expense details": "تفاصيل المصاريف", "Expenses by category": "المصاريف حسب الفئة", "Summary by member": "ملخص حسب الفرد", "Total trip expenses": "إجمالي مصاريف الرحلة", "Prepared for": "مُعدّ لـ", "Share of expenses": "الحصة من المصاريف", "Expenses paid": "المصاريف المسدَّدة", "No expenses recorded": "لا توجد مصاريف مسجّلة", "expenses": "مصاريف", "Shared trip expenses": "المصاريف المشتركة للرحلة", "Print or save as PDF": "طباعة أو حفظ PDF", "Final statements": "الكشوف المالية الختامية", "Download all statements": "تنزيل جميع الكشوف", "Download all family statements": "تنزيل كشوف جميع العائلات", "All receipts": "جميع الإيصالات", "One receipt for each bill": "إيصال لكل مصروف", "Family financial statements": "كشوف الحسابات المالية للعائلات", "Personal financial statements": "كشوف الحسابات المالية الشخصية", "Every expense, with each person's share": "كل مصروف مع حصة كل فرد"});
+Object.assign(AR, {'Financial statement':'كشف حساب مالي'});
 // S.nav is a stack of route ids. The first entry is the tab root.
 // Family roots: home, trip, news, mine (+ ideas, money from Home).
 // Organizer roots: dash, build, inbox, omoney (+ msgs, people, settings from the Dashboard).
@@ -1604,7 +1606,7 @@ function statementData(pid) {
 }
 function statementText(pid) {
   const { lines, b, tr, settl } = statementData(pid); const C = S.cur;
-  let s = `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${t('Statement')} · ${trT(trip().name)}\n\n`;
+  let s = `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${t('Financial statement')} · ${trT(trip().name)}\n\n`;
   for (const e of lines) s += `${fmtDay(e.spent_on)} · ${trT(e.title)}: ${e.shares[pid] ? money(e.shares[pid], e.currency) : '—'}${e.paid_by === pid ? ` (${t('paid')} ${money(e.amount, e.currency)})` : ''}\n`;
   for (const x of settl) s += `${t('Payment history')}: ${nameOf(x.from_member)} → ${nameOf(x.to_member)} ${money(x.amount, x.currency)}\n`;
   s += `\n${t('Total share')}: ${money(fromBase(b.share, C), C)}\n${t('Total paid')}: ${money(fromBase(b.paid, C), C)}\n${t('Net')}: ${b.net >= 0 ? '+' : '−'}${money(Math.abs(fromBase(b.net, C)), C)}\n`;
@@ -1615,8 +1617,8 @@ function statementSheet(pid) {
   sheetRender = null; F = null;
   openSheet(() => {
     const { lines, b, tr } = statementData(pid); const m = member(pid);
-    const subj = `${t('Statement')} · ${trT(trip().name)} · ${nameOf(pid)}`; const body = statementText(pid);
-    return `${sheetHead(t('Statement') + ' · ' + esc(nameOf(pid)))}
+    const subj = `${t('Financial statement')} · ${trT(trip().name)} · ${nameOf(pid)}`; const body = statementText(pid);
+    return `${sheetHead(t('Financial statement') + ' · ' + esc(nameOf(pid)))}
       <div class="card statement"><table>
       ${lines.map(e => `<tr><td>${fmtDay(e.spent_on)}<br><span class="muted">${esc(trT(e.title))}${e.paid_by === pid ? ` · ${t('paid')} ${money(e.amount, e.currency)}` : ''}</span></td><td>${e.shares[pid] ? money(e.shares[pid], e.currency) + (e.currency !== S.cur ? `<br><span class="muted small">≈ ${money(fromBase(toBase(e.shares[pid], e.currency)))}</span>` : '') : '—'}</td></tr>`).join('')}
       <tr><td><b>${t('Total share')}</b></td><td><b>${money(fromBase(b.share))}</b></td></tr>
@@ -1655,57 +1657,57 @@ function statementBody(pid) {
   const ev = [];
   for (const e of lines) {
     const ref = String(e.id).replace(/-/g, '').slice(0, 6).toUpperCase(); const sh = myShare(e);
-    if (sh) ev.push({ d: e.spent_on, ref, raw: 1, t: e.title, sub: `${t('Your part of a {a} bill', { a: money(e.amount, e.currency) })}${e.currency !== C ? ' · ' + money(sh, e.currency) : ''}${fam ? ' · ' + ids.filter(i => e.shares[i]).map(i => `${nameOf(i).split(' ')[0]} ${money(e.shares[i], e.currency)}`).join(', ') : ''}${!inF(e.paid_by) ? ' · ' + t('paid by {a}', { a: nameOf(e.paid_by) }) : ''}`, dr: toBase(sh, e.currency), cr: 0 });
-    if (inF(e.paid_by)) ev.push({ d: e.spent_on, ref, raw: 1, t: e.title, sub: `${fam ? t('Bill paid by {a}', { a: nameOf(e.paid_by) }) : t('Bill paid by you')}${e.currency !== C ? ' · ' + money(e.amount, e.currency) : ''}`, dr: 0, cr: toBase(e.amount, e.currency) });
+    if (sh) ev.push({ d: e.spent_on, ref, raw: 1, t: e.title, sub: `${t('Share of an expense totalling {a}', { a: money(e.amount, e.currency) })}${e.currency !== C ? ' · ' + money(sh, e.currency) : ''}${fam ? ' · ' + ids.filter(i => e.shares[i]).map(i => `${nameOf(i).split(' ')[0]} ${money(e.shares[i], e.currency)}`).join(', ') : ''}${!inF(e.paid_by) ? ' · ' + t('paid by {a}', { a: nameOf(e.paid_by) }) : ''}`, dr: toBase(sh, e.currency), cr: 0 });
+    if (inF(e.paid_by)) ev.push({ d: e.spent_on, ref, raw: 1, t: e.title, sub: `${fam ? t('Expense settled by {a}', { a: nameOf(e.paid_by) }) : t('Expense settled by you')}${e.currency !== C ? ' · ' + money(e.amount, e.currency) : ''}`, dr: 0, cr: toBase(e.amount, e.currency) });
   }
   for (const x of settl) { const sent = inF(x.from_member);
-    ev.push({ d: String(x.created_at).slice(0, 10), ref: String(x.id).replace(/-/g, '').slice(0, 6).toUpperCase(), t: sent ? t('Payment to {a}', { a: nameOf(x.to_member) }) : t('Payment from {a}', { a: nameOf(x.from_member) }), sub: x.currency !== C ? money(x.amount, x.currency) : '', cr: sent ? toBase(x.amount, x.currency) : 0, dr: sent ? 0 : toBase(x.amount, x.currency) }); }
+    ev.push({ d: String(x.created_at).slice(0, 10), ref: String(x.id).replace(/-/g, '').slice(0, 6).toUpperCase(), t: sent ? t('Settlement to {a}', { a: nameOf(x.to_member) }) : t('Settlement from {a}', { a: nameOf(x.from_member) }), sub: x.currency !== C ? money(x.amount, x.currency) : '', cr: sent ? toBase(x.amount, x.currency) : 0, dr: sent ? 0 : toBase(x.amount, x.currency) }); }
   ev.sort((a, c) => a.d < c.d ? -1 : a.d > c.d ? 1 : 0);
-  const BAL = v => v < -0.005 ? `${N(v)} <span class="dc">${t('to pay')}</span>` : v > 0.005 ? `${N(v)} <span class="dc">${t('to receive')}</span>` : N(0);
+  const BAL = v => v < -0.005 ? `${N(v)} <span class="dc">${t('Dr')}</span>` : v > 0.005 ? `${N(v)} <span class="dc">${t('Cr')}</span>` : N(0);
   let run = 0; const rows = ev.map(x => { run += x.cr - x.dr; return `<tr><td class="nw">${fmtDay(x.d, { day: '2-digit', month: 'short', year: 'numeric' })}<div class="ref">${t('No.')} ${x.ref}</div></td><td>${x.raw ? docTitle(x.t) : E(x.t)}${x.sub ? `<div class="sub">${E(x.sub)}</div>` : ''}</td><td class="n">${x.dr ? N(x.dr) : ''}</td><td class="n">${x.cr ? N(x.cr) : ''}</td><td class="n">${BAL(run)}</td></tr>`; }).join('');
   const totDr = ev.reduce((a, x) => a + x.dr, 0), totCr = ev.reduce((a, x) => a + x.cr, 0); const net = b.net;
   const pay = tr.filter(x => x.from === pid), get = tr.filter(x => x.to === pid); const bal = balances();
   const first = ev[0]?.d || days[0], last = ev.at(-1)?.d || days.at(-1);
   const no = (fam ? 'F' + String(hashS(pid)).replace(/\W/g, '').slice(1, 7).toUpperCase() : 'P' + String(pid).replace(/-/g, '').slice(0, 6).toUpperCase()) + '-' + today().replace(/-/g, '');
   const D2 = d => fmtDay(d, { day: 'numeric', month: 'long', year: 'numeric' });
-  const owe = net < -0.005, due = owe ? t('Amount you owe') : net > 0.005 ? t('Amount owed to you') : t('Balance');
+  const owe = net < -0.005, due = owe ? t('Balance due') : net > 0.005 ? t('Balance in your favour') : t('Balance');
   const ptab = (list, head, nameKey) => `<table class="grid"><thead><tr><th>${head}</th><th class="n">${t('Amount')} (${C})</th>${docCurs().filter(c => c !== C).map(c => `<th class="n">${t(c)}</th>`).join('')}</tr></thead><tbody>
     ${list.map(x => `<tr><td>${E(lab(x[nameKey]))}</td><td class="n b">${N(x.amount)}</td>${docCurs().filter(c => c !== C).map(c => `<td class="n">${NC(x.amount, c)}</td>`).join('')}</tr>`).join('')}</tbody>
     ${list.length > 1 ? `<tfoot><tr><td>${t('Total')}</td><td class="n b">${N(list.reduce((a, x) => a + x.amount, 0))}</td>${docCurs().filter(c => c !== C).map(c => `<td class="n">${NC(list.reduce((a, x) => a + x.amount, 0), c)}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
   return `<section class="page">
   <div class="lh"><div><div class="org">${E(trT(trip().name))}</div><div class="orgsub">${t('Shared trip expenses')} · ${fmtDay(trip().start, { day: 'numeric', month: 'short' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
-    <div class="title">${fam ? t('Family statement') : t('Money statement')}</div></div>
+    <div class="title">${fam ? t('Family Financial Statement') : t('Financial Statement')}</div></div>
   <div class="hdr">
     <div class="to"><div class="lbl">${fam ? t('Family') : t('Account holder')}</div><div class="nm">${E(label)}</div>${fam ? `<div>${ids.map(i => E(nameOf(i))).join(', ')}</div>` : `${m.household ? `<div>${E(trT(m.household))}</div>` : ''}`}</div>
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${D2(today())}</td></tr>
-      <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${D2(last)}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr>
+      <tr><td>${t('Statement period')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${D2(last)}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr>
       <tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
   <table class="due"><tr><td>${due}</td><td class="n">${N(net)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${NC(net, c)} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   <h3>${t('Account summary')}</h3>
   <table class="sum"><tr><td>${t('Opening balance')}</td><td class="n">${N(0)}</td></tr>
-    <tr><td>${fam ? t('Family share of the bills') : t('Your share of the bills')}</td><td class="n">− ${N(b.share)}</td></tr>
-    <tr><td>${fam ? t('Bills the family paid') : t('Bills you paid')}</td><td class="n">+ ${N(b.paid)}</td></tr>
-    ${b.sent ? `<tr><td>${t('Money you sent')}</td><td class="n">+ ${N(b.sent)}</td></tr>` : ''}${b.recv ? `<tr><td>${t('Money you got')}</td><td class="n">− ${N(b.recv)}</td></tr>` : ''}
-    <tr class="tot"><td>${t('Closing balance')} (${owe ? t('to pay') : net > 0.005 ? t('to receive') : t('all even')})</td><td class="n">${N(net)}</td></tr></table>
-  ${pay.length ? `<h3>${t('Amounts to pay')}</h3>${ptab(pay, t('Pay to'), 'to')}` : ''}
-  ${get.length ? `<h3>${t('Amounts to receive')}</h3>${ptab(get, t('Payer'), 'from')}` : ''}
-  ${!pay.length && !get.length ? `<p class="note">${t('You are all even. Nobody needs to pay anything.')}</p>` : ''}
-  ${fam ? `<h3>${t('Family members')}</h3><table class="grid"><thead><tr><th>${t('Name')}</th><th class="n">${t('Share of bills')}</th><th class="n">${t('Bills paid')}</th><th class="n">${t('Balance')}</th></tr></thead><tbody>${ids.map(i => { const x = bal[i] || { share: 0, paid: 0, net: 0 }; return `<tr><td>${E(nameOf(i))}</td><td class="n">${N(x.share)}</td><td class="n">${N(x.paid)}</td><td class="n">${BAL(x.net)}</td></tr>`; }).join('')}</tbody>
+    <tr><td>${fam ? t('Family share of expenses') : t('Your share of expenses')}</td><td class="n">− ${N(b.share)}</td></tr>
+    <tr><td>${fam ? t('Expenses paid by the family') : t('Expenses paid by you')}</td><td class="n">+ ${N(b.paid)}</td></tr>
+    ${b.sent ? `<tr><td>${t('Settlements paid')}</td><td class="n">+ ${N(b.sent)}</td></tr>` : ''}${b.recv ? `<tr><td>${t('Settlements received')}</td><td class="n">− ${N(b.recv)}</td></tr>` : ''}
+    <tr class="tot"><td>${t('Closing balance')} (${owe ? t('Dr') : net > 0.005 ? t('Cr') : t('settled')})</td><td class="n">${N(net)}</td></tr></table>
+  ${pay.length ? `<h3>${t('Payments due')}</h3>${ptab(pay, t('Payee'), 'to')}` : ''}
+  ${get.length ? `<h3>${t('Amounts receivable')}</h3>${ptab(get, t('Payer'), 'from')}` : ''}
+  ${!pay.length && !get.length ? `<p class="note">${t('There are no outstanding amounts on this account.')}</p>` : ''}
+  ${fam ? `<h3>${t('Family members')}</h3><table class="grid"><thead><tr><th>${t('Name')}</th><th class="n">${t('Share of expenses')}</th><th class="n">${t('Expenses paid')}</th><th class="n">${t('Balance')}</th></tr></thead><tbody>${ids.map(i => { const x = bal[i] || { share: 0, paid: 0, net: 0 }; return `<tr><td>${E(nameOf(i))}</td><td class="n">${N(x.share)}</td><td class="n">${N(x.paid)}</td><td class="n">${BAL(x.net)}</td></tr>`; }).join('')}</tbody>
     <tfoot><tr><td>${t('Total')}</td><td class="n">${N(b.share)}</td><td class="n">${N(b.paid)}</td><td class="n">${BAL(net)}</td></tr></tfoot></table>` : ''}
   <h3>${t('Transaction details')}</h3>
-  <table class="grid tx"><thead><tr><th>${t('Date')}</th><th>${t('Description')}</th><th class="n">${t('Your part')}</th><th class="n">${t('Paid or sent')}</th><th class="n">${t('Balance')}</th></tr></thead>
+  <table class="grid tx"><thead><tr><th>${t('Date')}</th><th>${t('Description')}</th><th class="n">${t('Debit')}</th><th class="n">${t('Credit')}</th><th class="n">${t('Balance')}</th></tr></thead>
   <tbody><tr><td class="nw">${fmtDay(first, { day: '2-digit', month: 'short', year: 'numeric' })}</td><td>${t('Opening balance')}</td><td></td><td></td><td class="n">${N(0)}</td></tr>${rows}</tbody>
   <tfoot><tr><td colspan="2">${t('Total')}</td><td class="n">${N(totDr)}</td><td class="n">${N(totCr)}</td><td class="n">${BAL(net)}</td></tr></tfoot></table>
   <div class="notes"><b>${t('Notes')}</b><ol>
-    <li>${t('“Your part” is your share of each bill. “Paid or sent” is bills you paid and money you sent to others.')}</li>
-    <li>${t('Other currencies are changed using the rate at the top.')}</li>
-    <li>${t('You pay back the exact people who paid for you.')}</li>
-    <li>${t('If something looks wrong, tell the trip organizer.')}</li></ol></div>
-  <div class="foot"><span>${E(trT(trip().name))} · ${no}</span><span>${t('Made on')} ${D2(today())}</span></div></section>`;
+    <li>${t('Debit entries are your share of each expense. Credit entries are expenses you paid and settlements you made.')}</li>
+    <li>${t('Amounts in other currencies are converted at the exchange rates shown above.')}</li>
+    <li>${t('Each amount is settled directly with the person who paid it on your behalf.')}</li>
+    <li>${t('Please report any discrepancy to the trip organiser.')}</li></ol></div>
+  <div class="foot"><span>${E(trT(trip().name))} · ${no}</span><span>${t('Date of issue')} ${D2(today())}</span></div></section>`;
 }
 function statementDoc(pids, bodies, title) {
   const ar = S.lang === 'ar';
-  return `<!doctype html><html lang="${S.lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title || t('Money statement'))} · ${esc(trT(trip().name))}</title>
+  return `<!doctype html><html lang="${S.lang}" dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title || t('Financial Statement'))} · ${esc(trT(trip().name))}</title>
 <style>@page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}
 body{margin:0;background:#e9e9e9;color:#1a1a1a;font:12.5px/1.45 ${ar ? 'Tahoma,"Noto Naskh Arabic","Segoe UI",Arial' : '"Helvetica Neue",Helvetica,Arial'},sans-serif}
 .page{background:#fff;max-width:794px;margin:16px auto;padding:44px 48px 28px;box-shadow:0 0 0 1px #d6d6d6}.page+.page{page-break-before:always}
@@ -1737,7 +1739,7 @@ function docNum(x, c) { return new Intl.NumberFormat(locale(), { minimumFraction
 function docHead(title, no, extra) {
   return `<div class="lh"><div><div class="org">${esc(trT(trip().name))}</div><div class="orgsub">${t('Shared trip expenses')} · ${fmtDay(trip().start, { day: 'numeric', month: 'short' })} – ${fmtDay(trip().end, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div><div class="title">${title}${no ? `<div class="tno">${no}</div>` : ''}</div></div>${extra || ''}`;
 }
-function docFoot(no) { const D2 = d => fmtDay(d, { day: 'numeric', month: 'long', year: 'numeric' }); return `<div class="foot"><span>${esc(trT(trip().name))}${no ? ' · ' + no : ''}</span><span>${t('Made on')} ${D2(today())}</span></div>`; }
+function docFoot(no) { const D2 = d => fmtDay(d, { day: 'numeric', month: 'long', year: 'numeric' }); return `<div class="foot"><span>${esc(trT(trip().name))}${no ? ' · ' + no : ''}</span><span>${t('Date of issue')} ${D2(today())}</span></div>`; }
 function billRef(e) { return 'R-' + String(e.id).replace(/-/g, '').slice(0, 6).toUpperCase(); }
 function billNotes(e) {
   const m = e.method && METHODS[e.method] ? t(METHODS[e.method][1]) : '';
@@ -1749,19 +1751,19 @@ function receiptBody(id) {
   const rows = Object.entries(e.shares).filter(([, v]) => +v).sort((a, b) => b[1] - a[1]);
   const tot = rows.reduce((a, [, v]) => a + +v, 0);
   const oth = docCurs().filter(x => x !== c); const conv = oth.length > 0; const cv = (v, x) => docNum(fromBase(toBase(v, c), x));
-  return `<section class="page">${docHead(t('Payment receipt'), no)}
-  <div class="hdr"><div class="to"><div class="lbl">${t('Paid for')}</div><div class="nm">${docTitle(e.title)}</div><div class="sub">${esc(billNotes(e))}</div>${e.note ? `<div class="memo">${esc(e.note)}</div>` : ''}</div>
+  return `<section class="page">${docHead(t('Payment Receipt'), no)}
+  <div class="hdr"><div class="to"><div class="lbl">${t('Description')}</div><div class="nm">${docTitle(e.title)}</div><div class="sub">${esc(billNotes(e))}</div>${e.note ? `<div class="memo">${esc(e.note)}</div>` : ''}</div>
     <table class="info"><tr><td>${t('Receipt no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(e.spent_on, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
       <tr><td>${t('Paid by')}</td><td>${esc(nameOf(e.paid_by))}</td></tr>${e.method && METHODS[e.method] ? `<tr><td>${t('Payment method')}</td><td>${t(METHODS[e.method][1])}</td></tr>` : ''}
       <tr><td>${t('Currency')}</td><td>${c}</td></tr>${conv ? `<tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr>` : ''}</table></div>
   <table class="due"><tr><td>${t('Total amount')}</td><td class="n">${docNum(+e.amount)} ${c}${conv ? `<div class="sub">${oth.map(x => `<bdi>${cv(e.amount, x)} ${t(x)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
   ${sp.mode === 'items' && sp.items && sp.items.some(i => num(i.price)) ? `<h3>${t('Items')}</h3><table class="grid"><thead><tr><th>${t('Item')}</th><th>${t('Shared by')}</th><th class="n">${t('Amount')} (${c})</th></tr></thead><tbody>${sp.items.filter(i => num(i.price)).map(i => `<tr><td>${i.name ? docTitle(i.name) : t('Item')}</td><td>${i.people.map(p => esc(nameOf(p))).join(', ')}</td><td class="n">${docNum(num(i.price))}</td></tr>`).join('')}</tbody></table>` : ''}
-  <h3>${t('Amount on each person')}</h3>
+  <h3>${t('Allocation by person')}</h3>
   <table class="grid"><thead><tr><th>#</th><th>${t('Name')}</th><th class="n">${t('Amount')} (${c})</th>${oth.map(x => `<th class="n">${x}</th>`).join('')}<th>${t('Status')}</th></tr></thead><tbody>
-  ${rows.map(([pid, v], i) => `<tr><td>${i + 1}</td><td>${esc(nameOf(pid))}</td><td class="n b">${docNum(+v)}</td>${oth.map(x => `<td class="n">${cv(+v, x)}</td>`).join('')}<td class="st">${pid === e.paid_by ? t('Paid the bill') : t('Owes {a}', { a: nameOf(e.paid_by) })}</td></tr>`).join('')}</tbody>
+  ${rows.map(([pid, v], i) => `<tr><td>${i + 1}</td><td>${esc(nameOf(pid))}</td><td class="n b">${docNum(+v)}</td>${oth.map(x => `<td class="n">${cv(+v, x)}</td>`).join('')}<td class="st">${pid === e.paid_by ? t('Payer') : t('Payable to {a}', { a: nameOf(e.paid_by) })}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td></td><td>${t('Total')}</td><td class="n">${docNum(tot)}</td>${oth.map(x => `<td class="n">${cv(tot, x)}</td>`).join('')}<td></td></tr></tfoot></table>
-  ${Math.abs(tot - e.amount) > 0.01 ? `<p class="note">${t('Not split yet')}: ${docNum(e.amount - tot)} ${c}</p>` : ''}
-  <div class="sign"><div>${t('Paid by')}<span>${esc(nameOf(e.paid_by))}</span></div><div>${t('Recorded by')}<span>${esc(nameOf(e.created_by || e.paid_by))}</span></div></div>
+  ${Math.abs(tot - e.amount) > 0.01 ? `<p class="note">${t('Unallocated amount')}: ${docNum(e.amount - tot)} ${c}</p>` : ''}
+  <div class="sign"><div>${t('Paid by')}<span>${esc(nameOf(e.paid_by))}</span></div><div>${t('Entered by')}<span>${esc(nameOf(e.created_by || e.paid_by))}</span></div></div>
   ${docFoot(no)}</section>`;
 }
 function tripReportBody() {
@@ -1774,17 +1776,17 @@ function tripReportBody() {
   const bills = ex.map((e, k) => { const c = e.currency, oth = docCurs().filter(x => x !== c); const rows = Object.entries(e.shares).filter(([, v]) => +v).sort((a, b) => b[1] - a[1]);
     return `<div class="bill"><div class="bh"><div><span class="bn">${k + 1}.</span> <b>${docTitle(e.title)}</b></div><div class="n b">${docNum(+e.amount)} ${c}</div></div>
     <div class="sub">${esc(billNotes(e))} · ${t('Receipt no.')} ${billRef(e)}</div>${e.note ? `<div class="memo">${esc(e.note)}</div>` : ''}
-    <table class="grid sm"><tbody>${rows.map(([pid, v]) => `<tr><td>${esc(nameOf(pid))}${pid === e.paid_by ? ` <span class="st">(${t('Paid the bill')})</span>` : ''}</td><td class="n">${docNum(+v)} ${c}</td>${oth.map(x => `<td class="n muted">${docNum(fromBase(toBase(+v, c), x))} ${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('');
-  return `<section class="page">${docHead(t('Trip expense statement'), no)}
-  <div class="hdr"><div class="to"><div class="lbl">${t('For')}</div><div class="nm">${t('All trip members')}</div><div>${D().members.length} ${t('people')} · ${ex.length} ${t('bills')}</div></div>
+    <table class="grid sm"><tbody>${rows.map(([pid, v]) => `<tr><td>${esc(nameOf(pid))}${pid === e.paid_by ? ` <span class="st">(${t('Payer')})</span>` : ''}</td><td class="n">${docNum(+v)} ${c}</td>${oth.map(x => `<td class="n muted">${docNum(fromBase(toBase(+v, c), x))} ${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }).join('');
+  return `<section class="page">${docHead(t('Trip Financial Statement'), no)}
+  <div class="hdr"><div class="to"><div class="lbl">${t('Prepared for')}</div><div class="nm">${t('All trip members')}</div><div>${D().members.length} ${t('people')} · ${ex.length} ${t('expenses')}</div></div>
     <table class="info"><tr><td>${t('Statement no.')}</td><td>${no}</td></tr><tr><td>${t('Date')}</td><td>${fmtDay(today(), { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr>
-      <tr><td>${t('Dates covered')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${fmtDay(last, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr><tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
-  <table class="due"><tr><td>${t('Total trip spending')}</td><td class="n">${N(total)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${docNum(fromBase(total, c))} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
-  <h3>${t('Spending by type')}</h3><table class="sum">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${t(CAT_NAME[k] || 'Other')}</td><td class="n">${N(v)}</td></tr>`).join('')}<tr class="tot"><td>${t('Total')}</td><td class="n">${N(total)}</td></tr></table>
-  <h3>${t('Every bill')}</h3>${bills || `<p class="note">${t('No bills yet')}</p>`}
-  <h3>${t('Totals for each person')}</h3>
-  <table class="grid"><thead><tr><th>${t('Name')}</th><th class="n">${t('Share of bills')}</th><th class="n">${t('Bills paid')}</th><th class="n">${t('Balance')}</th></tr></thead><tbody>
-  ${D().members.map(m => { const x = bal[m.id] || { share: 0, paid: 0, net: 0 }; return `<tr><td>${esc(nameOf(m.id))}</td><td class="n">${N(x.share)}</td><td class="n">${N(x.paid)}</td><td class="n">${N(x.net)} <span class="dc">${x.net < -0.005 ? t('to pay') : x.net > 0.005 ? t('to receive') : ''}</span></td></tr>`; }).join('')}</tbody>
+      <tr><td>${t('Statement period')}</td><td>${fmtDay(first, { day: 'numeric', month: 'short' })} – ${fmtDay(last, { day: 'numeric', month: 'long', year: 'numeric' })}</td></tr><tr><td>${t('Currency')}</td><td>${C}</td></tr><tr><td>${t('Exchange rate')}</td><td>${rateLine()}</td></tr></table></div>
+  <table class="due"><tr><td>${t('Total trip expenses')}</td><td class="n">${N(total)} ${C}${docCurs().filter(c => c !== C).length ? `<div class="sub">${docCurs().filter(c => c !== C).map(c => `<bdi>${docNum(fromBase(total, c))} ${t(c)}</bdi>`).join(' · ')}</div>` : ''}</td></tr></table>
+  <h3>${t('Expenses by category')}</h3><table class="sum">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<tr><td>${t(CAT_NAME[k] || 'Other')}</td><td class="n">${N(v)}</td></tr>`).join('')}<tr class="tot"><td>${t('Total')}</td><td class="n">${N(total)}</td></tr></table>
+  <h3>${t('Expense details')}</h3>${bills || `<p class="note">${t('No expenses recorded')}</p>`}
+  <h3>${t('Summary by member')}</h3>
+  <table class="grid"><thead><tr><th>${t('Name')}</th><th class="n">${t('Share of expenses')}</th><th class="n">${t('Expenses paid')}</th><th class="n">${t('Balance')}</th></tr></thead><tbody>
+  ${D().members.map(m => { const x = bal[m.id] || { share: 0, paid: 0, net: 0 }; return `<tr><td>${esc(nameOf(m.id))}</td><td class="n">${N(x.share)}</td><td class="n">${N(x.paid)}</td><td class="n">${N(x.net)} <span class="dc">${x.net < -0.005 ? t('Dr') : x.net > 0.005 ? t('Cr') : ''}</span></td></tr>`; }).join('')}</tbody>
   <tfoot><tr><td>${t('Total')}</td><td class="n">${N(D().members.reduce((a, m) => a + (bal[m.id]?.share || 0), 0))}</td><td class="n">${N(D().members.reduce((a, m) => a + (bal[m.id]?.paid || 0), 0))}</td><td></td></tr></tfoot></table>
   ${docFoot(no)}</section>`;
 }
@@ -1829,12 +1831,12 @@ function finalBillsSheet() {
   openSheet(() => {
     const b = balances();
     const houses = [...new Set(D().members.map(m => m.household).filter(Boolean))];
-    const famPart = houses.length ? `<h3 style="margin-top:4px">👪 ${t('Family statements')}</h3><div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sec sm" data-a="stfileallfam">📥 ${t('Download all family statements')}</button></div><div class="card list">${houses.map(h => { const k = 'h:' + h; const n = D().members.filter(m => m.household === h).reduce((a, m) => a + (b[m.id]?.net || 0), 0);
-      return `<div class="li"><span class="lead">👪</span><div class="grow"><b>${esc(houseName(k))}</b><div class="small ${n > 0.005 ? 'good' : n < -0.005 ? 'bad' : 'muted'}">${n >= 0 ? '+' : '−'}${money(Math.abs(fromBase(n)))}</div><div class="small muted">${D().members.filter(m => m.household === h).map(m => esc(nameOf(m.id))).join(' · ')}</div></div><button class="btn sm" data-a="stfile" data-k="${esc(k)}">📥 ${t('Download PDF')}</button></div>`; }).join('')}</div><h3>👤 ${t('Personal statements')}</h3>` : '';
-    return `${sheetHead(t('Final statements'))}<h3 style="margin-top:4px">🧾 ${t('Whole trip')}</h3><div class="card list"><div class="li"><span class="lead">📄</span><div class="grow"><b>${t('Trip expense statement')}</b><div class="small muted">${t('Every bill, with what each person owes')}</div></div><button class="btn sm" data-a="tripfile">📥 ${t('Download PDF')}</button></div><div class="li"><span class="lead">🧾</span><div class="grow"><b>${t('All receipts')}</b><div class="small muted">${t('One receipt for each bill')}</div></div><button class="btn sm" data-a="rcptall">📥 ${t('Download PDF')}</button></div></div>${famPart}<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sm" data-a="stfileall">📥 ${t('Download all statements')}</button></div><div class="card list">${D().members.map(m => {
-      const n = b[m.id]?.net || 0; const subj = `${t('Statement')} · ${trT(trip().name)}`;
+    const famPart = houses.length ? `<h3 style="margin-top:4px">👪 ${t('Family financial statements')}</h3><div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sec sm" data-a="stfileallfam">📥 ${t('Download all family statements')}</button></div><div class="card list">${houses.map(h => { const k = 'h:' + h; const n = D().members.filter(m => m.household === h).reduce((a, m) => a + (b[m.id]?.net || 0), 0);
+      return `<div class="li"><span class="lead">👪</span><div class="grow"><b>${esc(houseName(k))}</b><div class="small ${n > 0.005 ? 'good' : n < -0.005 ? 'bad' : 'muted'}">${n >= 0 ? '+' : '−'}${money(Math.abs(fromBase(n)))}</div><div class="small muted">${D().members.filter(m => m.household === h).map(m => esc(nameOf(m.id))).join(' · ')}</div></div><button class="btn sm" data-a="stfile" data-k="${esc(k)}">📥 ${t('Download PDF')}</button></div>`; }).join('')}</div><h3>👤 ${t('Personal financial statements')}</h3>` : '';
+    return `${sheetHead(t('Final statements'))}<h3 style="margin-top:4px">🧾 ${t('Whole trip')}</h3><div class="card list"><div class="li"><span class="lead">📄</span><div class="grow"><b>${t('Trip Financial Statement')}</b><div class="small muted">${t('Every expense, with each person\'s share')}</div></div><button class="btn sm" data-a="tripfile">📥 ${t('Download PDF')}</button></div><div class="li"><span class="lead">🧾</span><div class="grow"><b>${t('All receipts')}</b><div class="small muted">${t('One receipt for each bill')}</div></div><button class="btn sm" data-a="rcptall">📥 ${t('Download PDF')}</button></div></div>${famPart}<div class="row" style="gap:6px;margin-bottom:8px"><button class="btn sm" data-a="stfileall">📥 ${t('Download all statements')}</button></div><div class="card list">${D().members.map(m => {
+      const n = b[m.id]?.net || 0; const subj = `${t('Financial statement')} · ${trT(trip().name)}`;
       return `<div class="li">${avatar(m.id)}<div class="grow"><b>${esc(nameOf(m.id))}</b><div class="small ${n > 0.005 ? 'good' : n < -0.005 ? 'bad' : 'muted'}">${n >= 0 ? '+' : '−'}${money(Math.abs(fromBase(n)))}</div><div class="small muted">${esc(m.email || t('No email saved'))}</div></div>
-        <button class="btn ghost sm" data-a="statement" data-k="${m.id}">${t('Statement')}</button><button class="icon-btn" data-a="stfile" data-k="${m.id}" title="${t('Download PDF')}">📥</button>
+        <button class="btn ghost sm" data-a="statement" data-k="${m.id}">${t('Financial statement')}</button><button class="icon-btn" data-a="stfile" data-k="${m.id}" title="${t('Download PDF')}">📥</button>
         <a class="icon-btn" style="text-decoration:none" href="mailto:${encodeURIComponent(m.email || '')}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(statementText(m.id))}">✉️</a></div>`;
     }).join('')}</div>`;
   });
@@ -1873,7 +1875,7 @@ function payersView() {
       ${a.want.length ? `<div class="small muted" style="margin-top:10px">${t('Wants back from')}:</div><div class="list" style="margin-top:2px">${a.want.map(x => `<div class="li">${avatar(x.from)}<div class="grow" style="min-width:0"><b>${esc(nameOf(x.from))}</b><div class="amount" style="font-size:15px">${money(fromBase(x.amount))}</div></div>
         <button class="btn sec sm" data-a="remind" data-from="${x.from}" data-to="${x.to}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}" title="${t('Send a reminder')}">🔔</button>
         <button class="btn sm" data-a="settle" data-from="${x.from}" data-to="${x.to}" data-amt="${round2(fromBase(x.amount)).toFixed(2)}" title="${t('Mark as paid')}">✓</button></div>`).join('')}</div>` : `<p class="small muted" style="margin:8px 0 0">${t('Everyone has paid them back.')}</p>`}
-      <div class="row" style="gap:6px;margin-top:10px"><button class="btn sec sm" data-a="payershare" data-k="${a.id}">📋 ${t('Share account')}</button><button class="btn ghost sm" data-a="statement" data-k="${a.id}">📄 ${t('Statement')}</button></div></div>`).join('')
+      <div class="row" style="gap:6px;margin-top:10px"><button class="btn sec sm" data-a="payershare" data-k="${a.id}">📋 ${t('Share account')}</button><button class="btn ghost sm" data-a="statement" data-k="${a.id}">📄 ${t('Financial statement')}</button></div></div>`).join('')
     : emptyState('💳', t('No one has paid for others yet.'), t('When someone pays a bill for others, their account shows up here.')));
 }
 function viewAsSheet() {
@@ -2119,15 +2121,15 @@ const H = {
   rmavatar: el => act('set_avatar', { member_id: el.dataset.k, data: '' }, 'Saved').then(rerenderSheet).catch(() => {}),
   copy: async el => { try { await navigator.clipboard.writeText(el.dataset.text); toast(t('Copied')); } catch { toast('—'); } },
   print: () => window.print(),
-  stfile: el => { const k = el.dataset.k; downloadStatement([k], k.startsWith('h:') ? `Family statement - ${k.slice(2)} - ${trip().name}` : `Statement - ${member(k)?.name || ''} - ${trip().name}`); },
-  stfileallfam: () => downloadStatement([...new Set(D().members.map(m => m.household).filter(Boolean))].map(h => 'h:' + h), `Family statements - ${trip().name}`),
+  stfile: el => { const k = el.dataset.k; downloadStatement([k], k.startsWith('h:') ? `Family financial statement - ${k.slice(2)} - ${trip().name}` : `Financial statement - ${member(k)?.name || ''} - ${trip().name}`); },
+  stfileallfam: () => downloadStatement([...new Set(D().members.map(m => m.household).filter(Boolean))].map(h => 'h:' + h), `Family financial statements - ${trip().name}`),
   rcptfile: el => { const e = D().expenses.find(x => x.id === el.dataset.k); if (e) downloadDoc(() => receiptBody(e.id), `Receipt - ${e.title} - ${trip().name}`.replace(/[^\x20-\x7E]/g, '').trim() || 'Receipt', t('Payment receipt')); },
   rcptall: () => downloadDoc(() => D().expenses.slice().sort((a, c) => a.spent_on < c.spent_on ? -1 : 1).map(e => receiptBody(e.id)).join(''), `Receipts - ${trip().name}`, t('Payment receipt')),
-  tripfile: () => downloadDoc(() => tripReportBody(), `Trip expense statement - ${trip().name}`, t('Trip expense statement')),
+  tripfile: () => downloadDoc(() => tripReportBody(), `Trip financial statement - ${trip().name}`, t('Trip Financial Statement')),
   pickcur: el => { const c = el.dataset.k; F.curs = F.curs.includes(c) ? F.curs.filter(x => x !== c) : CURS.filter(x => F.curs.includes(x) || x === c); if (!F.curs.includes(F.main)) F.main = F.curs[0] || ''; rerenderSheet(); },
   pickmain: (el, ev) => { ev?.preventDefault?.(); F.main = el.dataset.k; rerenderSheet(); },
   pickgo: () => { if (!F.curs.length) return toast(t('Choose at least one currency')); LS.set('docCurs', F.curs); LS.set('docMain', F.main); const curs = [F.main, ...F.curs.filter(c => c !== F.main)]; DOC = { curs, main: F.main }; const go = PICK; closeSheet(); go(); },
-  stfileall: () => downloadStatement(D().members.map(m => m.id), `Statements - ${trip().name}`),
+  stfileall: () => downloadStatement(D().members.map(m => m.id), `Financial statements - ${trip().name}`),
   close: () => closeSheet(),
   bgclose: (el, ev) => { if (ev.target === el) closeSheet(); },
   confirmno: () => { const p = F; closeSheet(); if (p.__prev) { F = p.__prevF; openSheet(p.__prev); } },
