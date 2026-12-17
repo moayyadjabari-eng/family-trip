@@ -2215,7 +2215,7 @@ const CP_PLACES = {
   talaat: { lat: 30.0476, lng: 31.2385, photo: '', en: { name: 'Talaat Harb Square', kind: 'Square · Downtown', facts: ['About 5 minutes\u2019 walk from Tahrir along Talaat Harb Street', 'Statue of Talaat Harb, founder of Banque Misr', 'Old European-style buildings. Groppi, Madbouly and Shorouk are all on this square'] }, ar: { name: 'ميدان طلعت حرب', kind: 'ميدان · وسط البلد', facts: ['حوالي 5 دقائق مشياً من التحرير عبر شارع طلعت حرب', 'تمثال طلعت حرب مؤسس بنك مصر', 'عمارات قديمة على الطراز الأوروبي، وفيه جروبي ومدبولي والشروق'] } },
   madbouly: { lat: 30.0478, lng: 31.2384, photo: '', en: { name: 'Madbouly Bookshop', kind: 'Bookstore and publisher', facts: ['The most famous bookstore in downtown Cairo, run by the Madbouly family for decades', 'Arabic books: novels, history, politics and poetry', 'On Talaat Harb Square'] }, ar: { name: 'مكتبة مدبولي', kind: 'مكتبة ودار نشر', facts: ['أشهر مكتبة في وسط البلد، تديرها عائلة مدبولي منذ عقود', 'كتب عربية: روايات وتاريخ وسياسة وشعر', 'في ميدان طلعت حرب'] } },
   shorouk: { lat: 30.0472, lng: 31.2387, photo: '', en: { name: 'Shorouk Bookstore', kind: 'Bookstore · Dar El Shorouk', facts: ['Bookstore of Dar El Shorouk, one of the biggest Arab publishers', 'Publisher of Naguib Mahfouz\u2019s novels', 'On the corner of Talaat Harb Square'] }, ar: { name: 'مكتبة الشروق', kind: 'مكتبة · دار الشروق', facts: ['مكتبة دار الشروق، من أكبر دور النشر العربية', 'ناشرة روايات نجيب محفوظ', 'على ناصية ميدان طلعت حرب'] } },
-  egyleb: { lat: 30.0503, lng: 31.2412, approx: true, photo: '', en: { name: 'Egyptian Lebanese Publishing House', kind: 'Publisher and bookstore', facts: ['Well-known Arabic publisher, with books for adults and children', 'On Abdel Khalek Tharwat Street, a few minutes north of Talaat Harb Square', 'Pin is approximate. Check the exact door before you go'] }, ar: { name: 'الدار المصرية اللبنانية', kind: 'دار نشر ومكتبة', facts: ['دار نشر عربية معروفة، فيها كتب للكبار والأطفال', 'في شارع عبد الخالق ثروت، على بعد دقائق شمال ميدان طلعت حرب', 'الموقع تقريبي. تأكدوا من العنوان قبل الذهاب'] } },
+  diwan: { lat: 30.0593, lng: 31.2239, photo: '', en: { name: 'Diwan Bookstore', kind: 'Modern bookstore · Zamalek', facts: ['Cairo\u2019s best-known modern bookstore, with the newest Arabic and international books', 'Café inside', '159 26th of July Street, Zamalek. About 10 minutes\u2019 drive from the hotel'] }, ar: { name: 'مكتبة ديوان', kind: 'مكتبة حديثة · الزمالك', facts: ['أشهر مكتبة حديثة في القاهرة، فيها أحدث الكتب العربية والأجنبية', 'فيها مقهى', '159 شارع 26 يوليو، الزمالك. حوالي 10 دقائق بالسيارة من الفندق'] } },
   aboutarek: { lat: 30.0503, lng: 31.2377, photo: '', en: { name: 'Abou Tarek', kind: 'Koshary · Lunch', facts: ['Cairo\u2019s most famous koshary restaurant, on Champollion Street', 'Koshary: rice, lentils, pasta, tomato sauce and crispy onions', 'Several floors, so a group of 10 can usually sit together'] }, ar: { name: 'كشري أبو طارق', kind: 'كشري · الغداء', facts: ['أشهر محل كشري في القاهرة، في شارع شامبليون', 'الكشري: أرز وعدس ومكرونة وصلصة وبصل مقرمش', 'عدة طوابق، فغالباً يمكن لمجموعة من 10 الجلوس معاً'] } },
   groppi: { lat: 30.0476, lng: 31.2381, photo: '', en: { name: 'Groppi', kind: 'Historic café', facts: ['Famous old Swiss-Egyptian patisserie on Talaat Harb Square, opened in 1925', 'Good for coffee and something sweet', 'The round building on the square'] }, ar: { name: 'جروبي', kind: 'مقهى تاريخي', facts: ['حلواني سويسري مصري قديم وشهير في ميدان طلعت حرب، افتتح عام 1925', 'مناسب لقهوة وشيء حلو', 'المبنى الدائري على الميدان'] } }
 };
@@ -2225,7 +2225,7 @@ const CP_DAYS = [
   { date: '2026-12-20', en: { tab: 'Day 2', title: 'Pyramids and the Grand Egyptian Museum' }, ar: { tab: 'اليوم 2', title: 'الأهرامات والمتحف المصري الكبير' },
     stops: [['fairmont', '8:00 AM', 'Leave the hotel, about 1 hour drive', 'الانطلاق من الفندق، حوالي ساعة بالسيارة'], ['ninepyr', '9:00 AM', 'Breakfast, until 10:30 AM', 'الفطور حتى 10:30 صباحاً'], ['pyramids', '10:30 AM', 'Pyramids tour, 2 to 2.5 hours', 'جولة الأهرامات، ساعتان إلى ساعتين ونصف'], ['gem', '1:00 PM', 'Snack and a break, then the museum 3 to 5 PM. Back at the hotel about 6 PM', 'وجبة خفيفة واستراحة، ثم المتحف من 3 إلى 5 عصراً. العودة للفندق حوالي 6 مساءً'], ['kebabgy', '8:00 PM', 'Dinner, Sofitel El Gezirah', 'العشاء، سوفيتيل الجزيرة']] },
   { date: '2026-12-21', en: { tab: 'Day 3', title: 'Downtown Cairo' }, ar: { tab: 'اليوم 3', title: 'وسط البلد' },
-    stops: [['fairmont', '11:30 AM', 'Breakfast at the hotel, check out by 12 PM', 'الفطور في الفندق، وتسجيل الخروج قبل 12 ظهراً'], ['tahrir', '12:15 PM', 'Start the walk', 'بداية المشي'], ['talaat', '', 'Walk up Talaat Harb Street', 'المشي في شارع طلعت حرب'], ['madbouly', '', 'Bookstore', 'مكتبة'], ['shorouk', '', 'Bookstore', 'مكتبة'], ['egyleb', '', 'Bookstore', 'مكتبة'], ['aboutarek', '', 'Koshary lunch', 'غداء كشري'], ['groppi', '', 'Coffee and dessert (maybe)', 'قهوة وحلو (اختياري)']] }
+    stops: [['fairmont', '11:30 AM', 'Breakfast at the hotel, check out by 12 PM', 'الفطور في الفندق، وتسجيل الخروج قبل 12 ظهراً'], ['diwan', '12:15 PM', 'Bookstore: newest Arabic and international books', 'مكتبة: أحدث الكتب العربية والأجنبية'], ['tahrir', '1:30 PM', 'Start the downtown walk', 'بداية المشي في وسط البلد'], ['talaat', '', 'Walk up Talaat Harb Street', 'المشي في شارع طلعت حرب'], ['madbouly', '', 'Famous old bookstore', 'مكتبة قديمة شهيرة'], ['shorouk', '', 'Bookstore, mostly Arabic', 'مكتبة، أغلبها كتب عربية'], ['aboutarek', '', 'Koshary lunch', 'غداء كشري'], ['groppi', '', 'Coffee and dessert (maybe)', 'قهوة وحلو (اختياري)']] }
 ];
 Object.assign(AR, { 'Cairo plan': 'برنامج القاهرة', 'Map, days and places': 'الخريطة والأيام والأماكن', 'Whole day': 'اليوم كاملاً', 'My location': 'موقعي', 'Map': 'خريطة', 'Satellite': 'قمر صناعي', 'Full screen': 'ملء الشاشة', 'Close full screen': 'إغلاق ملء الشاشة', 'Directions': 'الاتجاهات', 'Previous': 'السابق', 'Stops': 'المحطات', 'Stop {a} of {b}': 'المحطة {a} من {b}', 'Approximate location': 'موقع تقريبي', 'No location yet': 'لا يوجد موقع بعد', 'Tap a stop or a pin to see the place.': 'اضغط على محطة أو دبوس لرؤية المكان.', 'Could not get your location': 'تعذر تحديد موقعك', 'Map could not load. Check your internet.': 'تعذر تحميل الخريطة. تأكد من الإنترنت.', 'places': 'أماكن', 'Day': 'اليوم' });
 
@@ -2296,10 +2296,12 @@ function cpMarkers() {
   Object.values(CP.markers).forEach(m => m.remove()); CP.markers = {};
   if (CP.line) { CP.line.remove(); CP.line = null; }
   const pts = day.stops.filter(s => cpHasLoc(s[0])).map(s => [CP_PLACES[s[0]].lat, CP_PLACES[s[0]].lng]);
-  if (pts.length > 1) CP.line = L_.polyline(pts, { color: '#0E4F55', weight: 3, opacity: .55, dashArray: '2 8', lineCap: 'round' }).addTo(CP.map);
+  if (pts.length > 1) CP.line = L_.layerGroup([
+    L_.polyline(pts, { color: '#fff', weight: 7, opacity: .9, lineCap: 'round', lineJoin: 'round', interactive: false }),
+    L_.polyline(pts, { color: '#0E4F55', weight: 3.5, opacity: .8, lineCap: 'round', lineJoin: 'round', interactive: false })]).addTo(CP.map);
   ord.forEach((id, i) => { if (!cpHasLoc(id)) return; const p = CP_PLACES[id], on = id === sel;
     const m = L_.marker([p.lat, p.lng], { title: cpL(p).name, riseOnHover: true, zIndexOffset: on ? 1000 : 0,
-      icon: L_.divIcon({ className: '', html: `<div class="cp-pin${on ? ' on' : ''}"><span>${i + 1}</span></div>${on ? `<div class="cp-pinlbl">${esc(cpL(p).name)}</div>` : ''}`, iconSize: [36, 36], iconAnchor: [18, 18] }) }).addTo(CP.map);
+      icon: L_.divIcon({ className: 'cp-mk' + (on ? ' on' : '') + (id === 'fairmont' ? ' hotel' : ''), html: `<div class="cp-pin"><span>${i + 1}</span></div><div class="cp-pinlbl">${esc(cpL(p).name)}</div>`, iconSize: [34, 44], iconAnchor: [17, 42] }) }).addTo(CP.map);
     m.on('click', () => cpSelect(id)); CP.markers[id] = m; });
 }
 
@@ -2350,7 +2352,9 @@ async function planMount(route) {
     CP.map = window.L.map(CP.el, { zoomControl: false, attributionControl: true, tap: true, worldCopyJump: false, zoomSnap: .5 });
     CP.zoom = window.L.control.zoom({ position: 'topleft' }).addTo(CP.map);
     CP.layers = cpBaseLayers(); CP.layers[CP.base].addTo(CP.map);
-    cpFit(false);
+    window.L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(CP.map);
+    const lbl = () => CP.el.classList.toggle('lbl', CP.map.getZoom() >= 15.5); CP.map.on('zoomend', lbl);
+    cpFit(false); lbl();
   } else { slot.replaceChildren(CP.el); CP.map.invalidateSize(); }
   CP.zoom.setPosition(S.lang === 'ar' ? 'topright' : 'topleft');
   cpMarkers();
