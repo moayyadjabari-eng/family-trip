@@ -994,3 +994,4 @@ body.cp-noscroll{overflow:hidden}
 @media (prefers-reduced-motion: reduce){.cp-pin{transition:none}}
 .cp-brief{margin:4px 0 14px;padding:16px 18px}.cp-brief h3{margin:0 0 8px;font-size:15px}.cp-brief ul{margin:0;padding-inline-start:18px;display:grid;gap:6px;font-size:15px;line-height:1.45}
 .cp-import{margin:18px 4px 8px;display:grid;gap:6px}.cp-import .btn{width:100%}
+.cp-osm{filter:saturate(.5) contrast(.94) brightness(1.04)}

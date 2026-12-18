@@ -2334,13 +2334,11 @@ function cpLoadLeaflet() {
 }
 
 function cpBaseLayers() {
-  const L_ = window.L, retina = L_.Browser.retina;
-  const street = L_.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 20, maxNativeZoom: 20, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>' });
-  let failed = 0; street.on('tileerror', () => { if (++failed === 4 && CP.base === 'map') { CP.map.removeLayer(street); CP.layers.map = osm.addTo(CP.map); } });
-  const osm = L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const L_ = window.L, osmAtt = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const street = L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'cp-osm', attribution: osmAtt });
   const sat = L_.layerGroup([
     L_.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri' }),
-    L_.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}${retina ? '@2x' : ''}.png`, { subdomains: 'abcd', maxZoom: 20 })]);
+    L_.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })]);
   return { map: street, sat };
 }
 
