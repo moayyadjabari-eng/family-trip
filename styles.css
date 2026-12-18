@@ -1000,3 +1000,9 @@ body.cp-noscroll{overflow:hidden}
 @keyframes cpPop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){.cp-pincard{animation:none}}
 .cp-mapwrap{height:min(58vh,520px)}
+
+/* sign-in: pick your account, then type your ID */
+.ravatar{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+.ravatar.big{width:72px;height:72px;font-size:30px;margin:4px auto 0}
+.login .roster{max-height:60vh;overflow:auto;padding:0}
+.login .id-in{font-size:24px;letter-spacing:3px;text-align:center;font-variant-numeric:tabular-nums}
