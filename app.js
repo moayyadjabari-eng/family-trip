@@ -2276,7 +2276,6 @@ function cpPaint() {
   else {
     const p = CP_PLACES[sel], L = cpL(p), n = ord.indexOf(sel) + 1;
     pan.innerHTML = `<article class="card cp-place">
-      ${p.photo ? `<div class="cp-photo"><img src="${CP_IMG + p.photo}" alt="${esc(L.name)}" loading="lazy"><span class="cp-cred">Wikimedia Commons</span></div>` : ''}
       <button class="cp-x" data-a="cpclose" aria-label="${t('Close')}">${cpIcon('x')}</button>
       <div class="cp-body">
         <div class="cp-kind">${esc(L.kind)} · ${t('Stop {a} of {b}', { a: n, b: ord.length })}</div>
