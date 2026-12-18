@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cairo plan · Family trip</title>
+<meta name="description" content="Our family's Cairo plan, 18 to 21 December 2026: days, map, places and briefs.">
+<meta name="theme-color" content="#0E4F55">
+<link rel="icon" href="../icons/icon-192.png"><link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--brand:#0E4F55;--bg:#F3F5F4;--card:#fff;--ink:#13201F;--muted:#5B6B68;--line:#E6EBEA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body{font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
+.app{max-width:520px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:10px;padding:18px 0 6px}
+header .ttl{flex:1}
+.crumb{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;margin:0}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);font:800 15px Inter,"Noto Sans Arabic",sans-serif;color:var(--ink);cursor:pointer}
+.note{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.seg{border-radius:999px;background:rgba(118,118,128,.12);padding:3px}
+.seg button{border-radius:999px}
+.card{background:var(--card);border-radius:22px;padding:4px 14px}
+.navrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:start;cursor:pointer;color:var(--ink);font:inherit}
+.card.list>.navrow:last-child{border-bottom:0}
+.navrow .tx{flex:1;display:flex;flex-direction:column}
+.navrow .tx b{font-weight:600;font-size:15px}.navrow .tx small{color:var(--muted);font-size:13px}
+.chev{color:#9AA7A5;display:grid}[dir=rtl] .flip{transform:scaleX(-1)}
+.small{font-size:13px}.muted{color:var(--muted)}
+.btn{border:0;border-radius:999px;padding:10px 16px;font:600 15px Inter,"Noto Sans Arabic",sans-serif;background:var(--brand);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:44px}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+button:focus-visible,a:focus-visible{outline:3px solid #E39A6B;outline-offset:2px}
+.hero{margin:6px 0 14px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#0E4F55,#14294A);color:#fff}
+.hero b{display:block;font-size:17px}.hero span{font-size:14px;opacity:.85}
+footer{margin:28px 4px 0;font-size:12px;color:var(--muted);text-align:center}
+.cp-days{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:2px;margin:4px 0 12px}
+.cp-days button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;min-height:52px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.cp-days button b{font-size:15px;font-weight:700}
+.cp-days button small{font-size:12px;color:var(--muted)}
+.cp-days button.on{background:var(--brand);color:#fff;box-shadow:0 4px 14px rgba(14,79,85,.28)}
+.cp-days button.on small{color:rgba(255,255,255,.85)}
+.cp-mapwrap{position:relative;height:min(48vh,420px);min-height:300px;border-radius:26px;overflow:hidden;background:#e8ece6;box-shadow:0 8px 28px rgba(14,79,85,.14);isolation:isolate}
+.cp-mapwrap.full{position:fixed;inset:0;height:auto;border-radius:0;z-index:60}
+body.cp-noscroll{overflow:hidden}
+.cp-slot,.cp-map{position:absolute;inset:0}
+.cp-map{font-family:inherit;background:#e8ece6}
+.cp-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.cp-ctl{position:absolute;top:12px;inset-inline-end:12px;display:flex;flex-direction:column;gap:8px;z-index:500}
+.cp-mapwrap.full .cp-ctl{top:calc(12px + env(safe-area-inset-top,0px))}
+.cp-b{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#0E4F55;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cp-b.on{background:#0E4F55;color:#fff}
+.cp-map .leaflet-control-zoom{border:0!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important;border-radius:14px!important;overflow:hidden;margin:12px!important}
+.cp-mapwrap.full .leaflet-control-zoom{margin-top:calc(12px + env(safe-area-inset-top,0px))!important}
+.cp-map .leaflet-control-zoom a{width:40px!important;height:40px!important;line-height:40px!important;font-size:20px!important;color:#0E4F55!important}
+.cp-map .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.8)!important;border-radius:8px 0 0 0}
+.cp-mk{overflow:visible}
+.cp-pin{position:absolute;left:1px;top:0;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:50% 50%;background:#0E4F55;border:2.5px solid #fff;box-shadow:-1px 3px 8px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;transition:transform .2s,background .2s}
+.cp-pin span{transform:rotate(45deg);color:#fff;font:700 13px/1 Inter,system-ui,sans-serif}
+.cp-mk.hotel .cp-pin{background:#14294A}
+.cp-mk.on{z-index:1000!important}
+.cp-mk.on .cp-pin{background:#C2571F;transform:rotate(-45deg) scale(1.2)}
+.cp-pinlbl{position:absolute;left:38px;top:8px;white-space:nowrap;color:#13201F;font:700 12px/1.2 Inter,system-ui,sans-serif;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none;display:none}
+[dir=rtl] .cp-pinlbl{left:auto;right:38px}
+.cp-map.lbl .cp-pinlbl{display:block}
+.cp-mk.on .cp-pinlbl{display:block;left:50%;right:auto;top:auto;bottom:50px;transform:translateX(-50%);background:#fff;text-shadow:none;padding:6px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2);font-size:13px}
+.cp-map .leaflet-control-scale-line{border-color:#0E4F55;color:#0E4F55;background:rgba(255,255,255,.85);font:600 10px Inter,system-ui,sans-serif}
+.cp-map .leaflet-overlay-pane path{filter:drop-shadow(0 1px 2px rgba(0,0,0,.15))}
+.cp-hint{margin:12px 4px 0}
+.cp-place{position:relative;margin-top:14px;padding:0;overflow:hidden;border-radius:24px}
+.cp-photo{aspect-ratio:16/8;background:#dfe7e5;overflow:hidden}
+.cp-photo{position:relative}.cp-cred{position:absolute;bottom:6px;inset-inline-end:8px;font-size:10px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px}
+.cp-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-x{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#13201F;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.cp-body{padding:16px 18px 18px}
+.cp-kind{font-size:12px;font-weight:700;color:#A84816;letter-spacing:.05em;text-transform:uppercase}
+.cp-place h3{margin:4px 0 0;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em;padding-inline-end:44px}
+.cp-photo~.cp-body h3{padding-inline-end:0}
+.cp-tag{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;background:#FFF1E6;color:#8A3A10;font-size:12px;font-weight:600}
+.cp-facts{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
+.cp-facts li{position:relative;padding-inline-start:16px;font-size:15px;line-height:1.45;color:var(--ink)}
+.cp-facts li::before{content:"";position:absolute;inset-inline-start:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.cp-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cp-acts .btn{flex:1 1 auto;min-height:44px;text-decoration:none}
+.cp-head{margin:20px 4px 8px}.cp-head h2{margin:0}
+.cp-row .cp-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.cp-row .cp-num.nol{background:var(--muted)}
+.cp-row.on .cp-num{background:#C2571F}
+.cp-row.on{background:rgba(14,79,85,.06)}
+.cp-time{flex:none;font-size:13px;font-weight:700;color:var(--brand)}
+@media (prefers-reduced-motion: reduce){.cp-pin{transition:none}}
+.cp-brief{margin:4px 0 14px;padding:16px 18px}.cp-brief h3{margin:0 0 8px;font-size:15px}.cp-brief ul{margin:0;padding-inline-start:18px;display:grid;gap:6px;font-size:15px;line-height:1.45}
+.cp-import{margin:18px 4px 8px;display:grid;gap:6px}.cp-import .btn{width:100%}
+.cp-pincard{position:absolute;left:50%;bottom:52px;margin-left:-80px;width:160px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.28);overflow:hidden;pointer-events:none;animation:cpPop .25s ease-out}
+.cp-pincard img{display:block;width:100%!important;max-width:none!important;height:96px;object-fit:cover}
+.cp-pincard b{display:block;padding:8px 10px;font:700 13px/1.25 Inter,system-ui,sans-serif;color:#13201F}
+@keyframes cpPop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.cp-pincard{animation:none}}
+.cp-mapwrap{height:min(58vh,520px)}
+</style></head><body>
+<div class="app">
+<header><div class="ttl"><div class="crumb" id="crumb">Family trip</div><h1 id="h1">Cairo plan</h1></div><button class="icon-btn" id="langBtn" data-a="lang" aria-label="Arabic">ع</button></header>
+<div class="hero"><b id="heroT">Cairo · 18 to 21 December 2026</b><span id="heroS">Fairmont Nile City · Pick a day, then tap a stop</span></div>
+<main id="main"></main>
+<footer id="foot">Map © OpenStreetMap contributors · Photos: Wikimedia Commons</footer>
+</div>
+<div id="toast"></div>
+<script>
+{
+const LSK = 'cairoPlanLang';
+const S = { lang: (() => { try { return localStorage.getItem(LSK) || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en'); } catch { return 'en'; } })() };
+const AR = { 'Family trip': 'رحلة العائلة', Close: 'إغلاق', Next: 'التالي' };
+const t = (s, v) => { let r = S.lang === 'ar' ? (AR[s] || s) : s; if (v) for (const k in v) r = r.replace('{' + k + '}', v[k]); return r; };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDay = (s, o) => new Intl.DateTimeFormat(S.lang === 'ar' ? 'ar-EG' : 'en-GB', o).format(pd(s));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ico = () => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2200); }
+const H = { lang: () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem(LSK, S.lang); } catch {} render(); } };
+const CP_IMG = '../img/places/';
+const CP_PLACES = {
+  airport: { lat: 30.1219, lng: 31.4056, photo: '', en: { name: 'Cairo International Airport', kind: 'Airport', facts: ['We land here on Friday 18 Dec', 'SIM card and money exchange desks are in the arrivals hall', 'About 30 to 45 minutes by car to the hotel'] }, ar: { name: 'مطار القاهرة الدولي', kind: 'المطار', facts: ['نصل هنا يوم الجمعة 18 ديسمبر', 'مكاتب شرائح الاتصال وتبديل العملة في صالة الوصول', 'حوالي 30 إلى 45 دقيقة بالسيارة إلى الفندق'] } },
+  fairmont: { lat: 30.0719, lng: 31.2281, photo: 'fairmont.jpg', en: { name: 'Fairmont Nile City', kind: 'Hotel', facts: ['Our hotel in Cairo, 18 to 21 Dec', '4 Deluxe rooms with a full Nile view', 'On the Corniche, in the Nile City Towers'] }, ar: { name: 'فيرمونت نايل سيتي', kind: 'الفندق', facts: ['فندقنا في القاهرة من 18 إلى 21 ديسمبر', '4 غرف ديلوكس بإطلالة كاملة على النيل', 'على الكورنيش في أبراج نايل سيتي'] } },
+  bascota: { lat: 30.0478, lng: 31.2336, approx: true, photo: '', en: { name: 'Bascota', kind: 'Bakery and café', facts: ['Breakfast: Egyptian bakery and coffee shop (pastries, cakes, Spanish latte)', 'Near the Egyptian Museum in Tahrir', 'I could not confirm the exact address of this branch online. The pin shows the Egyptian Museum'] }, ar: { name: 'باسكوتا', kind: 'مخبز ومقهى', facts: ['الفطور: مخبز ومقهى مصري (معجنات وكيك وسبانيش لاتيه)', 'بجانب المتحف المصري في التحرير', 'لم أجد العنوان الدقيق لهذا الفرع على الإنترنت. الدبوس يشير إلى المتحف المصري'] } },
+  azhar: { lat: 30.0406, lng: 31.2638, photo: 'azhar.jpg', en: { name: 'Al-Azhar Park', kind: 'Park', facts: ['Open daily from 9 AM (until 10 PM Sun to Wed, 11 PM Thu to Sat)', 'Tickets are sold at the gate. Main entrance on Salah Salem Street', 'Views of the Citadel and old Islamic Cairo, gardens, fountains and the old Ayyubid wall'] }, ar: { name: 'حديقة الأزهر', kind: 'حديقة', facts: ['تفتح يومياً من 9 صباحاً (حتى 10 مساءً من الأحد للأربعاء، و11 مساءً من الخميس للسبت)', 'التذاكر من البوابة. المدخل الرئيسي على شارع صلاح سالم', 'إطلالة على القلعة والقاهرة الإسلامية، وحدائق ونوافير والسور الأيوبي القديم'] } },
+  granita: { lat: 30.0412, lng: 31.2630, approx: true, photo: 'granita.jpg', en: { name: 'Granita', kind: 'Restaurant and café', facts: ['Inside Al-Azhar Park, a branch of the Zamalek original', 'Oriental menu and Turkish coffee, in the gardens with fountains', 'Pin is approximate: it is inside the park'] }, ar: { name: 'جرانيتا', kind: 'مطعم ومقهى', facts: ['داخل حديقة الأزهر، فرع من جرانيتا الزمالك', 'أكل شرقي وقهوة تركي وسط الحدائق والنوافير', 'الموقع تقريبي: داخل الحديقة'] } },
+  hanging: { lat: 30.00526, lng: 31.23003, photo: '1-hanging-church.jpg', en: { name: 'Hanging Church', kind: 'Church · Religious Complex', facts: ['Free entry, open 9 AM to 4 PM', 'Start here: the driver drops you at the front'] }, ar: { name: 'الكنيسة المعلقة', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني، من 9 صباحاً إلى 4 عصراً', 'نبدأ من هنا: السائق ينزلنا عند المدخل'] } },
+  coptic: { lat: 30.00575, lng: 31.23020, photo: '2-coptic-museum.jpg', en: { name: 'Coptic Museum', kind: 'Museum · Religious Complex', facts: ['280 EGP per foreign adult, 140 for students, free under 6', 'Open 9 AM to 5 PM, last ticket at 4 PM', 'Next door to the Hanging Church'] }, ar: { name: 'المتحف القبطي', kind: 'متحف · مجمع الأديان', facts: ['280 جنيهاً للبالغ الأجنبي، 140 للطلاب، ومجاناً تحت 6 سنوات', 'من 9 صباحاً إلى 5 مساءً، وآخر تذكرة 4 عصراً', 'بجانب الكنيسة المعلقة'] } },
+  babylon: { lat: 30.00592, lng: 31.22989, photo: '3-babylon-fortress.jpg', en: { name: 'Babylon Fortress', kind: 'Roman fortress · Religious Complex', facts: ['Roman towers from around 300 AD', 'Right at the Coptic Museum entrance'] }, ar: { name: 'حصن بابليون', kind: 'حصن روماني · مجمع الأديان', facts: ['أبراج رومانية من حوالي سنة 300 ميلادية', 'عند مدخل المتحف القبطي مباشرة'] } },
+  george: { lat: 30.0064, lng: 31.2297, photo: '4-st-george-church.jpg', en: { name: 'St George Church', kind: 'Church · Religious Complex', facts: ['Free entry', 'A round Greek Orthodox church, just above the Roman towers'] }, ar: { name: 'كنيسة مار جرجس', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني', 'كنيسة روم أرثوذكس دائرية، فوق الأبراج الرومانية'] } },
+  serga: { lat: 30.00626, lng: 31.23066, photo: '5-abu-serga-church.jpg', en: { name: 'Abu Serga Church', kind: 'Church · Religious Complex', facts: ['Free entry, open 9 AM to 4 PM', 'Tradition says the Holy Family stayed in the cave under it', 'Down the narrow lane behind St George'] }, ar: { name: 'كنيسة أبو سرجة', kind: 'كنيسة · مجمع الأديان', facts: ['الدخول مجاني، من 9 صباحاً إلى 4 عصراً', 'يُقال إن العائلة المقدسة أقامت في المغارة تحتها', 'في الممر الضيق خلف مار جرجس'] } },
+  ezra: { lat: 30.00578, lng: 31.23105, photo: '6-ben-ezra-synagogue.jpg', en: { name: 'Ben Ezra Synagogue', kind: 'Synagogue · Religious Complex', facts: ['Open 9 AM to 4 PM', 'The oldest synagogue in Egypt', 'At the end of the same lane'] }, ar: { name: 'معبد بن عزرا', kind: 'معبد يهودي · مجمع الأديان', facts: ['من 9 صباحاً إلى 4 عصراً', 'أقدم معبد يهودي في مصر', 'في نهاية نفس الممر'] } },
+  fustat: { lat: 30.0089, lng: 31.2338, approx: true, photo: '7-souq-al-fustat.jpg', en: { name: 'Souq al-Fustat', kind: 'Craft market', facts: ['About 50 craft shops: pottery, copper, glass, wooden toys', 'Cross the main road from the churches, about 5 minutes on foot'] }, ar: { name: 'سوق الفسطاط', kind: 'سوق حرف يدوية', facts: ['حوالي 50 محلاً للحرف: فخار ونحاس وزجاج وألعاب خشبية', 'نعبر الشارع الرئيسي من الكنائس، حوالي 5 دقائق مشياً'] } },
+  amr: { lat: 30.00981, lng: 31.23295, photo: '8-amr-ibn-al-as-mosque.jpg', en: { name: 'Amr ibn al-As Mosque', kind: 'Mosque · Religious Complex', facts: ['The first mosque in Egypt, built in 642 AD', 'Open to visitors outside prayer times. Women cover their hair', 'About 3 minutes past the souq'] }, ar: { name: 'جامع عمرو بن العاص', kind: 'مسجد · مجمع الأديان', facts: ['أول مسجد بُني في مصر سنة 642 ميلادية', 'مفتوح للزوار خارج أوقات الصلاة. السيدات يغطين الشعر', 'حوالي 3 دقائق بعد السوق'] } },
+  cavo: { lat: 30.0485, lng: 31.2285, approx: true, photo: 'cavo.jpg', en: { name: 'Cavo Island', kind: 'Restaurant on the Nile', facts: ['Café and restaurant on the Nile City Boat, Zamalek', 'Italian, Mediterranean and Egyptian food', 'Open daily 8 AM to 4 AM. Phone +20 121 201 1201', 'Pin is approximate'] }, ar: { name: 'كافو آيلاند', kind: 'مطعم على النيل', facts: ['مقهى ومطعم على مركب نايل سيتي في الزمالك', 'أكل إيطالي ومتوسطي ومصري', 'يفتح يومياً من 8 صباحاً حتى 4 فجراً. هاتف 1201 201 121 20+', 'الموقع تقريبي'] } },
+  ninepyr: { lat: 29.9725, lng: 31.1300, approx: true, photo: 'ninepyr.jpg', en: { name: '9 Pyramids Lounge', kind: 'Breakfast by the pyramids', facts: ['The only restaurant on the pyramids plateau, facing the pyramids', 'Open daily 9 AM to 6 PM. You need the pyramids ticket to reach it', 'Book ahead for a group of 10', 'Pin is approximate'] }, ar: { name: 'ناين بيراميدز لاونج', kind: 'فطور بجانب الأهرامات', facts: ['المطعم الوحيد على هضبة الأهرامات، والأهرامات أمامك', 'يفتح يومياً من 9 صباحاً إلى 6 مساءً. تحتاج تذكرة الأهرامات للوصول', 'احجز مسبقاً لمجموعة من 10 أشخاص', 'الموقع تقريبي'] } },
+  pyramids: { lat: 29.9792, lng: 31.1342, photo: 'giza-pyramids.jpg', en: { name: 'Giza Pyramids', kind: 'Pyramids tour', facts: ['Open from 7 AM, last entry around 4 PM', 'Tickets: 700 EGP per adult, 350 for students, free under 6', 'Going inside the Great Pyramid: 1,500 EGP extra', 'Entrance on the Fayoum road. Cars cannot drive inside; electric buses take you around', 'Camels only in set areas, with no official price: agree the price before getting on', 'Bring water and hats for the kids'] }, ar: { name: 'أهرامات الجيزة', kind: 'جولة الأهرامات', facts: ['تفتح من 7 صباحاً، وآخر دخول حوالي 4 عصراً', 'التذاكر: 700 جنيه للبالغ، 350 للطلاب، ومجاناً تحت 6 سنوات', 'دخول الهرم الأكبر من الداخل: 1,500 جنيه إضافية', 'المدخل من طريق الفيوم. السيارات لا تدخل، وتتنقل بالباصات الكهربائية', 'الجمال في أماكن محددة فقط وبدون سعر رسمي: اتفق على السعر قبل الركوب', 'خذوا ماء وقبعات للأطفال'] } },
+  gem: { lat: 29.9946, lng: 31.1186, photo: 'gem.jpg', en: { name: 'Grand Egyptian Museum', kind: 'Museum and lunch', facts: ['$35 per foreign adult, half price for students, free under 6', 'Tickets online only, for a set time slot', 'Must-sees: the Tutankhamun galleries (about 2 hours), the giant Ramses II statue, the Grand Staircase and Khufu\u2019s boats', 'Only phones for photos in the Tutankhamun galleries', 'Lunch at the museum: it has restaurants and a food hall'] }, ar: { name: 'المتحف المصري الكبير', kind: 'المتحف والغداء', facts: ['35 دولاراً للبالغ الأجنبي، نصف السعر للطلاب، ومجاناً تحت 6 سنوات', 'التذاكر أونلاين فقط وبموعد محدد', 'لا تفوتوا: قاعات توت عنخ آمون (حوالي ساعتين)، تمثال رمسيس الثاني، الدرج العظيم، ومراكب خوفو', 'التصوير بالهاتف فقط في قاعات توت عنخ آمون', 'الغداء في المتحف: فيه مطاعم وقاعة طعام'] } },
+  kebabgy: { lat: 30.0405, lng: 31.2236, photo: 'kebabgy.jpg', en: { name: 'Kebabgy', kind: 'Dinner', facts: ['At the Sofitel Cairo Nile El Gezirah, on the Nile', 'Oriental charcoal grill: lamb, chicken, pigeon and fresh bread from the clay oven', 'Open 12 PM to 12 AM. Live oriental music 7:30 to 11 PM'] }, ar: { name: 'الكبابجي', kind: 'العشاء', facts: ['في فندق سوفيتيل الجزيرة على النيل', 'مشويات شرقية على الفحم: ضأن ودجاج وحمام وعيش بلدي من الفرن الطيني', 'يفتح من 12 ظهراً حتى 12 ليلاً. موسيقى شرقية حية من 7:30 حتى 11 مساءً'] } },
+  tahrir: { lat: 30.0444, lng: 31.2357, photo: 'tahrir.jpg', en: { name: 'Tahrir Square', kind: 'Square · Downtown', facts: ['Cairo\u2019s main square, with the Ramses II obelisk in the middle', 'The old Egyptian Museum is on its north side', 'Start the walk here'] }, ar: { name: 'ميدان التحرير', kind: 'ميدان · وسط البلد', facts: ['أشهر ميادين القاهرة، وفي وسطه مسلة رمسيس الثاني', 'المتحف المصري القديم على جهته الشمالية', 'نبدأ المشي من هنا'] } },
+  talaat: { lat: 30.0476, lng: 31.2385, photo: 'talaat.jpg', en: { name: 'Talaat Harb Square', kind: 'Square · Downtown', facts: ['About 5 minutes\u2019 walk from Tahrir along Talaat Harb Street', 'Statue of Talaat Harb, founder of Banque Misr', 'Old European-style buildings. Groppi, Madbouly and Shorouk are all on this square'] }, ar: { name: 'ميدان طلعت حرب', kind: 'ميدان · وسط البلد', facts: ['حوالي 5 دقائق مشياً من التحرير عبر شارع طلعت حرب', 'تمثال طلعت حرب مؤسس بنك مصر', 'عمارات قديمة على الطراز الأوروبي، وفيه جروبي ومدبولي والشروق'] } },
+  madbouly: { lat: 30.0478, lng: 31.2384, photo: '', en: { name: 'Madbouly Bookshop', kind: 'Bookstore and publisher', facts: ['The most famous bookstore in downtown Cairo, run by the Madbouly family for decades', 'Arabic books: novels, history, politics and poetry', 'On Talaat Harb Square'] }, ar: { name: 'مكتبة مدبولي', kind: 'مكتبة ودار نشر', facts: ['أشهر مكتبة في وسط البلد، تديرها عائلة مدبولي منذ عقود', 'كتب عربية: روايات وتاريخ وسياسة وشعر', 'في ميدان طلعت حرب'] } },
+  shorouk: { lat: 30.0472, lng: 31.2387, photo: '', en: { name: 'Shorouk Bookstore', kind: 'Bookstore · Dar El Shorouk', facts: ['Bookstore of Dar El Shorouk, one of the biggest Arab publishers', 'Publisher of Naguib Mahfouz\u2019s novels', 'On the corner of Talaat Harb Square'] }, ar: { name: 'مكتبة الشروق', kind: 'مكتبة · دار الشروق', facts: ['مكتبة دار الشروق، من أكبر دور النشر العربية', 'ناشرة روايات نجيب محفوظ', 'على ناصية ميدان طلعت حرب'] } },
+  diwan: { lat: 30.0593, lng: 31.2239, photo: '', en: { name: 'Diwan Bookstore', kind: 'Modern bookstore · Zamalek', facts: ['Cairo\u2019s best-known modern bookstore, with the newest Arabic and international books', 'Café inside', '159 26th of July Street, Zamalek. About 10 minutes\u2019 drive from the hotel'] }, ar: { name: 'مكتبة ديوان', kind: 'مكتبة حديثة · الزمالك', facts: ['أشهر مكتبة حديثة في القاهرة، فيها أحدث الكتب العربية والأجنبية', 'فيها مقهى', '159 شارع 26 يوليو، الزمالك. حوالي 10 دقائق بالسيارة من الفندق'] } },
+  aboutarek: { lat: 30.0503, lng: 31.2377, photo: 'aboutarek.jpg', en: { name: 'Abou Tarek', kind: 'Koshary · Lunch', facts: ['Cairo\u2019s most famous koshary restaurant, on Champollion Street', 'Koshary: rice, lentils, pasta, tomato sauce and crispy onions', 'Several floors, so a group of 10 can usually sit together'] }, ar: { name: 'كشري أبو طارق', kind: 'كشري · الغداء', facts: ['أشهر محل كشري في القاهرة، في شارع شامبليون', 'الكشري: أرز وعدس ومكرونة وصلصة وبصل مقرمش', 'عدة طوابق، فغالباً يمكن لمجموعة من 10 الجلوس معاً'] } },
+  groppi: { lat: 30.0476, lng: 31.2381, photo: 'groppi.jpg', en: { name: 'Groppi', kind: 'Historic café', facts: ['Famous old Swiss-Egyptian patisserie on Talaat Harb Square, opened in 1925', 'Good for coffee and something sweet', 'The round building on the square'] }, ar: { name: 'جروبي', kind: 'مقهى تاريخي', facts: ['حلواني سويسري مصري قديم وشهير في ميدان طلعت حرب، افتتح عام 1925', 'مناسب لقهوة وشيء حلو', 'المبنى الدائري على الميدان'] } }
+};
+const CP_DAYS = [
+  { date: '2026-12-18', en: { tab: 'Arrival', title: 'Arrive in Cairo' }, ar: { tab: 'الوصول', title: 'الوصول إلى القاهرة' }, brief: { en: ['Land at Cairo International Airport. No airport transfer is booked, so arrange a van (or two cars) for 10 people and the luggage. Uber and Careem work at the airport', 'Before leaving arrivals: buy local SIM cards (Vodafone, Orange or Etisalat desks) and change some money to Egyptian pounds', 'The drive to Fairmont Nile City takes about 30 to 45 minutes, longer in traffic', 'Check in at the Fairmont: 4 Deluxe Nile-view rooms, booked under Mahmoud\u2019s name. If you land early, ask for early check-in', 'Rest and sleep early: tomorrow we leave the hotel at 9:30 AM'], ar: ['الوصول إلى مطار القاهرة الدولي. لا يوجد توصيل من المطار محجوز، فرتّبوا فان (أو سيارتين) لـ10 أشخاص مع الحقائب. أوبر وكريم يعملان في المطار', 'قبل الخروج من صالة الوصول: اشتروا شرائح اتصال محلية (فودافون أو أورنج أو اتصالات) وبدّلوا بعض المال بالجنيه المصري', 'الطريق إلى فيرمونت نايل سيتي حوالي 30 إلى 45 دقيقة، وأكثر مع الزحمة', 'تسجيل الدخول في فيرمونت: 4 غرف ديلوكس مطلة على النيل محجوزة باسم محمود. إذا وصلتم مبكراً اطلبوا تسجيل دخول مبكر', 'ارتاحوا وناموا مبكراً: غداً ننطلق من الفندق الساعة 9:30 صباحاً'] },
+    stops: [['airport', '', 'Land, SIM cards and cash', 'الوصول، الشرائح والنقود'], ['fairmont', '', 'Check in and rest', 'تسجيل الدخول والراحة']] },
+  { date: '2026-12-19', en: { tab: 'Day 1', title: 'Old Cairo and Al-Azhar Park' }, ar: { tab: 'اليوم 1', title: 'القاهرة القديمة وحديقة الأزهر' }, brief: { en: ['Leave the hotel at 9:30 AM. Back by 6 PM to rest. Dinner at Cavo Island is booked for 8 PM', 'Wear comfortable shoes: lots of walking on old stone lanes in Old Cairo and in the park', 'Dress modestly, covering shoulders and knees, for the churches and the mosque. Women need a scarf for Amr ibn al-As Mosque', 'Bring Egyptian pounds in cash for the Coptic Museum, the park gate and shopping at Souq al-Fustat', 'Evenings are cool in December (about 12°C): take a light jacket for dinner on the Nile'], ar: ['الانطلاق من الفندق 9:30 صباحاً، والعودة 6 مساءً للراحة. العشاء في كافو آيلاند محجوز الساعة 8 مساءً', 'البسوا أحذية مريحة: مشي كثير في أزقة القاهرة القديمة وفي الحديقة', 'لباس محتشم يغطي الأكتاف والركب للكنائس والمسجد، وغطاء رأس للسيدات في جامع عمرو بن العاص', 'خذوا جنيهات مصرية نقداً للمتحف القبطي وبوابة الحديقة والتسوق في سوق الفسطاط', 'المساء بارد في ديسمبر (حوالي 12 درجة): خذوا جاكيت خفيف لعشاء النيل'] },
+    stops: [['fairmont', '9:30 AM', 'Leave the hotel', 'الانطلاق من الفندق'], ['bascota', '10:00 AM', 'Breakfast, until 12:30 PM at the latest', 'الفطور، حتى 12:30 ظهراً كحد أقصى'], ['hanging', '1:00 PM', 'Religious Complex, about 30 min drive', 'مجمع الأديان، حوالي 30 دقيقة بالسيارة'], ['coptic', '', 'Next door', 'بجانبها'], ['serga', '', 'Down the lane', 'في الممر'], ['ezra', '', 'End of the lane', 'نهاية الممر'], ['fustat', '', 'Craft market', 'سوق الحرف'], ['amr', '', 'Finish by about 3 PM', 'ننتهي حوالي 3 عصراً'], ['azhar', '3:15 PM', 'Walk, 30 to 60 min', 'مشي من 30 إلى 60 دقيقة'], ['granita', '4:15 PM', 'Light lunch, about 1.5 hours. Back at the hotel by 6 PM to rest', 'غداء خفيف حوالي ساعة ونصف، والعودة للفندق 6 مساءً للراحة'], ['cavo', '8:00 PM', 'Dinner (booked). Leave the hotel about 7:30 PM', 'العشاء (محجوز). الانطلاق من الفندق حوالي 7:30 مساءً']] },
+  { date: '2026-12-20', en: { tab: 'Day 2', title: 'Pyramids and the Grand Egyptian Museum' }, ar: { tab: 'اليوم 2', title: 'الأهرامات والمتحف المصري الكبير' }, brief: { en: ['Early start: leave at 8 AM. Breakfast is at the pyramids, not the hotel', 'Book the Grand Egyptian Museum tickets online now for the 3 PM slot. It sells online only', 'Hats, sunscreen and water for everyone, especially the kids. Mornings are cool, so wear layers', 'Camels: agree the price before getting on. Say no firmly to anyone pushing a ride or a guide', 'Bring a bank card for tickets. Dinner at Kebabgy is at 8 PM, with live music from 7:30'], ar: ['انطلاق مبكر الساعة 8 صباحاً. الفطور عند الأهرامات وليس في الفندق', 'احجزوا تذاكر المتحف المصري الكبير أونلاين من الآن لموعد 3 عصراً، فالبيع أونلاين فقط', 'قبعات وواقي شمس وماء للجميع، خاصة الأطفال. الصباح بارد فالبسوا طبقات', 'الجِمال: اتفقوا على السعر قبل الركوب، وارفضوا بحزم من يلحّ عليكم بجولة أو مرشد', 'خذوا بطاقة بنكية للتذاكر. العشاء في الكبابجي الساعة 8 مساءً، والموسيقى الحية من 7:30'] },
+    stops: [['fairmont', '8:00 AM', 'Leave the hotel, about 1 hour drive', 'الانطلاق من الفندق، حوالي ساعة بالسيارة'], ['ninepyr', '9:00 AM', 'Breakfast, until 10:30 AM', 'الفطور حتى 10:30 صباحاً'], ['pyramids', '10:30 AM', 'Pyramids tour, 2 to 2.5 hours', 'جولة الأهرامات، ساعتان إلى ساعتين ونصف'], ['gem', '1:00 PM', 'Snack and a break, then the museum 3 to 5 PM. Back at the hotel about 6 PM', 'وجبة خفيفة واستراحة، ثم المتحف من 3 إلى 5 عصراً. العودة للفندق حوالي 6 مساءً'], ['kebabgy', '8:00 PM', 'Dinner, Sofitel El Gezirah', 'العشاء، سوفيتيل الجزيرة']] },
+  { date: '2026-12-21', en: { tab: 'Day 3', title: 'Downtown Cairo' }, ar: { tab: 'اليوم 3', title: 'وسط البلد' }, brief: { en: ['Free morning. Breakfast at the hotel, then meet at 11:30 AM', 'Pack the night before. Check-out is by 12 noon; late check-out costs $25 an hour', 'Ask the hotel to hold your bags if you are not taking them with you', 'Downtown is easy on foot: Tahrir to Talaat Harb Square is about 5 minutes. Hold the kids\' hands when crossing, traffic does not stop', 'Bring small cash for Abou Tarek and Groppi, and a bag for the books from Diwan'], ar: ['صباح حر. الفطور في الفندق، ثم نلتقي الساعة 11:30 صباحاً', 'جهزوا الحقائب من الليلة السابقة. تسجيل الخروج قبل 12 ظهراً، والتأخير بـ25 دولاراً للساعة', 'اطلبوا من الفندق حفظ الحقائب إن لم تأخذوها معكم', 'وسط البلد سهل مشياً: من التحرير إلى ميدان طلعت حرب حوالي 5 دقائق. أمسكوا أيدي الأطفال عند العبور، فالسيارات لا تتوقف', 'خذوا نقوداً صغيرة لأبو طارق وجروبي، وحقيبة لكتب ديوان'] },
+    stops: [['fairmont', '11:30 AM', 'Breakfast at the hotel, check out by 12 PM', 'الفطور في الفندق، وتسجيل الخروج قبل 12 ظهراً'], ['diwan', '12:15 PM', 'Bookstore: newest Arabic and international books', 'مكتبة: أحدث الكتب العربية والأجنبية'], ['tahrir', '1:30 PM', 'Start the downtown walk', 'بداية المشي في وسط البلد'], ['talaat', '', 'Walk up Talaat Harb Street', 'المشي في شارع طلعت حرب'], ['madbouly', '', 'Famous old bookstore', 'مكتبة قديمة شهيرة'], ['shorouk', '', 'Bookstore, mostly Arabic', 'مكتبة، أغلبها كتب عربية'], ['aboutarek', '', 'Koshary lunch', 'غداء كشري'], ['groppi', '', 'Coffee and dessert (maybe)', 'قهوة وحلو (اختياري)']] }
+];
+Object.assign(AR, { 'Add this plan to Days and Places': 'أضف هذا البرنامج إلى الأيام والأماكن', 'Adds every day brief, time, place and photo to the Days and Places sections. Anything already there is kept, so you can tap it again.': 'يضيف ملخص كل يوم والأوقات والأماكن والصور إلى قسمي الأيام والأماكن. ما هو موجود مسبقاً يبقى كما هو، فيمكنك الضغط مرة أخرى.', 'Added {a} places, {b} activities and {c} photos': 'تمت إضافة {a} أماكن و{b} أنشطة و{c} صور', 'Day brief': 'ملخص اليوم', 'Cairo plan': 'برنامج القاهرة', 'Map, days and places': 'الخريطة والأيام والأماكن', 'Whole day': 'اليوم كاملاً', 'My location': 'موقعي', 'Map': 'خريطة', 'Satellite': 'قمر صناعي', 'Full screen': 'ملء الشاشة', 'Close full screen': 'إغلاق ملء الشاشة', 'Directions': 'الاتجاهات', 'Previous': 'السابق', 'Stops': 'المحطات', 'Stop {a} of {b}': 'المحطة {a} من {b}', 'Approximate location': 'موقع تقريبي', 'No location yet': 'لا يوجد موقع بعد', 'Tap a stop or a pin to see the place.': 'اضغط على محطة أو دبوس لرؤية المكان.', 'Could not get your location': 'تعذر تحديد موقعك', 'Map could not load. Check your internet.': 'تعذر تحميل الخريطة. تأكد من الإنترنت.', 'places': 'أماكن', 'Day': 'اليوم' });
+
+const CP = { map: null, el: null, markers: {}, line: null, me: null, base: 'map', layers: {}, full: false, loading: null };
+S.cp = S.cp || { day: Math.max(0, CP_DAYS.findIndex(d => d.date === (typeof today === 'function' ? today() : ''))), sel: null };
+const cpL = o => o[S.lang === 'ar' ? 'ar' : 'en'];
+const cpDay = () => CP_DAYS[S.cp.day] || CP_DAYS[0];
+const cpOrder = day => { const r = []; day.stops.forEach(s => { if (!r.includes(s[0])) r.push(s[0]); }); return r; };
+const cpHasLoc = id => CP_PLACES[id].lat != null;
+
+function cpIcon(name) {
+  const P = { fit: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>', loc: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>', layers: '<path d="M12 3 2 8.5 12 14l10-5.5L12 3z"/><path d="m2 15.5 10 5.5 10-5.5"/>', full: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>', unfull: '<path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>', dir: '<path d="M12 2 2 12l10 10 10-10L12 2z"/><path d="M9 13v-2h5V9l3 3-3 3v-2"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>' };
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name]}</svg>`;
+}
+
+function cairoPlan() {
+  return `<div class="cp">
+  <div class="seg cp-days" role="tablist" id="cpDays"></div>
+  <div class="cp-mapwrap" id="cpWrap">
+    <div class="cp-slot" id="cpSlot"><div class="cp-loading">${t('Map')}…</div></div>
+    <div class="cp-ctl">
+      <button class="cp-b" data-a="cpfull" aria-label="${t('Full screen')}" id="cpFullBtn">${cpIcon('full')}</button>
+      <button class="cp-b" data-a="cplayer" aria-label="${t('Satellite')}" id="cpLayerBtn">${cpIcon('layers')}</button>
+      <button class="cp-b" data-a="cploc" aria-label="${t('My location')}">${cpIcon('loc')}</button>
+      <button class="cp-b" data-a="cpfit" aria-label="${t('Whole day')}">${cpIcon('fit')}</button>
+    </div>
+  </div>
+  <div id="cpPanel"></div>
+  <div class="cp-head"><h2 id="cpTitle"></h2><div class="small muted" id="cpSub"></div></div>
+  <div class="card cp-brief" id="cpBrief"></div>
+  <div class="card list cp-list" id="cpList"></div>
+</div>`;
+}
+
+function cpPaint() {
+  const day = cpDay(), ord = cpOrder(day), sel = S.cp.sel && ord.includes(S.cp.sel) ? S.cp.sel : null; S.cp.sel = sel;
+  const d = $('#cpDays'); if (!d) return;
+  d.style.setProperty('--n', CP_DAYS.length);
+  d.innerHTML = CP_DAYS.map((x, i) => `<button role="tab" aria-selected="${i === S.cp.day}" class="${i === S.cp.day ? 'on' : ''}" data-a="cpday" data-k="${i}"><b>${esc(cpL(x).tab)}</b><small>${esc(fmtDay(x.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</small></button>`).join('');
+  $('#cpTitle').textContent = cpL(day).title;
+  const br = $('#cpBrief'); if (br) br.innerHTML = day.brief ? `<h3>${t('Day brief')}</h3><ul>${(S.lang === 'ar' ? day.brief.ar : day.brief.en).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('#cpSub').textContent = fmtDay(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + ord.length + ' ' + t('places');
+  $('#cpList').innerHTML = day.stops.map((s, i) => { const p = CP_PLACES[s[0]], L = cpL(p), n = ord.indexOf(s[0]) + 1, on = s[0] === sel;
+    return `<button class="navrow cp-row${on ? ' on' : ''}" data-a="cpsel" data-k="${s[0]}"><span class="cp-num${cpHasLoc(s[0]) ? '' : ' nol'}">${n}</span><span class="tx"><b>${esc(L.name)}</b><small>${esc(S.lang === 'ar' ? s[3] : s[2])}</small></span>${s[1] ? `<span class="cp-time">${esc(s[1])}</span>` : ''}<span class="chev flip">${ico('chev', 18)}</span></button>`; }).join('');
+  const pan = $('#cpPanel');
+  if (!sel) { pan.innerHTML = `<p class="small muted cp-hint">${t('Tap a stop or a pin to see the place.')}</p>`; }
+  else {
+    const p = CP_PLACES[sel], L = cpL(p), n = ord.indexOf(sel) + 1;
+    pan.innerHTML = `<article class="card cp-place">
+      <button class="cp-x" data-a="cpclose" aria-label="${t('Close')}">${cpIcon('x')}</button>
+      <div class="cp-body">
+        <div class="cp-kind">${esc(L.kind)} · ${t('Stop {a} of {b}', { a: n, b: ord.length })}</div>
+        <h3>${esc(L.name)}</h3>
+        ${p.approx ? `<span class="cp-tag">${t('Approximate location')}</span>` : !cpHasLoc(sel) ? `<span class="cp-tag">${t('No location yet')}</span>` : ''}
+        <ul class="cp-facts">${L.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        <div class="cp-acts">
+          ${cpHasLoc(sel) ? `<a class="btn sec" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener">${cpIcon('dir')} ${t('Directions')}</a>` : ''}
+          <button class="btn sec" data-a="cpstep" data-k="-1">${t('Previous')}</button>
+          <button class="btn" data-a="cpstep" data-k="1">${t('Next')}</button>
+        </div>
+      </div></article>`;
+  }
+  cpMarkers();
+}
+
+function cpMarkers() {
+  if (!CP.map) return;
+  const L_ = window.L, day = cpDay(), ord = cpOrder(day), sel = S.cp.sel;
+  Object.values(CP.markers).forEach(m => m.remove()); CP.markers = {};
+  if (CP.line) { CP.line.remove(); CP.line = null; }
+  const pts = day.stops.filter(s => cpHasLoc(s[0])).map(s => [CP_PLACES[s[0]].lat, CP_PLACES[s[0]].lng]);
+  if (pts.length > 1) CP.line = L_.layerGroup([
+    L_.polyline(pts, { color: '#fff', weight: 7, opacity: .9, lineCap: 'round', lineJoin: 'round', interactive: false }),
+    L_.polyline(pts, { color: '#0E4F55', weight: 3.5, opacity: .8, lineCap: 'round', lineJoin: 'round', interactive: false })]).addTo(CP.map);
+  ord.forEach((id, i) => { if (!cpHasLoc(id)) return; const p = CP_PLACES[id], on = id === sel;
+    const m = L_.marker([p.lat, p.lng], { title: cpL(p).name, riseOnHover: true, zIndexOffset: on ? 1000 : 0,
+      icon: L_.divIcon({ className: 'cp-mk' + (on ? ' on' : '') + (id === 'fairmont' ? ' hotel' : ''), html: `<div class="cp-pin"><span>${i + 1}</span></div>${on && p.photo ? `<div class="cp-pincard"><img src="${CP_IMG + p.photo}" alt=""><b>${esc(cpL(p).name)}</b></div>` : `<div class="cp-pinlbl">${esc(cpL(p).name)}</div>`}`, iconSize: [34, 44], iconAnchor: [17, 42] }) }).addTo(CP.map);
+    m.on('click', () => cpSelect(id)); CP.markers[id] = m; });
+}
+
+function cpFit(anim) {
+  if (!CP.map) return; CP.map.invalidateSize({ pan: false }); const day = cpDay();
+  const pts = cpOrder(day).filter(cpHasLoc).map(id => [CP_PLACES[id].lat, CP_PLACES[id].lng]);
+  if (!pts.length) return;
+  if (pts.length === 1) CP.map.setView(pts[0], 16, { animate: anim });
+  else CP.map.fitBounds(pts, { padding: [72, 48], maxZoom: 17, animate: anim });
+}
+function cpReduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } }
+function cpSelect(id, noScroll) {
+  S.cp.sel = id; cpPaint();
+  const p = CP_PLACES[id];
+  if (CP.map && cpHasLoc(id)) { const z = Math.max(CP.map.getZoom(), id === 'pyramids' || id === 'gem' ? 16 : 18); cpReduce() ? CP.map.setView([p.lat, p.lng], z) : CP.map.flyTo([p.lat, p.lng], z, { duration: .8 }); }
+  if (!noScroll && !CP.full) { const w = $('#cpWrap'); if (w) { const top = w.getBoundingClientRect().top + scrollY - 70; scrollTo({ top, behavior: cpReduce() ? 'auto' : 'smooth' }); } }
+}
+
+function cpLoadLeaflet() {
+  if (window.L) return Promise.resolve();
+  if (CP.loading) return CP.loading;
+  CP.loading = new Promise((ok, bad) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '../vendor/leaflet/leaflet.css'; document.head.appendChild(css);
+    const s = document.createElement('script'); s.src = '../vendor/leaflet/leaflet.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+  });
+  return CP.loading;
+}
+
+function cpBaseLayers() {
+  const L_ = window.L, osmAtt = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  const street = L_.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'cp-osm', attribution: osmAtt });
+  const sat = L_.layerGroup([
+    L_.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagery © Esri' }),
+    L_.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })]);
+  return { map: street, sat };
+}
+
+async function planMount(route) {
+  if (route !== 'trip.cairo' && route !== 'build.cairo') { if (CP.full) cpSetFull(false); return; }
+  cpPaint();
+  try { await cpLoadLeaflet(); } catch { const s = $('#cpSlot'); if (s) s.innerHTML = `<div class="cp-loading">${t('Map could not load. Check your internet.')}</div>`; return; }
+  const slot = $('#cpSlot'); if (!slot) return;
+  if (!CP.el) {
+    CP.el = document.createElement('div'); CP.el.className = 'cp-map';
+    slot.replaceChildren(CP.el);
+    CP.map = window.L.map(CP.el, { zoomControl: false, attributionControl: true, tap: true, worldCopyJump: false, zoomSnap: .5 });
+    CP.zoom = window.L.control.zoom({ position: 'topleft' }).addTo(CP.map);
+    CP.layers = cpBaseLayers(); CP.layers[CP.base].addTo(CP.map);
+    window.L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(CP.map);
+    const lbl = () => CP.el.classList.toggle('lbl', CP.map.getZoom() >= 15.5); CP.map.on('zoomend', lbl);
+    cpFit(false); lbl();
+  } else { slot.replaceChildren(CP.el); CP.map.invalidateSize(); }
+  CP.zoom.setPosition(S.lang === 'ar' ? 'topright' : 'topleft');
+  cpMarkers();
+  const lb = $('#cpLayerBtn'); if (lb) lb.classList.toggle('on', CP.base === 'sat');
+  if (S.cp.sel && cpHasLoc(S.cp.sel)) { const p = CP_PLACES[S.cp.sel]; CP.map.setView([p.lat, p.lng], Math.max(CP.map.getZoom(), 17), { animate: false }); }
+  setTimeout(() => CP.map && CP.map.invalidateSize(), 60);
+}
+
+function cpSetFull(on) {
+  CP.full = on; const w = $('#cpWrap'); if (!w) return;
+  w.classList.toggle('full', on); document.body.classList.toggle('cp-noscroll', on);
+  const b = $('#cpFullBtn'); if (b) { b.innerHTML = cpIcon(on ? 'unfull' : 'full'); b.setAttribute('aria-label', t(on ? 'Close full screen' : 'Full screen')); }
+  setTimeout(() => { if (!CP.map) return; CP.map.invalidateSize({ pan: false }); const id = S.cp.sel; if (id && cpHasLoc(id)) CP.map.setView([CP_PLACES[id].lat, CP_PLACES[id].lng], CP.map.getZoom(), { animate: false }); else cpFit(false); }, 60);
+}
+
+Object.assign(H, {
+  cpday: el => { S.cp.day = +el.dataset.k; S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpsel: el => cpSelect(el.dataset.k),
+  cpclose: () => { S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpstep: el => { const ord = cpOrder(cpDay()); const i = ord.indexOf(S.cp.sel); cpSelect(ord[(i + +el.dataset.k + ord.length) % ord.length], true); },
+  cpfit: () => { S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
+  cpfull: () => cpSetFull(!CP.full),
+  cplayer: el => { if (!CP.map) return; CP.map.removeLayer(CP.layers[CP.base]); CP.base = CP.base === 'map' ? 'sat' : 'map'; CP.layers[CP.base].addTo(CP.map); el.classList.toggle('on', CP.base === 'sat'); el.setAttribute('aria-label', t(CP.base === 'sat' ? 'Map' : 'Satellite')); },
+  cploc: () => {
+    if (!navigator.geolocation || !CP.map) return toast(t('Could not get your location'));
+    navigator.geolocation.getCurrentPosition(pos => {
+      const ll = [pos.coords.latitude, pos.coords.longitude];
+      if (CP.me) CP.me.remove();
+      CP.me = window.L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(CP.map);
+      CP.map.flyTo(ll, 16, { duration: cpReduce() ? 0 : .8 });
+    }, () => toast(t('Could not get your location')), { enableHighAccuracy: true, timeout: 10000 });
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && CP.full) cpSetFull(false); });
+
+function render() {
+  const ar = S.lang === 'ar';
+  document.documentElement.lang = S.lang; document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  $('#crumb').textContent = t('Family trip'); $('#h1').textContent = t('Cairo plan');
+  $('#langBtn').textContent = ar ? 'EN' : 'ع'; $('#langBtn').setAttribute('aria-label', ar ? 'English' : 'العربية');
+  $('#heroT').textContent = ar ? 'القاهرة · 18 إلى 21 ديسمبر 2026' : 'Cairo · 18 to 21 December 2026';
+  $('#heroS').textContent = ar ? 'فيرمونت نايل سيتي · اختر يوماً ثم اضغط على محطة' : 'Fairmont Nile City · Pick a day, then tap a stop';
+  $('#foot').textContent = ar ? 'الخريطة © مساهمو OpenStreetMap · الصور: ويكيميديا كومنز' : 'Map © OpenStreetMap contributors · Photos: Wikimedia Commons';
+  document.title = (ar ? 'برنامج القاهرة' : 'Cairo plan') + ' · ' + t('Family trip');
+  $('#main').innerHTML = cairoPlan(); planMount('trip.cairo');
+}
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-a]'); if (!el) return; const h = H[el.dataset.a]; if (!h) return; ev.preventDefault(); h(el, ev); });
+render();
+}
+</script>
+</body></html>
