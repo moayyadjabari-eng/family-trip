@@ -992,3 +992,5 @@ body.cp-noscroll{overflow:hidden}
 .cp-row.on{background:rgba(14,79,85,.06)}
 .cp-time{flex:none;font-size:13px;font-weight:700;color:var(--brand)}
 @media (prefers-reduced-motion: reduce){.cp-pin{transition:none}}
+.cp-brief{margin:4px 0 14px;padding:16px 18px}.cp-brief h3{margin:0 0 8px;font-size:15px}.cp-brief ul{margin:0;padding-inline-start:18px;display:grid;gap:6px;font-size:15px;line-height:1.45}
+.cp-import{margin:18px 4px 8px;display:grid;gap:6px}.cp-import .btn{width:100%}

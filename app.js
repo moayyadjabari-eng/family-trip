@@ -2220,14 +2220,14 @@ const CP_PLACES = {
   groppi: { lat: 30.0476, lng: 31.2381, photo: '', en: { name: 'Groppi', kind: 'Historic café', facts: ['Famous old Swiss-Egyptian patisserie on Talaat Harb Square, opened in 1925', 'Good for coffee and something sweet', 'The round building on the square'] }, ar: { name: 'جروبي', kind: 'مقهى تاريخي', facts: ['حلواني سويسري مصري قديم وشهير في ميدان طلعت حرب، افتتح عام 1925', 'مناسب لقهوة وشيء حلو', 'المبنى الدائري على الميدان'] } }
 };
 const CP_DAYS = [
-  { date: '2026-12-19', en: { tab: 'Day 1', title: 'Old Cairo and Al-Azhar Park' }, ar: { tab: 'اليوم 1', title: 'القاهرة القديمة وحديقة الأزهر' },
+  { date: '2026-12-19', en: { tab: 'Day 1', title: 'Old Cairo and Al-Azhar Park' }, ar: { tab: 'اليوم 1', title: 'القاهرة القديمة وحديقة الأزهر' }, brief: { en: ['Leave the hotel at 9:30 AM. Back by 6 PM to rest. Dinner at Cavo Island is booked for 8 PM', 'Wear comfortable shoes: lots of walking on old stone lanes in Old Cairo and in the park', 'Dress modestly, covering shoulders and knees, for the churches and the mosque. Women need a scarf for Amr ibn al-As Mosque', 'Bring Egyptian pounds in cash for the Coptic Museum, the park gate and shopping at Souq al-Fustat', 'Evenings are cool in December (about 12°C): take a light jacket for dinner on the Nile'], ar: ['الانطلاق من الفندق 9:30 صباحاً، والعودة 6 مساءً للراحة. العشاء في كافو آيلاند محجوز الساعة 8 مساءً', 'البسوا أحذية مريحة: مشي كثير في أزقة القاهرة القديمة وفي الحديقة', 'لباس محتشم يغطي الأكتاف والركب للكنائس والمسجد، وغطاء رأس للسيدات في جامع عمرو بن العاص', 'خذوا جنيهات مصرية نقداً للمتحف القبطي وبوابة الحديقة والتسوق في سوق الفسطاط', 'المساء بارد في ديسمبر (حوالي 12 درجة): خذوا جاكيت خفيف لعشاء النيل'] },
     stops: [['fairmont', '9:30 AM', 'Leave the hotel', 'الانطلاق من الفندق'], ['bascota', '10:00 AM', 'Breakfast, until 12:30 PM at the latest', 'الفطور، حتى 12:30 ظهراً كحد أقصى'], ['hanging', '1:00 PM', 'Religious Complex, about 30 min drive', 'مجمع الأديان، حوالي 30 دقيقة بالسيارة'], ['coptic', '', 'Next door', 'بجانبها'], ['serga', '', 'Down the lane', 'في الممر'], ['ezra', '', 'End of the lane', 'نهاية الممر'], ['fustat', '', 'Craft market', 'سوق الحرف'], ['amr', '', 'Finish by about 3 PM', 'ننتهي حوالي 3 عصراً'], ['azhar', '3:15 PM', 'Walk, 30 to 60 min', 'مشي من 30 إلى 60 دقيقة'], ['granita', '4:15 PM', 'Light lunch, about 1.5 hours. Back at the hotel by 6 PM to rest', 'غداء خفيف حوالي ساعة ونصف، والعودة للفندق 6 مساءً للراحة'], ['cavo', '8:00 PM', 'Dinner (booked). Leave the hotel about 7:30 PM', 'العشاء (محجوز). الانطلاق من الفندق حوالي 7:30 مساءً']] },
-  { date: '2026-12-20', en: { tab: 'Day 2', title: 'Pyramids and the Grand Egyptian Museum' }, ar: { tab: 'اليوم 2', title: 'الأهرامات والمتحف المصري الكبير' },
+  { date: '2026-12-20', en: { tab: 'Day 2', title: 'Pyramids and the Grand Egyptian Museum' }, ar: { tab: 'اليوم 2', title: 'الأهرامات والمتحف المصري الكبير' }, brief: { en: ['Early start: leave at 8 AM. Breakfast is at the pyramids, not the hotel', 'Book the Grand Egyptian Museum tickets online now for the 3 PM slot. It sells online only', 'Hats, sunscreen and water for everyone, especially the kids. Mornings are cool, so wear layers', 'Camels: agree the price before getting on. Say no firmly to anyone pushing a ride or a guide', 'Bring a bank card for tickets. Dinner at Kebabgy is at 8 PM, with live music from 7:30'], ar: ['انطلاق مبكر الساعة 8 صباحاً. الفطور عند الأهرامات وليس في الفندق', 'احجزوا تذاكر المتحف المصري الكبير أونلاين من الآن لموعد 3 عصراً، فالبيع أونلاين فقط', 'قبعات وواقي شمس وماء للجميع، خاصة الأطفال. الصباح بارد فالبسوا طبقات', 'الجِمال: اتفقوا على السعر قبل الركوب، وارفضوا بحزم من يلحّ عليكم بجولة أو مرشد', 'خذوا بطاقة بنكية للتذاكر. العشاء في الكبابجي الساعة 8 مساءً، والموسيقى الحية من 7:30'] },
     stops: [['fairmont', '8:00 AM', 'Leave the hotel, about 1 hour drive', 'الانطلاق من الفندق، حوالي ساعة بالسيارة'], ['ninepyr', '9:00 AM', 'Breakfast, until 10:30 AM', 'الفطور حتى 10:30 صباحاً'], ['pyramids', '10:30 AM', 'Pyramids tour, 2 to 2.5 hours', 'جولة الأهرامات، ساعتان إلى ساعتين ونصف'], ['gem', '1:00 PM', 'Snack and a break, then the museum 3 to 5 PM. Back at the hotel about 6 PM', 'وجبة خفيفة واستراحة، ثم المتحف من 3 إلى 5 عصراً. العودة للفندق حوالي 6 مساءً'], ['kebabgy', '8:00 PM', 'Dinner, Sofitel El Gezirah', 'العشاء، سوفيتيل الجزيرة']] },
-  { date: '2026-12-21', en: { tab: 'Day 3', title: 'Downtown Cairo' }, ar: { tab: 'اليوم 3', title: 'وسط البلد' },
+  { date: '2026-12-21', en: { tab: 'Day 3', title: 'Downtown Cairo' }, ar: { tab: 'اليوم 3', title: 'وسط البلد' }, brief: { en: ['Free morning. Breakfast at the hotel, then meet at 11:30 AM', 'Pack the night before. Check-out is by 12 noon; late check-out costs $25 an hour', 'Ask the hotel to hold your bags if you are not taking them with you', 'Downtown is easy on foot: Tahrir to Talaat Harb Square is about 5 minutes. Hold the kids\' hands when crossing, traffic does not stop', 'Bring small cash for Abou Tarek and Groppi, and a bag for the books from Diwan'], ar: ['صباح حر. الفطور في الفندق، ثم نلتقي الساعة 11:30 صباحاً', 'جهزوا الحقائب من الليلة السابقة. تسجيل الخروج قبل 12 ظهراً، والتأخير بـ25 دولاراً للساعة', 'اطلبوا من الفندق حفظ الحقائب إن لم تأخذوها معكم', 'وسط البلد سهل مشياً: من التحرير إلى ميدان طلعت حرب حوالي 5 دقائق. أمسكوا أيدي الأطفال عند العبور، فالسيارات لا تتوقف', 'خذوا نقوداً صغيرة لأبو طارق وجروبي، وحقيبة لكتب ديوان'] },
     stops: [['fairmont', '11:30 AM', 'Breakfast at the hotel, check out by 12 PM', 'الفطور في الفندق، وتسجيل الخروج قبل 12 ظهراً'], ['diwan', '12:15 PM', 'Bookstore: newest Arabic and international books', 'مكتبة: أحدث الكتب العربية والأجنبية'], ['tahrir', '1:30 PM', 'Start the downtown walk', 'بداية المشي في وسط البلد'], ['talaat', '', 'Walk up Talaat Harb Street', 'المشي في شارع طلعت حرب'], ['madbouly', '', 'Famous old bookstore', 'مكتبة قديمة شهيرة'], ['shorouk', '', 'Bookstore, mostly Arabic', 'مكتبة، أغلبها كتب عربية'], ['aboutarek', '', 'Koshary lunch', 'غداء كشري'], ['groppi', '', 'Coffee and dessert (maybe)', 'قهوة وحلو (اختياري)']] }
 ];
-Object.assign(AR, { 'Cairo plan': 'برنامج القاهرة', 'Map, days and places': 'الخريطة والأيام والأماكن', 'Whole day': 'اليوم كاملاً', 'My location': 'موقعي', 'Map': 'خريطة', 'Satellite': 'قمر صناعي', 'Full screen': 'ملء الشاشة', 'Close full screen': 'إغلاق ملء الشاشة', 'Directions': 'الاتجاهات', 'Previous': 'السابق', 'Stops': 'المحطات', 'Stop {a} of {b}': 'المحطة {a} من {b}', 'Approximate location': 'موقع تقريبي', 'No location yet': 'لا يوجد موقع بعد', 'Tap a stop or a pin to see the place.': 'اضغط على محطة أو دبوس لرؤية المكان.', 'Could not get your location': 'تعذر تحديد موقعك', 'Map could not load. Check your internet.': 'تعذر تحميل الخريطة. تأكد من الإنترنت.', 'places': 'أماكن', 'Day': 'اليوم' });
+Object.assign(AR, { 'Add this plan to Days and Places': 'أضف هذا البرنامج إلى الأيام والأماكن', 'Adds every day brief, time and place to the Days and Places sections. Anything already there is kept.': 'يضيف ملخص كل يوم والأوقات والأماكن إلى قسمي الأيام والأماكن. ما هو موجود مسبقاً يبقى كما هو.', 'Added {a} places and {b} activities': 'تمت إضافة {a} أماكن و{b} أنشطة', 'Day brief': 'ملخص اليوم', 'Cairo plan': 'برنامج القاهرة', 'Map, days and places': 'الخريطة والأيام والأماكن', 'Whole day': 'اليوم كاملاً', 'My location': 'موقعي', 'Map': 'خريطة', 'Satellite': 'قمر صناعي', 'Full screen': 'ملء الشاشة', 'Close full screen': 'إغلاق ملء الشاشة', 'Directions': 'الاتجاهات', 'Previous': 'السابق', 'Stops': 'المحطات', 'Stop {a} of {b}': 'المحطة {a} من {b}', 'Approximate location': 'موقع تقريبي', 'No location yet': 'لا يوجد موقع بعد', 'Tap a stop or a pin to see the place.': 'اضغط على محطة أو دبوس لرؤية المكان.', 'Could not get your location': 'تعذر تحديد موقعك', 'Map could not load. Check your internet.': 'تعذر تحميل الخريطة. تأكد من الإنترنت.', 'places': 'أماكن', 'Day': 'اليوم' });
 
 const CP = { map: null, el: null, markers: {}, line: null, me: null, base: 'map', layers: {}, full: false, loading: null };
 S.cp = S.cp || { day: Math.max(0, CP_DAYS.findIndex(d => d.date === (typeof today === 'function' ? today() : ''))), sel: null };
@@ -2255,7 +2255,9 @@ function cairoPlan() {
   </div>
   <div id="cpPanel"></div>
   <div class="cp-head"><h2 id="cpTitle"></h2><div class="small muted" id="cpSub"></div></div>
+  <div class="card cp-brief" id="cpBrief"></div>
   <div class="card list cp-list" id="cpList"></div>
+  ${can('edit_plan') && can('edit_places') ? `<div class="cp-import"><button class="btn sec" data-a="cpimport">${t('Add this plan to Days and Places')}</button><p class="small muted">${t('Adds every day brief, time and place to the Days and Places sections. Anything already there is kept.')}</p></div>` : ''}
 </div>`;
 }
 
@@ -2265,6 +2267,7 @@ function cpPaint() {
   d.style.setProperty('--n', CP_DAYS.length);
   d.innerHTML = CP_DAYS.map((x, i) => `<button role="tab" aria-selected="${i === S.cp.day}" class="${i === S.cp.day ? 'on' : ''}" data-a="cpday" data-k="${i}"><b>${esc(cpL(x).tab)}</b><small>${esc(fmtDay(x.date, { weekday: 'short', day: 'numeric', month: 'short' }))}</small></button>`).join('');
   $('#cpTitle').textContent = cpL(day).title;
+  const br = $('#cpBrief'); if (br) br.innerHTML = day.brief ? `<h3>${t('Day brief')}</h3><ul>${(S.lang === 'ar' ? day.brief.ar : day.brief.en).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   $('#cpSub').textContent = fmtDay(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + ord.length + ' ' + t('places');
   $('#cpList').innerHTML = day.stops.map((s, i) => { const p = CP_PLACES[s[0]], L = cpL(p), n = ord.indexOf(s[0]) + 1, on = s[0] === sel;
     return `<button class="navrow cp-row${on ? ' on' : ''}" data-a="cpsel" data-k="${s[0]}"><span class="cp-num${cpHasLoc(s[0]) ? '' : ' nol'}">${n}</span><span class="tx"><b>${esc(L.name)}</b><small>${esc(S.lang === 'ar' ? s[3] : s[2])}</small></span>${s[1] ? `<span class="cp-time">${esc(s[1])}</span>` : ''}<span class="chev flip">${ico('chev', 18)}</span></button>`; }).join('');
@@ -2341,6 +2344,32 @@ function cpBaseLayers() {
   return { map: street, sat };
 }
 
+async function cpImport() {
+  const st = D(), norm = x => String(x || '').trim().toLowerCase(), ids = {};
+  for (const p of st.places) ids[norm(p.name)] = p.id;
+  let np = 0, ni = 0;
+  const used = new Set(CP_DAYS.flatMap(d => d.stops.map(s => s[0])));
+  for (const id of used) {
+    const P = CP_PLACES[id], E = P.en, k = norm(E.name); if (ids[k]) continue;
+    const r = await api('save_place', { name: E.name, city: 'Cairo', summary: E.kind, info: E.facts.join('\n'),
+      map_url: P.lat != null ? `https://www.google.com/maps/search/?api=1&query=${P.lat},${P.lng}` : '', sort: 0, details: {} });
+    ids[k] = r && r.id; np++;
+  }
+  for (const d of CP_DAYS) {
+    const old = st.days.find(x => x.day === d.date) || {}, first = d.stops[0];
+    await api('save_day', { day: d.date, title: old.title || d.en.title, brief: old.brief || d.brief.en.map(x => '• ' + x).join('\n'),
+      meet_time: old.meet_time || first[1], meet_place: old.meet_place || 'Fairmont Nile City lobby',
+      wear: old.wear || 'Comfortable walking shoes. Layers: cool morning and evening, warm at midday',
+      bring: old.bring || 'Water, hats, sunscreen, small cash in Egyptian pounds, phone charger', cover: old.cover || '' });
+    const have = new Set(st.itinerary.filter(i => i.day === d.date).map(i => norm(i.title)));
+    for (const s of d.stops) {
+      const E = CP_PLACES[s[0]].en; if (have.has(norm(E.name))) continue;
+      await api('save_item', { day: d.date, time: s[1], title: E.name, details: s[2], place: E.name, place_id: ids[norm(E.name)] || '' }); ni++;
+    }
+  }
+  await refresh(); toast(t('Added {a} places and {b} activities').replace('{a}', np).replace('{b}', ni));
+}
+
 async function planMount(route) {
   if (route !== 'trip.cairo' && route !== 'build.cairo') { if (CP.full) cpSetFull(false); return; }
   cpPaint();
@@ -2371,6 +2400,7 @@ function cpSetFull(on) {
 }
 
 Object.assign(H, {
+  cpimport: el => busy(el, cpImport),
   cpday: el => { S.cp.day = +el.dataset.k; S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
   cpsel: el => cpSelect(el.dataset.k),
   cpclose: () => { S.cp.sel = null; cpPaint(); cpFit(!cpReduce()); },
