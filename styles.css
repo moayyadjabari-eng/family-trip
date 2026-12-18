@@ -1006,3 +1006,4 @@ body.cp-noscroll{overflow:hidden}
 .ravatar.big{width:72px;height:72px;font-size:30px;margin:4px auto 0}
 .login .roster{max-height:60vh;overflow:auto;padding:0}
 .login .id-in{font-size:24px;letter-spacing:3px;text-align:center;font-variant-numeric:tabular-nums}
+.ravatar{background-size:cover;background-position:center}
