@@ -807,8 +807,14 @@ create trigger members_login_id before insert on public.members
 -- Names for the sign-in screen (no IDs, no usernames).
 create or replace function public.roster()
 returns jsonb language sql security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'household', household) order by name), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'household', household, 'photo', avatar is not null) order by name), '[]'::jsonb)
   from members;
+$$;
+
+-- A person's profile photo for the sign-in screen.
+create or replace function public.roster_photo(p_member uuid)
+returns text language sql security definer set search_path = public as $$
+  select p.data from members m join photos p on p.id = m.avatar and p.kind = 'avatar' where m.id = p_member;
 $$;
 
 -- Sign in with the person's ID. 8 wrong tries in 15 minutes locks that account for a while.
@@ -861,10 +867,12 @@ begin
 end $$;
 
 revoke all on function public.roster() from public;
+revoke all on function public.roster_photo(uuid) from public;
 revoke all on function public.id_login(uuid, text) from public;
 revoke all on function public.login_ids(text) from public;
 revoke all on function public.set_login_id(text, uuid, text) from public;
 grant execute on function public.roster() to anon, authenticated;
+grant execute on function public.roster_photo(uuid) to anon, authenticated;
 grant execute on function public.id_login(uuid, text) to anon, authenticated;
 grant execute on function public.login_ids(text) to anon, authenticated;
 grant execute on function public.set_login_id(text, uuid, text) to anon, authenticated;

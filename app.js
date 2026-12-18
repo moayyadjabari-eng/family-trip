@@ -117,7 +117,7 @@ const METHODS = { cash: ['💵', 'Cash'], card: ['💳', 'Card'], cliq: ['📲',
 const CAT_NAME = { flights: 'Flights', food: 'Food', transport: 'Transport', tickets: 'Tickets', hotel: 'Hotel', shopping: 'Shopping', other: 'Other' };
 const tripDays = () => { const out = []; const e = pd(trip().end); for (let d = pd(trip().start); d <= e; d.setDate(d.getDate() + 1)) out.push(iso(d)); return out; };
 const member = id => D().members.find(m => m.id === id);
-const nameOf = id => { const n = member(id)?.name; return n ? trName(n) : '—'; };
+const nameOf = id => { const n = member(id)?.name; if (!n) return '—'; const id2 = S.docIds && S.ids && S.ids[id]; return trName(n) + (id2 ? ` (${t('ID')} ${id2})` : ''); };
 const hue = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const avatar = (id, cls = '') => { const n = nameOf(id); const ph = member(id)?.avatar;
   return `<span class="avatar ${cls}" style="background:hsl(${hue(id)} 32% 42%)" title="${esc(n)}">${ph ? `<img data-photo="${esc(ph)}" alt="${esc(n)}">` : esc(n.trim().charAt(0).toUpperCase())}</span>`; };
@@ -197,13 +197,13 @@ async function rpcFn(fn, body) {
   return j;
 }
 async function loadIds() {
-  if (!S.token || !realAdmin()) return;
+  if (!S.token) return;
   try { S.ids = await rpcFn('login_ids', { p_token: S.token }); } catch { S.ids = null; }
 }
 async function refresh() {
   if (!S.token) return;
   S.data = await api('state');
-  if (realAdmin() && !S.ids) await loadIds();
+  if (!S.ids) await loadIds();
   applyTheme();
   const a = document.activeElement;
   if (!(a && $('#app').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
@@ -419,7 +419,19 @@ const ROSTER_COLORS = ['#0E4F55', '#14294A', '#B4532A', '#5856D6', '#2E7D5B', '#
 function rosterAvatar(p, big) {
   const name = S.lang === 'ar' ? trName(p.name) : p.name;
   const n = [...String(p.id)].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return `<span class="ravatar${big ? ' big' : ''}" style="background:${ROSTER_COLORS[n % ROSTER_COLORS.length]}">${esc((name.trim().charAt(0) || '?').toUpperCase())}</span>`;
+  const ph = p.photo && S.rphotos && S.rphotos[p.id];
+  return `<span class="ravatar${big ? ' big' : ''}" data-rp="${p.photo ? esc(p.id) : ''}" style="background:${ROSTER_COLORS[n % ROSTER_COLORS.length]}${ph ? `;background-image:url('${ph}')` : ''}">${ph ? '' : esc((name.trim().charAt(0) || '?').toUpperCase())}</span>`;
+}
+function loadRosterPhotos() {
+  S.rphotos = S.rphotos || {};
+  (S.roster || []).filter(p => p.photo && !(p.id in S.rphotos)).forEach(p => {
+    S.rphotos[p.id] = '';
+    rpcFn('roster_photo', { p_member: p.id }).then(src => {
+      if (typeof src !== 'string' || !src.startsWith('data:image/')) return;
+      S.rphotos[p.id] = src;
+      $$(`[data-rp="${p.id}"]`).forEach(el => { el.style.backgroundImage = `url('${src}')`; el.textContent = ''; });
+    }).catch(() => {});
+  });
 }
 function idLoginView() {
   const p = S.roster.find(x => x.id === S.pick);
@@ -442,12 +454,11 @@ function idLoginView() {
   return `<div class="login"><div class="box">${top}
     <p class="muted" style="text-align:center">${t('Choose your account')}</p>
     <div class="card list roster">${list.map(x => `<button class="navrow" data-a="pick" data-k="${esc(x.id)}"><span class="lead">${rosterAvatar(x)}</span><span class="tx"><b>${esc(S.lang === 'ar' ? trName(x.name) : x.name)}</b>${x.household ? `<small>${esc(trT(x.household))}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>
-    <p style="text-align:center;margin:10px 0 0"><button type="button" class="btn ghost sm" data-a="pwlogin">${t('Sign in with username and password')}</button></p>
     ${foot}</div></div>`;
 }
 function loginView() {
   const setup = S.mode === 'setup';
-  if (!setup && S.roster && !S.pwLogin) return idLoginView();
+  if (!setup && S.roster && !S.pwLogin) { setTimeout(loadRosterPhotos, 0); return idLoginView(); }
   return `<div class="login"><form class="box" data-form="${setup ? 'setup' : 'login'}">
     <div class="row" style="justify-content:center;margin-bottom:8px"><div class="logo" style="width:64px;height:64px;font-size:30px;border-radius:20px">✈</div></div>
     <h2 style="text-align:center;margin-top:8px">${setup ? t('Create organizer account') : esc(LS.get('tripName', 'Family Trip'))}</h2>
@@ -1892,7 +1903,7 @@ function makePdf(html, name) {
   window.addEventListener('message', onMsg);
   fr.srcdoc = html.replace('@media (max-width:640px)', '@media (max-width:1px)').replace(/class="memo"/g, 'class="memo" dir="auto"').replace('</body>', run + '</body>'); document.body.appendChild(fr);
 }
-function withDoc(fn) { const old = S.cur; S.cur = DOC.main; try { return fn(); } finally { S.cur = old; DOC = null; } }
+function withDoc(fn) { const old = S.cur; S.cur = DOC.main; S.docIds = true; try { return fn(); } finally { S.cur = old; S.docIds = false; DOC = null; } }
 function pickCurs(build) {
   const saved = LS.get('docCurs', null); F = { curs: Array.isArray(saved) && saved.length ? saved.filter(c => CURS.includes(c)) : [S.cur], main: LS.get('docMain', S.cur) };
   if (!F.curs.length) F.curs = [S.cur]; if (!F.curs.includes(F.main)) F.main = F.curs[0];
@@ -2535,7 +2546,7 @@ Object.assign(H, {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && CP.full) cpSetFull(false); });
 
-Object.assign(AR, {"Your ID": "رقمك الخاص", "Sign in": "دخول", "Choose your account": "اختر حسابك", "Not you? Choose another account": "لست أنت؟ اختر حساباً آخر", "Sign in with username and password": "الدخول باسم المستخدم وكلمة المرور", "Your ID has 9 numbers and starts with 90026. Ask the trip organizer if you do not know it.": "رقمك مكوّن من 9 أرقام ويبدأ بـ 90026. اسأل منظم الرحلة إن لم تكن تعرفه.", "That ID is not right. Check it and try again.": "الرقم غير صحيح. تأكد منه وحاول مرة أخرى.", "Too many wrong tries. Wait 15 minutes and try again.": "محاولات خاطئة كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى.", "Sign-in ID": "رقم الدخول", "New ID": "رقم جديد", "New ID made": "تم إنشاء رقم جديد", "Copied": "تم النسخ", "They pick their name on the sign-in screen and type this ID.": "يختار اسمه في شاشة الدخول ثم يكتب هذا الرقم.", "A sign-in ID (90026 and 4 numbers) is made for them when you save.": "يُنشأ له رقم دخول (90026 ثم 4 أرقام) عند الحفظ.", "Someone else already has this ID": "هذا الرقم لشخص آخر", "The ID must be 90026 and then 4 numbers": "الرقم يجب أن يكون 90026 ثم 4 أرقام", "{a} can sign in with ID {b}": "يستطيع {a} الدخول بالرقم {b}"});
+Object.assign(AR, {"Your ID": "رقمك الخاص", "ID": "الرقم", "Sign in": "دخول", "Choose your account": "اختر حسابك", "Not you? Choose another account": "لست أنت؟ اختر حساباً آخر", "Sign in with username and password": "الدخول باسم المستخدم وكلمة المرور", "Your ID has 9 numbers and starts with 90026. Ask the trip organizer if you do not know it.": "رقمك مكوّن من 9 أرقام ويبدأ بـ 90026. اسأل منظم الرحلة إن لم تكن تعرفه.", "That ID is not right. Check it and try again.": "الرقم غير صحيح. تأكد منه وحاول مرة أخرى.", "Too many wrong tries. Wait 15 minutes and try again.": "محاولات خاطئة كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى.", "Sign-in ID": "رقم الدخول", "New ID": "رقم جديد", "New ID made": "تم إنشاء رقم جديد", "Copied": "تم النسخ", "They pick their name on the sign-in screen and type this ID.": "يختار اسمه في شاشة الدخول ثم يكتب هذا الرقم.", "A sign-in ID (90026 and 4 numbers) is made for them when you save.": "يُنشأ له رقم دخول (90026 ثم 4 أرقام) عند الحفظ.", "Someone else already has this ID": "هذا الرقم لشخص آخر", "The ID must be 90026 and then 4 numbers": "الرقم يجب أن يكون 90026 ثم 4 أرقام", "{a} can sign in with ID {b}": "يستطيع {a} الدخول بالرقم {b}"});
 
 /* ---------------- start ---------------- */
 applyTheme(); render();
