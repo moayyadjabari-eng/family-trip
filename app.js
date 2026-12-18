@@ -900,7 +900,7 @@ function placesPart() {
       ${can('edit_places') ? `<button class="btn sm" data-a="editplace">${ico('plus', 16)} ${t('New place')}</button>` : ''}</div>
     <div class="grid2" style="margin-top:6px">${list.map(p => {
       const cover = p.cover || D().photos.find(x => x.place_id === p.id)?.id;
-      return `<div class="place" data-a="place" data-k="${p.id}"><div class="ph">${cover ? pimg(cover, p.name) : '🏝️'}</div>
+      return `<div class="place" data-a="place" data-k="${p.id}"><div class="ph">${cover ? pimg(cover, p.name) : cpPhotoFor(p.name) ? `<img src="${cpPhotoFor(p.name)}" alt="${esc(p.name)}" loading="lazy">` : '🏝️'}</div>
         <div class="b"><h3>${esc(trT(p.name))}</h3><div class="small muted">${esc(trT(p.city))}</div></div></div>`;
     }).join('')}</div>`;
 }
@@ -1416,7 +1416,7 @@ function placeSheet(id) {
     const photos = D().photos.filter(x => x.place_id === id); const cover = p.cover || photos[0]?.id;
     const when = D().itinerary.filter(i => i.place_id === id);
     return `${sheetHead(esc(trT(p.name)))}
-      ${cover ? `<div class="day-cover" style="height:220px;margin:0" data-a="lightbox" data-list="place:${id}" data-i="${Math.max(0, photos.findIndex(x => x.id === cover))}">${pimg(cover)}</div>` : ''}
+      ${cover ? `<div class="day-cover" style="height:220px;margin:0" data-a="lightbox" data-list="place:${id}" data-i="${Math.max(0, photos.findIndex(x => x.id === cover))}">${pimg(cover)}</div>` :cpPhotoFor(p.name) ? `<div class="day-cover" style="height:220px;margin:0"><img src="${cpPhotoFor(p.name)}" alt="${esc(p.name)}"></div>` : ''}
       <p class="muted small" style="margin:10px 0 0">📍 ${esc(trT(p.city))}</p>
       ${p.summary ? `<p style="font-size:17px">${linkify(trT(p.summary))}</p>` : ''}${trBtn(p.summary, p.info)}
       ${(() => { const dt = p.details || {}; const rows = PLACE_FIELDS.filter(([k]) => (dt[k] || '').trim()).map(([k, ic, l]) => `<div class="li" style="align-items:flex-start"><span style="font-size:20px">${ic}</span><div class="grow"><div class="small muted" style="font-weight:700">${t(l)}</div><div class="pre">${detailValue(k, dt[k])}</div></div></div>`);
@@ -2276,7 +2276,6 @@ function cpPaint() {
   else {
     const p = CP_PLACES[sel], L = cpL(p), n = ord.indexOf(sel) + 1;
     pan.innerHTML = `<article class="card cp-place">
-      ${p.photo ? `<div class="cp-photo"><img src="${CP_IMG + p.photo}" alt="${esc(L.name)}" loading="lazy"><span class="cp-cred">Wikimedia Commons</span></div>` : ''}
       <button class="cp-x" data-a="cpclose" aria-label="${t('Close')}">${cpIcon('x')}</button>
       <div class="cp-body">
         <div class="cp-kind">${esc(L.kind)} · ${t('Stop {a} of {b}', { a: n, b: ord.length })}</div>
@@ -2342,6 +2341,11 @@ function cpBaseLayers() {
   return { map: street, sat };
 }
 
+function cpPhotoFor(name) {
+  const k = String(name || '').trim().toLowerCase(); if (!k || typeof CP_PLACES === 'undefined') return '';
+  const P = Object.values(CP_PLACES).find(x => x.photo && (x.en.name.toLowerCase() === k || x.ar.name === String(name).trim()));
+  return P ? CP_IMG + P.photo : '';
+}
 async function cpImport() {
   const st = D(), norm = x => String(x || '').trim().toLowerCase(), ids = {};
   for (const p of st.places) ids[norm(p.name)] = p.id;
