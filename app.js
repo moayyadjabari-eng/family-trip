@@ -184,9 +184,26 @@ async function api(action, data) {
   if (!r.ok) { const m = (j && j.message) || ('HTTP ' + r.status); if (m === 'not_logged_in') { logoutLocal(); } throw new Error(m); }
   return j;
 }
+/* other database functions: sign-in list, sign-in by ID, organizer ID list */
+async function rpcFn(fn, body) {
+  const r = await fetch(String(CFG.supabaseUrl).replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: Object.assign({ 'Content-Type': 'application/json', apikey: CFG.supabaseAnonKey },
+      String(CFG.supabaseAnonKey).startsWith('eyJ') ? { Authorization: 'Bearer ' + CFG.supabaseAnonKey } : {}),
+    body: JSON.stringify(body || {})
+  });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error((j && j.message) || ('HTTP ' + r.status));
+  return j;
+}
+async function loadIds() {
+  if (!S.token || !realAdmin()) return;
+  try { S.ids = await rpcFn('login_ids', { p_token: S.token }); } catch { S.ids = null; }
+}
 async function refresh() {
   if (!S.token) return;
   S.data = await api('state');
+  if (realAdmin() && !S.ids) await loadIds();
   applyTheme();
   const a = document.activeElement;
   if (!(a && $('#app').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render();
@@ -196,7 +213,7 @@ async function act(action, data, okMsg) {
   try { const r = await api(action, data); await refresh(); if (okMsg) toast(t(okMsg)); return r; }
   catch (e) { if (e.message !== 'preview') toast(errText(e)); throw e; }
 }
-function logoutLocal() { S.token = null; S.data = null; LS.del('token'); closeSheet(); render(); }
+function logoutLocal() { S.token = null; S.data = null; S.ids = null; S.pick = null; S.pwLogin = false; LS.del('token'); closeSheet(); render(); }
 
 /* ---------------- photos ---------------- */
 const photoCache = new Map();
@@ -394,10 +411,43 @@ function notConfigured() {
   <p class="muted">Open <b>config.js</b> and paste your Supabase project URL and anon key, then upload the site again. The setup guide (SETUP.md) has the steps.</p></div></div>`;
 }
 async function checkStatus() {
-  try { S.status = await api('status'); S.mode = S.status.needs_setup ? 'setup' : 'login'; render(); } catch (e) { S.status = { error: e.message }; render(); }
+  try { S.status = await api('status'); S.mode = S.status.needs_setup ? 'setup' : 'login'; } catch (e) { S.status = { error: e.message }; render(); return; }
+  try { const r = await rpcFn('roster'); S.roster = Array.isArray(r) && r.length ? r : null; } catch { S.roster = null; }
+  render();
+}
+const ROSTER_COLORS = ['#0E4F55', '#14294A', '#B4532A', '#5856D6', '#2E7D5B', '#9A3B6B', '#8A6D1F', '#2F6FB2'];
+function rosterAvatar(p, big) {
+  const name = S.lang === 'ar' ? trName(p.name) : p.name;
+  const n = [...String(p.id)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return `<span class="ravatar${big ? ' big' : ''}" style="background:${ROSTER_COLORS[n % ROSTER_COLORS.length]}">${esc((name.trim().charAt(0) || '?').toUpperCase())}</span>`;
+}
+function idLoginView() {
+  const p = S.roster.find(x => x.id === S.pick);
+  const top = `<div class="row" style="justify-content:center;margin-bottom:8px"><div class="logo" style="width:64px;height:64px;font-size:30px;border-radius:20px">✈</div></div>
+    <h2 style="text-align:center;margin-top:8px">${esc(LS.get('tripName', 'Family Trip'))}</h2>`;
+  const foot = `<p style="text-align:center"><button type="button" class="btn ghost" data-a="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button></p>`;
+  if (p) return `<div class="login"><form class="box" data-form="idlogin">${top}
+    <div class="card" style="text-align:center">
+      ${rosterAvatar(p, true)}
+      <h3 style="margin:10px 0 2px">${esc(S.lang === 'ar' ? trName(p.name) : p.name)}</h3>
+      ${p.household ? `<div class="small muted">${esc(trT(p.household))}</div>` : ''}
+      <label class="f" style="text-align:start;margin-top:16px"><span>${t('Your ID')}</span>
+        <input class="i id-in" name="code" required inputmode="numeric" pattern="[0-9 ]*" maxlength="11" autocomplete="one-time-code" placeholder="90026 ····" dir="ltr" autofocus></label>
+      <div class="small muted" style="text-align:start">${t('Your ID has 9 numbers and starts with 90026. Ask the trip organizer if you do not know it.')}</div>
+      <button class="btn block" style="margin-top:16px">${t('Sign in')}</button>
+      <button type="button" class="btn ghost block" style="margin-top:6px" data-a="unpick">${t('Not you? Choose another account')}</button>
+    </div>${foot}</form></div>`;
+  const last = LS.get('lastPick', '');
+  const list = [...S.roster].sort((a, b) => (b.id === last) - (a.id === last));
+  return `<div class="login"><div class="box">${top}
+    <p class="muted" style="text-align:center">${t('Choose your account')}</p>
+    <div class="card list roster">${list.map(x => `<button class="navrow" data-a="pick" data-k="${esc(x.id)}"><span class="lead">${rosterAvatar(x)}</span><span class="tx"><b>${esc(S.lang === 'ar' ? trName(x.name) : x.name)}</b>${x.household ? `<small>${esc(trT(x.household))}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>
+    <p style="text-align:center;margin:10px 0 0"><button type="button" class="btn ghost sm" data-a="pwlogin">${t('Sign in with username and password')}</button></p>
+    ${foot}</div></div>`;
 }
 function loginView() {
   const setup = S.mode === 'setup';
+  if (!setup && S.roster && !S.pwLogin) return idLoginView();
   return `<div class="login"><form class="box" data-form="${setup ? 'setup' : 'login'}">
     <div class="row" style="justify-content:center;margin-bottom:8px"><div class="logo" style="width:64px;height:64px;font-size:30px;border-radius:20px">✈</div></div>
     <h2 style="text-align:center;margin-top:8px">${setup ? t('Create organizer account') : esc(LS.get('tripName', 'Family Trip'))}</h2>
@@ -408,6 +458,7 @@ function loginView() {
       <label class="f"><span>${t('Password')}</span><input class="i" name="password" type="password" required autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 6 : 1}"></label>
       <button class="btn block" style="margin-top:16px">${setup ? t('Create organizer account') : t('Log in')}</button>
     </div>
+    ${!setup && S.roster ? `<p style="text-align:center;margin:10px 0 0"><button type="button" class="btn ghost sm" data-a="pwlogin">${t('Choose your account')}</button></p>` : ''}
     <p style="text-align:center"><button type="button" class="btn ghost" data-a="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button></p>
     ${S.status?.error ? `<p class="bad small" style="text-align:center">${esc(S.status.error)}</p>` : ''}
   </form></div>`;
@@ -1318,7 +1369,7 @@ function peoplePart() {
   const d = D();
   return tiles([navTile('', 'plus', 'Add a family member', d.members.length + ' ' + t('people')).replace('data-a="go" data-k=""', 'data-a="member"'),
     isMain() && navTile('', 'people', 'Co-organizers', d.members.filter(x => x.role === 'admin').length + ' ' + t('organizers')).replace('data-a="go" data-k=""', 'data-a="organizers"')]) +
-    `<h2>${t('Family')}</h2><div class="card list">${d.members.map(x => `<button class="navrow" data-a="member" data-k="${x.id}"><span class="lead">${avatar(x.id)}</span><span class="tx"><b>${esc(nameOf(x.id))}${x.role === 'admin' ? ' <span class="badge brand">★</span>' : ''}</b><small>@${esc(x.username)}${x.household ? ' · ' + esc(trT(x.household)) : ''}</small></span><span class="end">${t('Edit')}</span></button>`).join('')}</div>`;
+    `<h2>${t('Family')}</h2><div class="card list">${d.members.map(x => `<button class="navrow" data-a="member" data-k="${x.id}"><span class="lead">${avatar(x.id)}</span><span class="tx"><b>${esc(nameOf(x.id))}${x.role === 'admin' ? ' <span class="badge brand">★</span>' : ''}</b><small>${S.ids && S.ids[x.id] ? `<span dir="ltr">ID ${esc(S.ids[x.id])}</span>` : '@' + esc(x.username)}${x.household ? ' · ' + esc(trT(x.household)) : ''}</small></span><span class="end">${t('Edit')}</span></button>`).join('')}</div>`;
 }
 function moneyHead() {
   const mine = balances()[me()] || { paid: 0, share: 0, net: 0 };
@@ -1913,7 +1964,7 @@ function viewAsSheet() {
 }
 function memberSheet(id) {
   const m = D().members.find(x => x.id === id) || { name: '', username: '', household: '', email: '', role: 'member', perms: {} };
-  F = { id: m.id || '', name: m.name, username: m.username, household: m.household, email: m.email || '', role: m.role, password: '',
+  F = { id: m.id || '', name: m.name, username: m.username, household: m.household, email: m.email || '', role: m.role, password: '', login_id: (S.ids && m.id && S.ids[m.id]) || '',
     perms: Object.fromEntries(PERMS.map(([k]) => [k, canM({ role: 'member', perms: m.perms || {} }, k)])) };
   const houses = [...new Set(D().members.map(x => x.household).filter(Boolean))];
   openSheet(() => `${sheetHead(id ? esc(nameOf(m.id)) : t('Add member'))}
@@ -1921,7 +1972,9 @@ function memberSheet(id) {
       ${member(id)?.avatar ? `<button class="btn danger sm" data-a="rmavatar" data-k="${id}">${t('Remove')}</button>` : ''}</div>` : ''}
     ${field(t('Name'), inp('name', F.name))}
     ${field(t('Username'), inp('username', F.username, `autocapitalize="none" spellcheck="false" ${id ? 'disabled' : ''}`))}
-    ${field(id ? t('Set a new password (leave empty to keep)') : t('Password'), inp('password', F.password, 'type="text" autocomplete="off" placeholder="min 6"'))}
+    ${S.ids ? (id ? `<label class="f"><span>${t('Sign-in ID')}</span></label><div class="row" style="gap:6px">${inp('login_id', F.login_id, 'inputmode="numeric" dir="ltr" maxlength="9" style="flex:1;font-variant-numeric:tabular-nums;letter-spacing:1px"')}<button class="btn sec sm" data-a="copyid" data-k="${esc(F.login_id)}">${t('Copy')}</button><button class="btn sec sm" data-a="newid">${t('New ID')}</button></div><div class="small muted">${t('They pick their name on the sign-in screen and type this ID.')}</div>`
+      : `<p class="small muted">${t('A sign-in ID (90026 and 4 numbers) is made for them when you save.')}</p>`)
+      : field(id ? t('Set a new password (leave empty to keep)') : t('Password'), inp('password', F.password, 'type="text" autocomplete="off" placeholder="min 6"'))}
     ${field(t('Email'), inp('email', F.email, 'type="email" autocapitalize="none"'))}
     ${field(t('Family / household'), inp('household', F.household, 'list="houses" placeholder="e.g. Abu Ahmad family"'))}
     <datalist id="houses">${houses.map(h => `<option value="${esc(h)}">`).join('')}</datalist>
@@ -2094,7 +2147,22 @@ const H = {
   savesettle: el => busy(el, async () => { await act('add_settlement', F, 'Saved'); closeSheet(); confetti(); }),
   delsettle: el => confirmSheet(t('Delete') + '?', () => act('delete_settlement', { id: el.dataset.k }, 'Deleted')),
   member: el => memberSheet(el.dataset.k),
-  savemember: el => busy(el, async () => { await act('save_member', F, 'Saved'); closeSheet(); }),
+  pick: el => { S.pick = el.dataset.k; render(); },
+  unpick: () => { S.pick = null; render(); },
+  pwlogin: () => { S.pwLogin = !S.pwLogin; S.pick = null; render(); },
+  newid: el => busy(el, async () => { const r = await rpcFn('set_login_id', { p_token: S.token, p_member: F.id, p_code: '' }); S.ids = Object.assign({}, S.ids, { [F.id]: r.login_id }); F.login_id = r.login_id; toast(t('New ID made')); rerenderSheet(); }),
+  copyid: el => { navigator.clipboard?.writeText(el.dataset.k).then(() => toast(t('Copied')), () => {}); },
+  savemember: el => busy(el, async () => {
+    const isNew = !F.id, data = Object.assign({}, F);
+    if (isNew && S.ids && !data.password) data.password = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+    if (!isNew && S.ids && F.login_id !== (S.ids[F.id] || '')) {
+      try { await rpcFn('set_login_id', { p_token: S.token, p_member: F.id, p_code: F.login_id || '' }); }
+      catch (e) { toast(t(e.message === 'id_taken' ? 'Someone else already has this ID' : e.message === 'bad_id_format' ? 'The ID must be 90026 and then 4 numbers' : errText(e))); return; }
+    }
+    await act('save_member', data, 'Saved'); S.ids = null; await loadIds();
+    if (isNew && S.ids) { const m = D().members.find(x => x.username === String(F.username).trim().toLowerCase()); if (m && S.ids[m.id]) { memberSheet(m.id); toast(t('{a} can sign in with ID {b}', { a: m.name, b: S.ids[m.id] })); return; } }
+    closeSheet(); render();
+  }),
   delmember: () => { const id = F.id; confirmSheet(t('Delete') + ' ' + nameOf(id) + '?', () => act('delete_member', { id }, 'Deleted')); },
   tripsettings: () => tripSettingsSheet(),
   swatch: el => { F.color = el.dataset.k; document.documentElement.style.setProperty('--brand', F.color); rerenderSheet(); },
@@ -2199,6 +2267,15 @@ document.addEventListener('submit', async ev => {
     busy(btn, async () => {
       try { const r = await api(kind, fd); S.token = r.token; LS.set('token', r.token); await refresh(); }
       catch (e) { toast(errText(e)); if (e.message === 'already_set_up') { S.mode = 'login'; render(); } }
+    });
+  }
+  if (kind === 'idlogin') {
+    busy(btn, async () => {
+      try {
+        const r = await rpcFn('id_login', { p_member: S.pick, p_code: String(fd.code || '').replace(/\D/g, '') });
+        if (!r || !r.token) { toast(t(r && r.error === 'too_many_tries' ? 'Too many wrong tries. Wait 15 minutes and try again.' : 'That ID is not right. Check it and try again.')); return; }
+        LS.set('lastPick', S.pick); S.pick = null; S.ids = null; S.token = r.token; LS.set('token', r.token); await refresh();
+      } catch (e) { toast(errText(e)); }
     });
   }
   if (kind === 'anncomment') busy(btn, async () => { await act('comment_announcement', { id: f.dataset.k, body: fd.body }); });
@@ -2458,8 +2535,11 @@ Object.assign(H, {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && CP.full) cpSetFull(false); });
 
+Object.assign(AR, {"Your ID": "رقمك الخاص", "Sign in": "دخول", "Choose your account": "اختر حسابك", "Not you? Choose another account": "لست أنت؟ اختر حساباً آخر", "Sign in with username and password": "الدخول باسم المستخدم وكلمة المرور", "Your ID has 9 numbers and starts with 90026. Ask the trip organizer if you do not know it.": "رقمك مكوّن من 9 أرقام ويبدأ بـ 90026. اسأل منظم الرحلة إن لم تكن تعرفه.", "That ID is not right. Check it and try again.": "الرقم غير صحيح. تأكد منه وحاول مرة أخرى.", "Too many wrong tries. Wait 15 minutes and try again.": "محاولات خاطئة كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى.", "Sign-in ID": "رقم الدخول", "New ID": "رقم جديد", "New ID made": "تم إنشاء رقم جديد", "Copied": "تم النسخ", "They pick their name on the sign-in screen and type this ID.": "يختار اسمه في شاشة الدخول ثم يكتب هذا الرقم.", "A sign-in ID (90026 and 4 numbers) is made for them when you save.": "يُنشأ له رقم دخول (90026 ثم 4 أرقام) عند الحفظ.", "Someone else already has this ID": "هذا الرقم لشخص آخر", "The ID must be 90026 and then 4 numbers": "الرقم يجب أن يكون 90026 ثم 4 أرقام", "{a} can sign in with ID {b}": "يستطيع {a} الدخول بالرقم {b}"});
+
 /* ---------------- start ---------------- */
 applyTheme(); render();
 if (S.token && CFG.supabaseUrl) refresh().catch(e => { if (e.message !== 'not_logged_in') { $('#app').innerHTML = `<div class="login"><div class="box card"><p>${esc(errText(e))}</p><button class="btn" data-a="refresh">${t('Refresh')}</button></div></div>`; } });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 })();
+
