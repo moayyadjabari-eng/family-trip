@@ -202,7 +202,7 @@ async function loadIds() {
 }
 async function refresh() {
   if (!S.token) return;
-  S.data = await api('state');
+  S.data = billSettles(await api('state'));
   if (!S.ids) await loadIds();
   applyTheme();
   const a = document.activeElement;
@@ -316,6 +316,39 @@ function computeSplit(f) {
   if (!shares) return { error: t('Choose who shares this'), total };
   return { shares, total, info };
 }
+/* Payments settled per bill: stored on the bill as split.settled = {member_id: date}.
+   Each ticked share counts as a payment from that person to the payer, so it drops out of what is still owed. */
+function billSettles(d) {
+  if (!d || !Array.isArray(d.expenses)) return d;
+  d.settlements = (d.settlements || []).filter(x => !x.bill);
+  for (const e of d.expenses) { const st = (e.split || {}).settled || {};
+    for (const id in st) { const v = +e.shares[id]; if (!st[id] || id === e.paid_by || !(v > 0)) continue;
+      d.settlements.push({ id: 'b' + String(e.id).replace(/-/g, '').slice(0, 5) + String(id).replace(/-/g, '').slice(0, 3), bill: e.id, from_member: id, to_member: e.paid_by, amount: v, currency: e.currency,
+        note: e.title, created_by: null, created_at: typeof st[id] === 'string' ? st[id] : e.created_at }); } }
+  return d;
+}
+/* who owes the payer on one bill: [member_id, amount, settled] */
+const billDebts = e => Object.entries(e.shares || {}).filter(([p, v]) => p !== e.paid_by && +v > 0).sort((a, b) => b[1] - a[1]).map(([p, v]) => [p, +v, !!((e.split || {}).settled || {})[p]]);
+const openDebts = () => D().expenses.reduce((a, e) => a + billDebts(e).filter(x => !x[2]).length, 0);
+const canSettle = e => !S.preview && (isAdmin() || e.paid_by === me());
+function settleRows(e, inSheet) {
+  const rows = billDebts(e); if (!rows.length) return '';
+  const done = rows.filter(x => x[2]).length, ok = canSettle(e);
+  return `<div class="bill-settle${inSheet ? ' in-sheet' : ''}"><div class="bs-h"><span>${t('Payments to settle')}</span><span class="${done === rows.length ? 'good' : 'muted'}">${done === rows.length ? '✓ ' + t('Everyone settled') : t('{a} of {b} settled', { a: done, b: rows.length })}</span></div>
+    ${rows.map(([p, v, st]) => `<div class="bs-row${st ? ' done' : ''}${ok ? ' can' : ''}" ${ok ? `data-a="billsettle" data-k="${e.id}" data-p="${p}" role="checkbox" aria-checked="${st}"` : ''}>
+      <span class="bs-ck">${st ? '✓' : ''}</span>${avatar(p, 'sm')}<span class="grow"><b>${esc(nameOf(p).split(' (')[0])}</b> <span class="muted">${t('pays')}</span> ${esc(nameOf(e.paid_by).split(' (')[0])}<span class="bs-st small">${st ? t('Settled') : t('Not settled')}</span></span>
+      <span class="amount">${money(v, e.currency)}</span></div>`).join('')}</div>`;
+}
+async function toggleBillSettle(id, pid) {
+  const e = S.data.expenses.find(x => x.id === id); if (!e || !canSettle(e)) return;
+  const sp = JSON.parse(JSON.stringify(e.split || {})); const st = sp.settled = Object.assign({}, sp.settled);
+  if (st[pid]) delete st[pid]; else st[pid] = new Date().toISOString();
+  const was = e.split; e.split = sp; billSettles(S.data); render(); if (sheetRender) rerenderSheet();
+  try { await api('save_expense', { id: e.id, title: e.title, amount: e.amount, currency: e.currency, category: e.category, paid_by: e.paid_by, spent_on: e.spent_on, note: e.note || '', method: e.method || '', receipt: e.receipt || '', split: sp, shares: e.shares });
+    toast(st[pid] ? '✓ ' + t('Settled') : t('Not settled')); await refresh(); }
+  catch (er) { e.split = was; billSettles(S.data); render(); if (sheetRender) rerenderSheet(); if (er.message !== 'preview') toast(errText(er)); }
+}
+Object.assign(AR, {"Payments to settle": "دفعات للتسوية", "{a} of {b} settled": "تمت تسوية {a} من {b}", "Settled": "تمت التسوية", "Not settled": "لم تتم التسوية", "{a} to settle": "{a} للتسوية", "Tick them under each bill": "علِّم عليها تحت كل فاتورة", "Bill settled: {a}": "تسوية فاتورة: {a}", "Everyone settled": "تمت تسوية الكل", "Other payments": "دفعات أخرى"});
 function balances() {
   const b = {}; const get = id => b[id] || (b[id] = { paid: 0, share: 0, sent: 0, recv: 0 });
   D().members.forEach(m => get(m.id));
@@ -1024,7 +1057,7 @@ function memberMoney() {
   <h2>🧾 ${t('Your bills')} <span class="muted small">${ex.length}</span></h2>
   ${ex.length ? ex.map(e => { const head = e.spent_on !== lastDay ? `<h3 class="muted small" style="margin:12px 0 0">${fmtDay(e.spent_on, { weekday: 'long', day: 'numeric', month: 'short' })}</h3>` : ''; lastDay = e.spent_on; const my = e.shares[me()];
     return head + `<div class="card tap" data-a="expense" data-k="${e.id}" style="margin:6px 0"><div class="row"><span style="font-size:24px">${CATS[e.category] || '💸'}</span><div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}</div></div>
-      <div style="text-align:end"><div class="small muted">${t('your share')}</div><div class="amount">${my ? money(my, e.currency) : '—'}</div>${my && e.currency !== S.cur ? `<div class="small muted">≈ ${money(fromBase(toBase(my, e.currency)))}</div>` : ''}</div></div></div>`; }).join('')
+      <div style="text-align:end"><div class="small muted">${t('your share')}</div><div class="amount">${my ? money(my, e.currency) : '—'}</div>${my && e.currency !== S.cur ? `<div class="small muted">≈ ${money(fromBase(toBase(my, e.currency)))}</div>` : ''}</div></div>${settleRows(Object.assign({}, e, { shares: Object.fromEntries(Object.entries(e.shares).filter(([p]) => p === me() || e.paid_by === me())) }))}</div>`; }).join('')
     : emptyState('🧾', t('No bills yet.'), t('When the organizer adds a bill you are part of, it shows up here with your share.'))}`;
 }
 function moneyView() {
@@ -1037,7 +1070,7 @@ function moneyView() {
     <div class="small muted">${mine.net > 0.005 ? t('You are owed') : mine.net < -0.005 ? t('You owe') : t('All settled')}</div></div>
     <button class="btn sec sm" data-a="statement" data-k="${me()}">${t('Financial statement')}</button></div>
     <div class="row small muted" style="margin-top:8px;gap:16px"><span>${t('Total paid')}: <b>${money(fromBase(mine.paid))}</b></span><span>${t('Total share')}: <b>${money(fromBase(mine.share))}</b></span></div></div>`;
-  const segs = all ? [['overview', '📊 Overview'], ['expenses', '🧾 Bills'], ['balances', '⚖️ Balances'], ['settle', '🤝 Settle up']] : [['expenses', '🧾 Bills']];
+  const segs = all ? [['overview', '📊 Overview'], ['expenses', '🧾 Bills'], ['balances', '⚖️ Balances']] : [['expenses', '🧾 Bills']];
   if (!segs.find(s => s[0] === S.moneyTab)) S.moneyTab = segs[0][0];
   let body = '';
   if (S.moneyTab === 'overview') body = moneyOverview();
@@ -1058,9 +1091,12 @@ function moneyView() {
         <span style="font-size:24px">${CATS[e.category] || '💸'}</span>
         <div class="grow"><b>${esc(trT(e.title))}</b><div class="small muted">${t('paid')}: ${esc(nameOf(e.paid_by))}${e.method && METHODS[e.method] ? ' ' + METHODS[e.method][0] : ''}${e.receipt ? ' 🧾' : ''} · ${Object.keys(e.shares).length} ${t('people')}</div></div>
         <div style="text-align:end"><div class="amount">${money(e.amount, e.currency)}</div>${e.currency !== S.cur ? `<div class="small muted">≈ ${money(fromBase(toBase(e.amount, e.currency)))}</div>` : ''}${my ? `<div class="small muted">${t('your share')}: ${money(my, e.currency)}${inCur(my, e.currency)}</div>` : ''}</div>
-      </div></div>`;
+      </div>${settleRows(e)}</div>`;
     }).join('') : emptyState('🧾', t('No expenses yet.'), t('Add every bill: who paid, how they paid, and who it was for. The app works out who owes whom.'), can('add_expense') ? `<button class="btn" data-a="expenseform">${ico('plus', 16)} ${t('Add expense')}</button>` : '');
     if (!all) body += `<p class="small muted">${t('Ask the organizer who to pay at the end of the trip.')}</p>`;
+    const manual = D().settlements.filter(x => !x.bill);
+    if (manual.length) body += `<h2>${t('Other payments')}</h2><div class="card list">${manual.map(x => `<div class="li"><div class="grow"><b>${esc(nameOf(x.from_member))}</b> → <b>${esc(nameOf(x.to_member))}</b><div class="small muted">${ago(x.created_at)}${x.note ? ' · ' + esc(trT(x.note)) : ''}</div></div>
+      <span class="amount">${money(x.amount, x.currency)}</span>${isAdmin() || [x.from_member, x.to_member, x.created_by].includes(me()) ? `<button class="btn danger sm" data-a="delsettle" data-k="${x.id}">×</button>` : ''}</div>`).join('')}</div>`;
   } else if (S.moneyTab === 'balances') {
     const g = grouped(b); const max = Math.max(0.01, ...Object.values(g).map(Math.abs));
     body = `<label class="row" style="margin:8px 0"><input type="checkbox" class="switch" data-a2="byhouse" ${S.byHouse ? 'checked' : ''}> ${t('Group by family')}</label>
@@ -1292,13 +1328,13 @@ function routeInfo(r) {
     case 'msgs.votes': return R(t('Votes'), votesPart, org);
     case 'msgs.info': return R(t('Trip info cards'), infoPart, org);
     case 'inbox': return R(t('Ideas inbox'), ideasView, org);
-    case 'omoney': return R(t('Money'), () => { const b = balances(); const owe = payBack().length;
-      return moneyHead() + tiles([navTile('omoney.overview', 'vote', 'Overview', t('Totals and budget')), navTile('omoney.bills', 'money', 'All bills', d.expenses.length + ' ' + t('bills')),
-        navTile('omoney.payers', 'people', 'Payer accounts', t('What each payer wants back, and from whom')), navTile('omoney.balances', 'people', 'Balances', t('Who owes what')), navTile('omoney.settle', 'rate', 'Settle up', owe + ' ' + t('payments'), owe || '')]) +
+    case 'omoney': return R(t('Money'), () => { const b = balances();
+      return moneyHead() + tiles([navTile('omoney.overview', 'vote', 'Overview', t('Totals and budget')), navTile('omoney.bills', 'money', 'All bills', d.expenses.length + ' ' + t('bills') + (openDebts() ? ' · ' + t('{a} to settle', { a: openDebts() }) : ''), openDebts() || ''),
+        navTile('omoney.payers', 'people', 'Payer accounts', t('What each payer wants back, and from whom')), navTile('omoney.balances', 'people', 'Balances', t('Who owes what'))]) +
         `<h2>${t('Tools')}</h2><div class="card list">${[['finalbills', '📧', 'Final statements'], ['rates', '💱', 'Exchange rates'], ['csv', '📄', 'Export CSV']].map(([a, e, l]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b></span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>` +
         `<button class="btn fab" data-a="expenseform">${ico('plus', 18)} ${t('Add expense')}</button>`; }, org);
     case 'omoney.overview': case 'omoney.bills': case 'omoney.balances': case 'omoney.settle':
-      return R(t(({ overview: 'Overview', bills: 'All bills', balances: 'Balances', settle: 'Settle up' })[r.split('.')[1]]), () => { S.moneyTab = ({ overview: 'overview', bills: 'expenses', balances: 'balances', settle: 'settle' })[r.split('.')[1]]; return moneyView().replace(/<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
+      return R(t(({ overview: 'Overview', bills: 'All bills', balances: 'Balances', settle: 'All bills' })[r.split('.')[1]]), () => { S.moneyTab = ({ overview: 'overview', bills: 'expenses', balances: 'balances', settle: 'expenses' })[r.split('.')[1]]; return moneyView().replace(/<div class="seg seg4">[\s\S]*?<\/div>/, ''); }, org);
     case 'omoney.payers': return R(t('Payer accounts'), payersView, org);
     case 'people': return R(t('People'), peoplePart, org);
     case 'settings': return R(t('Settings'), () => `<div class="card list">${[['tripsettings', '🎨', 'Trip settings', t('Name, dates, welcome message')], ['preview', '👁️', 'Open a member account', t('See the app as any family member')], ['resethints', '💡', 'Show tips again', '']].map(([a, e, l, sub]) => `<button class="navrow" data-a="${a}"><span class="lead">${e}</span><span class="tx"><b>${t(l)}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="chev flip">${ico('chev', 18)}</span></button>`).join('')}</div>${startHere(true)}<h2>${t('My account')}</h2>` + moreView(), org);
@@ -1340,7 +1376,7 @@ function orgDash() {
   const alerts = [
     newIdeas.length && ['inbox', 't', t('{a} new ideas', { a: newIdeas.length }), newIdeas.slice(0, 2).map(x => trT(x.title)).join(', ')],
     ...polls.slice(0, 2).map(a => ['msgs.votes', 'n', trT(a.title), t('{a} of {b} voted', { a: Object.keys(a.votes || {}).length, b: d.members.length })]),
-    owe.length && ['omoney.settle', 'g', t('{a} payments to settle', { a: owe.length }), t('Send reminders from Settle up')],
+    openDebts() && ['omoney.bills', 'g', t('{a} payments to settle', { a: openDebts() }), t('Tick them under each bill')],
     noBrief.length && ['build.days', 't', t('{a} days need a brief', { a: noBrief.length }), noBrief.slice(0, 3).map(x => fmtDay(x, { weekday: 'short', day: 'numeric' })).join(', ')]
   ].filter(Boolean);
   return `<div class="stats3"><div><b>${p.phase === 'before' ? p.days : p.phase === 'during' ? p.n + '/' + p.of : '✓'}</b><small>${p.phase === 'before' ? t('days left') : p.phase === 'during' ? t('trip day') : t('done')}</small></div>
@@ -1650,6 +1686,7 @@ function expenseSheet(id) {
       ${sp.mode === 'items' && sp.items ? `<div class="card"><b>🧾 ${t('Who ate what')}</b>${sp.items.filter(i => num(i.price)).map(i => `<div class="row small" style="margin-top:6px"><span class="grow">${esc(i.name ? trT(i.name) : t('Item'))} <span class="muted">· ${i.people.map(p => esc(nameOf(p).split(' ')[0])).join(', ')}</span></span><b>${money(num(i.price), e.currency)}</b></div>`).join('')}</div>` : ''}
       <div class="card list">${Object.entries(e.shares).sort((a, b) => b[1] - a[1]).map(([pid, v]) => `<div class="li">${avatar(pid)}<span class="grow">${esc(nameOf(pid))}</span><span class="amount">${money(v, e.currency)}</span>
         ${isAdmin() || e.paid_by === me() ? billLinks(pid, billText(e, pid)) : ''}</div>`).join('')}</div>
+      ${settleRows(e, true)}
       <div class="actions"><button class="btn sec" data-a="rcptfile" data-k="${e.id}">📥 ${t('Download receipt')}</button>${canEdit ? `<button class="btn sec" data-a="expenseform" data-k="${e.id}">${t('Edit')}</button>` : ''}</div>`;
   });
 }
@@ -1675,7 +1712,7 @@ function statementText(pid) {
   const { lines, b, tr, settl } = statementData(pid); const C = S.cur;
   let s = `${t('Hi {a},', { a: nameOf(pid).split(' ')[0] })}\n\n${t('Financial statement')} · ${trT(trip().name)}\n\n`;
   for (const e of lines) s += `${fmtDay(e.spent_on)} · ${trT(e.title)}: ${e.shares[pid] ? money(e.shares[pid], e.currency) : '—'}${e.paid_by === pid ? ` (${t('paid')} ${money(e.amount, e.currency)})` : ''}\n`;
-  for (const x of settl) s += `${t('Payment history')}: ${nameOf(x.from_member)} → ${nameOf(x.to_member)} ${money(x.amount, x.currency)}\n`;
+  for (const x of settl) s += `${x.bill ? t('Bill settled: {a}', { a: trT(x.note) }) : t('Payment history')}: ${nameOf(x.from_member)} → ${nameOf(x.to_member)} ${money(x.amount, x.currency)}\n`;
   s += `\n${t('Total share')}: ${money(fromBase(b.share, C), C)}\n${t('Total paid')}: ${money(fromBase(b.paid, C), C)}\n${t('Net')}: ${b.net >= 0 ? '+' : '−'}${money(Math.abs(fromBase(b.net, C)), C)}\n`;
   for (const x of tr) s += x.from === pid ? `\n👉 ${t('Pay {a} to {b}', { a: money(fromBase(x.amount, C), C), b: nameOf(x.to) })} (≈ ${otherCurs(x.amount, C)})` : `\n👉 ${t('{a} pays you {b}', { a: nameOf(x.from), b: money(fromBase(x.amount, C), C) })}`;
   return s + `\n\n— ${trT(trip().name)}`;
@@ -1744,7 +1781,7 @@ function statementBody(pid) {
     if (inF(e.paid_by)) ev.push({ d: e.spent_on, ref, raw: 1, t: e.title, sub: `${fam ? t('Expense settled by {a}', { a: nameOf(e.paid_by) }) : t('Expense settled by you')}${e.currency !== C ? ' · ' + money(e.amount, e.currency) : ''}`, dr: 0, cr: toBase(e.amount, e.currency) });
   }
   for (const x of settl) { const sent = inF(x.from_member);
-    ev.push({ d: String(x.created_at).slice(0, 10), ref: String(x.id).replace(/-/g, '').slice(0, 6).toUpperCase(), t: sent ? t('Settlement to {a}', { a: nameOf(x.to_member) }) : t('Settlement from {a}', { a: nameOf(x.from_member) }), sub: x.currency !== C ? money(x.amount, x.currency) : '', cr: sent ? toBase(x.amount, x.currency) : 0, dr: sent ? 0 : toBase(x.amount, x.currency) }); }
+    ev.push({ d: String(x.created_at).slice(0, 10), ref: String(x.id).replace(/-/g, '').slice(0, 6).toUpperCase(), t: sent ? t('Settlement to {a}', { a: nameOf(x.to_member) }) : t('Settlement from {a}', { a: nameOf(x.from_member) }), sub: (x.bill ? t('Bill settled: {a}', { a: trT(x.note) }) : '') + (x.currency !== C ? (x.bill ? ' · ' : '') + money(x.amount, x.currency) : ''), cr: sent ? toBase(x.amount, x.currency) : 0, dr: sent ? 0 : toBase(x.amount, x.currency) }); }
   ev.sort((a, c) => a.d < c.d ? -1 : a.d > c.d ? 1 : 0);
   const BAL = v => v < -0.005 ? `<span class="dr">${N(v)} <span class="dc">${t('Dr')}</span></span>` : v > 0.005 ? `<span class="cr">${N(v)} <span class="dc">${t('Cr')}</span></span>` : N(0);
   let run = 0; const rows = ev.map(x => { run += x.cr - x.dr; return `<tr><td class="nw">${fmtDay(x.d, { day: '2-digit', month: 'short', year: 'numeric' })}<div class="ref">${t('No.')} ${x.ref}</div></td><td>${x.raw ? docTitle(x.t) : E(x.t)}${x.sub ? `<div class="sub">${E(x.sub)}</div>` : ''}</td><td class="n dr">${x.dr ? N(x.dr) : ''}</td><td class="n cr">${x.cr ? N(x.cr) : ''}</td><td class="n">${BAL(run)}</td></tr>`; }).join('');
@@ -2146,6 +2183,9 @@ const H = {
     const r = computeSplit(F); if (r.error) { toast(r.error); return; }
     const shares = Object.fromEntries(Object.entries(r.shares).map(([k, v]) => [k, v / 100]));
     const split = { mode: F.mode, people: F.people, weights: F.weights, items: F.items.filter(i => num(i.price)), exact: F.exact, total: F.mode === 'items' ? num(F.amount) : undefined };
+    const old = F.id && D().expenses.find(x => x.id === F.id), oldSt = (old && old.split || {}).settled || {};
+    const keep = Object.fromEntries(Object.entries(oldSt).filter(([k]) => shares[k] > 0 && k !== F.paid_by && old.paid_by === F.paid_by && +old.shares[k] === shares[k] && old.currency === F.currency));
+    if (Object.keys(keep).length) split.settled = keep;
     LS.set('lastCur2', F.currency);
     await act('save_expense', { id: F.id, title: F.title, amount: r.total / 100, currency: F.currency, category: F.category, paid_by: F.paid_by, spent_on: F.spent_on, note: F.note, method: F.method, receipt: F.receipt, split, shares }, 'Saved');
     LS.set('lastMethod', F.method);
@@ -2154,6 +2194,7 @@ const H = {
   delexpense: () => { const id = F.id; confirmSheet(t('Delete') + '?', () => act('delete_expense', { id }, 'Deleted')); },
   statement: el => statementSheet(el.dataset.k),
   finalbills: () => finalBillsSheet(),
+  billsettle: el => toggleBillSettle(el.dataset.k, el.dataset.p),
   settle: el => settleSheet(el.dataset.from, el.dataset.to, el.dataset.amt),
   savesettle: el => busy(el, async () => { await act('add_settlement', F, 'Saved'); closeSheet(); confetti(); }),
   delsettle: el => confirmSheet(t('Delete') + '?', () => act('delete_settlement', { id: el.dataset.k }, 'Deleted')),

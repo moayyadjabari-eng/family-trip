@@ -1007,3 +1007,19 @@ body.cp-noscroll{overflow:hidden}
 .login .roster{max-height:60vh;overflow:auto;padding:0}
 .login .id-in{font-size:24px;letter-spacing:3px;text-align:center;font-variant-numeric:tabular-nums}
 .ravatar{background-size:cover;background-position:center}
+
+/* payments to settle, under each bill */
+.bill-settle{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+.bill-settle.in-sheet{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card,transparent)}
+.bill-settle .bs-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin-bottom:4px}
+.bill-settle .bs-h .good{color:var(--good)}
+.bs-row{display:flex;align-items:center;gap:8px;padding:7px 4px;border-radius:10px;font-size:14px}
+.bs-row.can{cursor:pointer}
+.bs-row.can:hover{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.bs-row .avatar.sm,.bs-row .avatar{width:26px;height:26px;font-size:12px;flex:none}
+.bs-row .bs-st{display:block;color:var(--bad);font-weight:600}
+.bs-row.done .bs-st{color:var(--good)}
+.bs-row.done .amount{text-decoration:line-through;color:var(--muted)}
+.bs-ck{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff}
+.bs-row.can .bs-ck{border-color:var(--brand)}
+.bs-row.done .bs-ck{background:var(--good);border-color:var(--good)}
